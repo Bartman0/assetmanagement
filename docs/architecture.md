@@ -1,0 +1,101 @@
+# Architecture
+
+Runtime view of the Asset Management Tool as defined in the root `docker-compose.yml`, the React frontend and the Android app.
+
+Grey boxes are part of this codebase; the blue box is an external service. The palette matches [architecture-iot.md](architecture-iot.md), where orange marks new functionality.
+
+```mermaid
+flowchart TB
+    %% ---------- People & clients ----------
+    caretaker(["Caretaker"])
+    webuser(["Scheme admin / manager"])
+    superuser(["Superuser"])
+    android["Android app<br/>Kotlin · Retrofit · Room cache"]
+    spa["React dashboard<br/>React 17 · TypeScript · Redux"]
+
+    %% ---------- Backend ----------
+    subgraph compose["docker-compose"]
+        direction TB
+        subgraph web["web — Django + DRF"]
+            direction LR
+            api["/api/v1/<br/>users · config_pannel · finance · maintenance"]
+            mainconfig["/main-config/<br/>server-rendered admin UI"]
+            tooling["/admin · /swagger"]
+        end
+        redis[("redis")]
+        beat["celery beat<br/>reminder schedule"]
+        worker["celery worker<br/>5 reminder tasks"]
+        db[("Postgres<br/>app data · beat schedule")]
+        media[("media files")]
+    end
+
+    fcm{{"Firebase Cloud Messaging"}}
+
+    %% ---------- Flows ----------
+    caretaker --> android
+    webuser --> spa
+    superuser -->|"session login"| mainconfig
+    android -->|"REST · JWT · plain HTTP"| api
+    spa -->|"REST · JWT"| api
+    api --> db
+    api --> media
+    beat -->|"reads schedule"| db
+    beat -->|"enqueue reminders"| redis
+    redis --> worker
+    worker -->|"NotificationStore"| db
+    worker -->|"push · topic = scheme slug"| fcm
+    fcm -.->|"push"| android
+
+    %% ---------- Styling (colour-blind safe, same palette as architecture-iot.md) ----------
+    classDef existing fill:#F7F7F7,stroke:#6E6E6E,stroke-width:1px,color:#222
+    classDef external fill:#D6E9F8,stroke:#0072B2,stroke-width:2px,color:#00304F
+    class android,spa,api,mainconfig,tooling,redis,beat,worker,db,media existing
+    class fcm external
+    style compose fill:#FFFFFF,stroke:#6E6E6E,stroke-width:1px
+    style web fill:#FFFFFF,stroke:#6E6E6E,stroke-width:1px
+```
+
+## Notes
+
+- Ports: dashboard on :3000, Django on :8000. The Android app uses Hilt for dependency injection and keeps tokens in DataStore.
+- Both clients use the same `/api/v1/` endpoints. Most URLs are scoped by `{water_scheme_slug}` and `{lang}`.
+- The web client keeps its tokens in `localStorage`; the Android client keeps them in DataStore. Neither client uses the refresh token.
+- `CORS_ORIGIN_ALLOW_ALL = True` is what allows the dashboard on :3000 to call the API on :8000.
+- The Android app has its base URL `http://3.110.105.23/api/v1/` written into `network/NetworkModule.kt`.
+- Push notifications only go to Android. Each phone subscribes to the topic named after its water scheme's slug when the user logs in.
+
+## Known issues
+
+Found while reviewing the code on 2026-10-18. Ordered by severity.
+
+### Critical
+
+- **Firebase service-account private key committed to the repo.** `backend/asset-management-tool/asset_management_system/pusher.py` contains the full credentials (key ID `1b3fa279…`, account `firebase-adminsdk-8a6v7@assetmanagement-ce2bc.iam.gserviceaccount.com`). The file has been in git history since December 2021, and `origin` is the public GitHub repo `smarttechsolution/assetmanagement`. We haven't checked whether the key is still active: only the GCP project owner can do that, under IAM → Service Accounts → Keys. Whatever that check shows, treat the key as exposed:
+  - the project owner deletes the key;
+  - load credentials from an environment variable or a secret store;
+  - deploy against a Firebase project we own.
+
+  Removing the key from the code doesn't take it out of git history.
+
+### High
+
+- **Other secrets committed:** `backend/asset-management-tool/.env.dev`, `frontend/react-project/.env` and `mobile/access-management-app/app/google-services.json`. Check them, rotate anything real, and move them out of the repo.
+- **Mobile app talks to the server over plain HTTP.** `network/NetworkModule.kt` sets the base URL to `http://3.110.105.23/api/v1/`, and `network_security_config.xml` permits cleartext for that IP, `65.0.18.97` and `www.assetmgmttool.com`. Phone numbers, PINs and JWTs therefore cross the network unencrypted.
+- **Mobile app logs full request and response bodies, including passwords and tokens.** `NetworkModule.kt` sets OkHttp's `HttpLoggingInterceptor.Level.BODY`, and nothing limits this to debug builds.
+- **Unauthenticated test-push endpoint.** `GET /main-config/notf-test/` (the `test_notif` view in `config_pannel/views.py`) has no login check and is meant to send a test push to every caretaker in every scheme. As written it calls `sendPushNotification` with 7 of its 8 required arguments, so it currently fails with a 500 error before sending anything. A one-line fix would make it an open way to spam every user, so remove the route.
+- **The API accepts requests from any origin.** `CORS_ORIGIN_ALLOW_ALL = True` in `settings.py`.
+- **Tokens are long-lived and never refreshed.** `SIMPLE_JWT` sets access tokens to 10 days and refresh tokens to 100 days, but neither client uses the refresh token. The web client stores tokens in `localStorage`, where any XSS can read them. It also decides whether the user is logged in by checking only the token's shape, not its signature or expiry.
+
+### Medium
+
+- **Push failures are invisible.** `sendPushNotification` wraps everything in a bare `except: pass`, so a revoked key or a bad payload fails without any log entry.
+- **Phones keep receiving notifications after logout.** The app subscribes to the scheme's topic at login and never unsubscribes. A phone that logs out or switches scheme probably still gets the old scheme's notifications. Every install is also subscribed to a leftover test topic, `"hello"`.
+- **The backend can't message a single device.** The app only logs the FCM token in `onNewToken` and never registers it with the backend, so pushes can only go to a whole scheme's topic.
+- **Notifications only run if two manual steps are done.** Nothing in the code creates the `django_celery_beat` `PeriodicTask` rows: no migration, fixture or setup script. Someone has to add them by hand in `/admin`. Celery beat also isn't a compose service. It only runs if `run_ams.sh` is used, which starts a second, detached worker with `-B` inside the `celery` container. A plain `docker-compose up` starts the worker without beat, so no notification tasks ever run, and if that detached process dies nothing restarts it.
+
+### Low / hygiene
+
+- **The API URLs are hardcoded.** The Android base URL is written into the code, and the React API URL is fixed at build time from `.env`. Each environment needs a rebuild, and the app cannot point at a local backend without a code change.
+- **Leftover debugging code in the frontend.** `services/api-request/api-request.ts` contains a `debugger;` statement and `console.log` calls that print request data.
+- **Two compose files.** There is one at the repo root and one in `backend/asset-management-tool/`, and it isn't clear which is the real one.
+- **Mobile writes need a connection.** The Room cache covers reads only, and writes made offline are not queued to send later.
