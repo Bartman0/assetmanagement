@@ -1,13 +1,13 @@
-amqp==5.0.6
+amqp==5.0.9
 asgiref==3.4.1
 billiard==3.6.4.0
 CacheControl==0.12.6
 cachetools==4.2.4
-celery==5.1.2
+celery==5.2.7
 certifi==2021.5.30
 cffi==1.14.6
 charset-normalizer==2.0.4
-click==7.1.2
+click==8.0.3
 click-didyoumean==0.3.0
 click-plugins==1.1.1
 click-repl==0.2.0
@@ -41,7 +41,7 @@ idna==3.2
 inflection==0.5.1
 itypes==1.2.0
 Jinja2==3.0.1
-kombu==5.1.0
+kombu==5.2.3
 MarkupSafe==2.0.1
 msgpack==1.0.2
 ndg-httpsclient==0.5.1
@@ -63,7 +63,7 @@ pyparsing==2.4.7
 python-crontab==2.5.1
 python-dateutil==2.8.2
 python-decouple==3.3
-pytz==2021.1
+pytz==2021.3
 redis==3.5.3
 requests==2.26.0
 rsa==4.7.2
