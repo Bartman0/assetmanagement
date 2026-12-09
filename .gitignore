@@ -247,3 +247,6 @@ app/release/output.json
 .idea/codeStyles/
 
 .venv
+
+/mqtt
+
