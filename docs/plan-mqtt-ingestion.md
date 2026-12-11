@@ -1,0 +1,307 @@
+# Plan: ingest TokenTap telemetry over MQTT
+
+**Status: plan, not started.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
+
+## Summary
+
+**Code we add**
+
+- A new Django app, `telemetry`, in `backend/asset-management-tool/telemetry/`. It holds:
+  - the models;
+  - a pure message parser with unit tests;
+  - the ingest command `manage.py run_mqtt_ingest`, which uses `paho-mqtt` with MQTT 5, TLS and a client certificate;
+  - Celery tasks for latest values, alerts, a silence check and the daily rollup;
+  - Django admin pages for assigning devices to schemes;
+  - read endpoints under `/api/v1/telemetry/`.
+- A new compose service, `mqtt-ingest`. It runs on the backend image, and exactly one instance runs.
+- One fix to existing code. Saving a water supply record currently updates other schemes' records for the same date, and it has to be scoped to the user's own scheme.
+- In the Android app:
+  - a new `tap` feature package: Retrofit service, repository, Room cache, list and detail screens and a bottom-navigation entry;
+  - small changes to the supply screen and the notification list.
+
+**Data that changes**
+
+- Every message from a device registered to one of our schemes becomes a row in a new readings table. Messages from other devices are counted but not stored.
+- Each message gets an event time. When `ts` is not a usable timestamp, which right now is always, the event time is the moment the ingest service received the message. Every row records which of the two it used.
+- For schemes that are switched to "supply measured by taps", a daily rollup writes the day's tap volume to the existing `WaterSupplyRecord` table as `is_daily = True`, `source = telemetry`. Caretakers no longer have to enter it by hand.
+- Tap alerts (low battery, not charging, silent, moved) become ordinary `NotificationStore` rows with `notf_type = "tap_alert"`, and they are pushed through the existing Firebase topic.
+- `Income` stays as it is in this plan. Token revenue comes in when tokens are sold, not when water is dispensed, so dispense counts don't belong in the cashbook (see *Decisions*).
+
+**Database structure**
+
+- 5 new tables:
+  - `telemetry_device`;
+  - `telemetry_reading`;
+  - `telemetry_latestvalue`;
+  - `telemetry_dailyusage`;
+  - `telemetry_alert`.
+- 2 changed tables:
+  - `config_pannel_waterscheme` gets `timezone` and `supply_from_telemetry`;
+  - `config_pannel_watersupplyrecord` gets `source` and a unique constraint on `(water_scheme, supply_date, is_daily)`.
+- 2 seeded `django_celery_beat` tasks.
+- Everything else stays the same.
+
+**How the Android app uses it**
+
+- A new **Taps** tab lists the scheme's taps. For each tap it shows:
+  - status (OK, low battery, silent);
+  - last seen;
+  - battery;
+  - signal;
+  - litres dispensed today.
+
+  A detail screen shows the last 30 days.
+- The supply screen shows the measured daily volume, marked *measured by TokenTap* and read-only, instead of asking the caretaker to type it.
+- Tap alerts arrive as push notifications, the same way reminders do today, and show in the notification list with their own icon.
+
+## What we know now
+
+From Practica's topic documentation, plus the MQTTX configuration used to connect (`mqttx-cli-options.json`):
+
+| Item | Value |
+|---|---|
+| Protocol | MQTT **5** over TLS (`mqtts`) |
+| Authentication | **Client certificate** (`practica-reader.crt` and `.key`). The server certificate is checked against Practica's own CA (`trust-anchor.pem`), not a public CA. |
+| Host and port | Known; they live in the untracked MQTTX config and will go into `.env.mqtt`. They aren't written here because this repo is public. |
+| Subscription | `t/post1/prac1/#`, QoS 1 |
+| Session | Persistent: clean start off, session expiry 3600 s. The broker keeps our messages for at most one hour while we're disconnected. |
+| Topic | `t/post1/prac1/d/{device-id}/{tel\|st}/{name}` |
+| Body | `{"v":1,"ts":…,"sid":"…","val":…}` |
+| `ts` | **Always `0` in the messages seen so far.** |
+
+## Event time when `ts` is 0
+
+The broker doesn't timestamp messages, and neither does MQTT 5. When `ts` is unusable, the only time we have is when we received the message. Rules:
+
+1. **Usable `ts`.** `ts` counts as a real device time if it falls on or after 2024-01-01 and is no more than 5 minutes ahead of `received_at`. Then `event_at = ts` and `event_at_source = "device"`.
+2. **Unusable `ts`.** If `ts` is `0`, missing, earlier than 2024-01-01 or more than 5 minutes ahead of `received_at`, then `event_at = received_at` and `event_at_source = "received"`. The original `ts` is always kept in `ts_raw`.
+3. **`received_at` is when our service received the message**, in UTC, stamped in `on_message` before anything else runs. It is not the database insert time.
+4. **Mark backlog as delayed.** After a reconnect the broker delivers up to an hour of queued messages in one burst, and they all get almost the same `received_at`. Messages that arrive within 30 s of a reconnect that resumed a session (`session_present = True`) get `delayed = True`. Rollups still count them. Their exact time is uncertain, which only matters near midnight, and alerts ignore them.
+5. **Duplicates.** With QoS 1 the broker can deliver a message twice.
+   - Rows with a device time: a partial unique index on `(device, sid, name, ts_raw)` where `event_at_source = 'device'` makes the second insert a no-op.
+   - Rows with a received time have no key to deduplicate on, so the rollup has to tolerate duplicates. That works if `tach` is a cumulative counter: the day's volume is the counter's increase over the day, and a repeated value adds nothing. If `tach` turns out to be a count per interval, duplicates would be counted twice. We would then need Practica to fill `ts` or a message ID (see *Decisions*).
+6. **Day boundaries** use the scheme's time zone, `WaterScheme.timezone`, default `Asia/Kathmandu` (UTC+5:45), not UTC.
+
+Once Practica fills `ts`, rule 1 starts applying by itself. No code or data change is needed.
+
+## Database changes in detail
+
+### New tables (`telemetry` app)
+
+**`Device`**
+
+| Field | Notes |
+|---|---|
+| `device_id` | UUID, unique. Taken from the topic. |
+| `water_scheme` | FK to `WaterScheme`, nullable. Null means the device is known but not assigned. |
+| `label` | Name shown in the apps, e.g. "Tap at school". |
+| `litres_per_token` | Float, default 20. |
+| `is_active` | Bool. |
+| `first_seen_at`, `last_seen_at` | |
+| `created_at` | |
+
+**`Reading`**: one row per message.
+
+| Field | Notes |
+|---|---|
+| `id` | BigAutoField |
+| `device` | FK |
+| `sid` | UUID |
+| `kind` | `tel` or `st` |
+| `name` | max 32 characters |
+| `value` | Float, nullable |
+| `format_version` | Small integer; the message's `v` |
+| `ts_raw` | BigInteger |
+| `received_at` | |
+| `event_at` | |
+| `event_at_source` | `device` or `received` |
+| `delayed` | Bool |
+
+Indexes:
+- `(device, name, event_at)`;
+- the partial unique index described above.
+
+**`LatestValue`**: the most recent value per device and name, so the apps don't have to scan `Reading`.
+
+| Field | Notes |
+|---|---|
+| `device`, `name` | Unique together |
+| `value` | |
+| `event_at` | |
+| `updated_at` | |
+
+**`DailyUsage`**: one row per device per scheme-local day.
+
+| Field | Notes |
+|---|---|
+| `device`, `date` | Unique together |
+| `date_np` | Same as elsewhere in the app |
+| `counter_start`, `counter_end` | |
+| `dispenses` | |
+| `litres` | |
+| `complete` | False if the device was silent for part of the day or the counter reset. |
+
+**`Alert`**: keeps track of which alerts are open, so the same condition doesn't push a notification on every message.
+
+| Field | Notes |
+|---|---|
+| `device` | |
+| `kind` | `low_battery`, `not_charging`, `silent` or `moved` |
+| `opened_at`, `resolved_at` | |
+| `notification` | FK to `NotificationStore`, nullable |
+
+At most one open alert per `(device, kind)`, enforced with a partial unique index.
+
+### Changes to existing tables
+
+| Table | Change | Migration notes |
+|---|---|---|
+| `WaterScheme` | Add `timezone` (`TimeZoneField`, default `Asia/Kathmandu`). `django-timezone-field` is already in `requirement.txt`. | Nullable-free with a default, so it's safe on existing rows. |
+| `WaterScheme` | Add `supply_from_telemetry` (Bool, default False). | Opt-in per scheme. |
+| `WaterSupplyRecord` | Add `source` (`manual` or `telemetry`, default `manual`). | All existing rows become `manual`. |
+| `WaterSupplyRecord` | Add a unique constraint on `(water_scheme, supply_date, is_daily)`. | Run a duplicate check on production data first. The bug described below can have created duplicates or moved rows to the wrong scheme. Clean them up before this migration. |
+| `NotificationStore` | No schema change. New `notf_type` value `"tap_alert"`. | `title` is limited to 50 characters, so alert titles stay short. |
+| `django_celery_beat` | Data migration seeds two `PeriodicTask` rows: `telemetry.silence_check` (every 15 min) and `telemetry.daily_rollup` (hourly, see phase 5). | Seeding also fixes part of the existing "beat schedule not seeded" issue for these tasks. |
+
+**Size.** At about 6 values every 15 minutes, a device produces roughly 210,000 `Reading` rows a year. That is fine for plain Postgres. A retention task deletes raw readings older than 13 months, and `DailyUsage` keeps the history.
+
+## Work, in order
+
+Each phase can be merged on its own and leaves the system working.
+
+### Phase 0: groundwork
+
+- Add `mqtt/`, `mqttx-cli-options.json`, `*.key`, `*.crt`, `*.pem` and `.env.mqtt` to `.gitignore`. The repo is public.
+- Record one day of real traffic for our devices to a file, for example with MQTTX CLI or `mosquitto_sub -v`. That shows:
+  - which names and `st` values occur;
+  - how often each one comes in;
+  - whether `tach` only goes up;
+  - whether `sid` differs per name.
+- Fix the scheme scoping bug in `CreateWaterSupplyRecordSerializers.create` (`config_pannel/api/serializers.py:659-670`). It filters `WaterSupplyRecord` on `supply_date` only, and then calls `update(**validated_data)`, where the validated data includes `water_scheme`. So when a caretaker saves a record, every other scheme's record on that date is moved to the caretaker's scheme. Filter on `water_scheme` as well. This must land before phase 5 writes to the same table.
+
+**Done when:** the secret files no longer show as untracked; a sample file exists and its findings are noted in this plan; a test proves that saving a record for scheme A leaves scheme B unchanged.
+
+### Phase 1: `telemetry` app and models
+
+- `python manage.py startapp telemetry` and add it to `INSTALLED_APPS`.
+- Add the models and migrations described above, and the two new fields on `WaterScheme` and `WaterSupplyRecord`.
+- Django admin for `Device`, with a filter on "unassigned" so a superuser can assign new devices to a scheme and give them a label.
+
+**Done when:** migrations run on a copy of production data; a device can be assigned in `/admin`.
+
+### Phase 2: ingest service
+
+- `telemetry/parsing.py`: a pure function `parse(topic, payload, received_at) -> ParsedReading | Rejection`. It:
+  - splits the topic;
+  - rejects a wrong prefix or a wrong number of segments;
+  - parses the JSON;
+  - checks that `v == 1`;
+  - applies the event-time rules.
+
+  It has no Django or MQTT dependencies, so it is easy to test.
+- `telemetry/management/commands/run_mqtt_ingest.py`. It:
+  - uses `paho-mqtt` 2.x with protocol `MQTTv5`;
+  - uses TLS with `ca_certs`, `certfile` and `keyfile`;
+  - connects with `clean_start=False`, session expiry 3600, a fixed client ID and QoS 1;
+  - reconnects with backoff.
+
+  In `on_message` it:
+  1. stamps `received_at`;
+  2. parses the message;
+  3. looks up the device by `device_id` in a small in-memory cache;
+  4. if the device is unknown, creates a `Device` row without a scheme and stores no readings;
+  5. otherwise inserts the `Reading` and updates `LatestValue` and `last_seen_at`;
+  6. enqueues `telemetry.process_reading` for devices that are assigned to a scheme.
+
+  It logs every rejection with its reason and keeps per-minute counters.
+- Settings come from the environment: `MQTT_HOST`, `MQTT_PORT`, `MQTT_CLIENT_ID`, `MQTT_TOPIC`, `MQTT_CA_CERT`, `MQTT_CLIENT_CERT`, `MQTT_CLIENT_KEY`. The certificate files are mounted read-only into the container from outside the repo.
+- Add a compose service `mqtt-ingest` (snippet in architecture-iot.md, plus a volume for the certificates). Add `paho-mqtt` to `requirement.txt`. The image is Python 3.8, which `paho-mqtt` 2.x supports.
+
+**Done when:**
+- unit tests cover a valid reading, `ts = 0`, a future `ts`, `val = null`, an unknown `v`, a malformed topic and invalid JSON;
+- run against the broker, rows appear for an assigned device, with `event_at_source = received`;
+- after the service is stopped for 5 minutes and started again, the queued messages arrive marked `delayed`.
+
+### Phase 3: alerts
+
+- `telemetry/tasks.py`:
+  - `process_reading` checks thresholds and opens or resolves an `Alert`. On open, it creates a `NotificationStore` row with `notf_type="tap_alert"` and calls the existing `sendPushNotification` on the scheme slug's topic.
+  - `silence_check` opens a `silent` alert for devices without messages for more than N hours.
+- Readings marked `delayed` never open an alert.
+- Thresholds live in settings for now: battery below 3.5 V, solar 0 for 2 days, silent for more than 6 hours, moved more than 200 m. They will be tuned once the phase 0 sample is in.
+
+**Done when:** a simulated low-battery reading opens one alert, creates one notification and sends one push; repeating it sends nothing; a good reading resolves it.
+
+### Phase 4: read API
+
+Endpoints under `/api/v1/telemetry/`, using the existing JWT authentication. Every endpoint returns only the logged-in user's scheme, the same way `NotificationStoreList` does.
+
+| Endpoint | Returns |
+|---|---|
+| `GET devices/` | The scheme's devices with label, status, `last_seen_at`, latest `bat`, `rssi`, `solar`, `lat`/`lon`, and today's litres |
+| `GET devices/{device_id}/daily/?date_from&date_to` | `DailyUsage` rows, with `date_np` for `nep` schemes |
+| `GET devices/{device_id}/readings/?name&date_from&date_to` | Raw readings for the detail chart, paginated |
+| `GET alerts/?open=true` | Open and recent alerts |
+
+Status is worked out on the server (`ok`, `warning`, `silent`, `unassigned`), so the Android app, the React dashboard and later clients all show the same thing.
+
+**Done when:** the endpoints are documented in Swagger, and tests prove that a user of scheme A cannot see scheme B's devices.
+
+### Phase 5: daily volume
+
+- `telemetry.daily_rollup` runs hourly. Every run recalculates "today so far" and "yesterday" for each assigned device, using `event_at` converted to the scheme's local day. Recalculating yesterday lets late messages after a reconnect still land on the right day. The volume calculation:
+  - `dispenses` is the counter's increase over the day: the last `tach` reading of the day minus the last one before the day started;
+  - if the counter goes down, it has reset, and counting starts again from the new value; the day is marked `complete = False`;
+  - `litres` = `dispenses × litres_per_token`.
+- For schemes with `supply_from_telemetry = True`, the task adds up the devices' litres per day. It then creates or updates that scheme's `WaterSupplyRecord(supply_date, is_daily=True)` with `source="telemetry"`, filling `supply_date_np` with `nepali_datetime` the way the existing code does.
+- The create view for manual records refuses to overwrite a `source="telemetry"` record and returns a clear error message. `supply_record_notify` skips schemes with `supply_from_telemetry = True`.
+- **Blocked until** Practica confirms what `tach` means. Phases 0–4 don't depend on it.
+
+**Done when:** tests cover a normal day, a day across a counter reset, a day with a gap, a late message after midnight, and a Nepali-date scheme. The scheme's existing supply report shows telemetry days without any change to the report code.
+
+### Phase 6: Android app
+
+The app follows the same structure as the `service` feature: Retrofit service, repository, Hilt module and fragment with its ViewModel.
+
+- **New package `tap/`**:
+  - `data/remote/TapService.kt` with the four endpoints above;
+  - `data/TapRepository.kt` (with an `ITapRepository` interface);
+  - `di/TapNetworkModule.kt`;
+  - `ui/TapListFragment` and `ui/TapDetailFragment` with their ViewModels.
+- **New bottom-navigation tab "Taps"**, in `res/menu/bottom_nav_menu.xml` and `main_navigation.xml`. The list shows a status chip per tap with text and an icon as well as colour, plus last seen, battery, signal and litres today. The detail screen shows a 30-day bar chart of litres, the latest values, and open alerts.
+- **Offline**: a Room entity `TapStatus` holds the last device list, so the screen works without a connection, the way the cashbook does now. This raises `AppDatabase` to version 3, with a migration.
+- **Supply screen** (`SupplyServiceFragment`): `GET water-supply-record/{lang}/get/` gets a new `source` field, added to `GetWaterSupplyRecordSerializers` and to `WaterSupplyRecordResponse`. When it is `telemetry`, the field is pre-filled and read-only, with the label *measured by TokenTap*.
+- **Notifications**: the API already returns `notf_type`, because `NotificationStoreSerializer` uses `fields = '__all__'`. Add it to `Notification.kt`, so the list can show a tap icon for `tap_alert`. Tapping a tap alert opens the Taps tab. Pushes need no change: `MessagingService` already shows every message on the scheme's topic.
+
+**Done when:** on a test scheme with one assigned device, a caretaker sees the tap, its latest values and today's litres; sees the supply value as measured; and receives a test alert.
+
+### Phase 7: React dashboard (short)
+
+The same endpoints feed a tap list with a map, using the scheme's `lat`/`lon`, and the daily volume per tap. The existing supply report already includes telemetry days after phase 5.
+
+### Phase 8: operations
+
+- Ingest health is checked in two ways. A heartbeat log line every minute reports the counts of messages received, stored and rejected. An alert fires if no message has arrived from any device for 1 hour.
+- A retention task removes raw `Reading` rows older than 13 months.
+- A runbook in `docs/` covers rotating the client certificate, adding a device and what to do after a long outage. An outage longer than the 1-hour session expiry loses data, because the broker drops what it queued.
+
+## Decisions
+
+| Decision | Recommendation |
+|---|---|
+| Should telemetry write to `Income`? | **No, not for now.** Tokens are paid for when they're sold, not when they're used, so dispenses aren't income. Later we can show expected revenue (dispenses × token price) next to the cashbook to check it against sales. |
+| Should telemetry replace the caretaker's supply entry? | **Only per scheme, by opt-in** (`supply_from_telemetry`). A scheme can have piped connections as well as taps, so for those schemes the tap volume would be too low. |
+| Can we live with `ts = 0`? | **Yes, for status and daily volume**, using the rules above. Ask Practica to fill `ts` anyway. It makes deduplication exact and puts late messages on the right day. |
+| What if `tach` is a count per interval rather than a cumulative counter? | Then the duplicates that QoS 1 can cause would be counted twice. We would need `ts` or a message ID from Practica before phase 5. |
+
+## Questions for Practica
+
+The connection and session questions are answered. Still open:
+
+1. Can the devices fill `ts`? Until then, is there a broker-side timestamp or message ID we can use?
+2. What does `tach` mean: a cumulative counter or a count per interval? Does it reset, and when?
+3. Units of `bat`, `solar` and `rssi`, and which names and values occur under `st`.
+4. How often each device sends each value.
+5. How we learn which `device-id` belongs to which tap and scheme, and how device swaps are communicated.
+6. Is the 1-hour session expiry fixed, or can it be longer, to survive longer outages?
+7. Is ~20 L per token fixed, or does it differ per tap?
