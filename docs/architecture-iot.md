@@ -195,6 +195,8 @@ We don't build the blue boxes; we integrate with them.
 
 `.env.mqtt` holds `MQTT_HOST`, `MQTT_PORT`, `MQTT_CLIENT_ID`, `MQTT_TOPIC=t/post1/prac1/#`, and the paths `MQTT_CA_CERT`, `MQTT_CLIENT_CERT` and `MQTT_CLIENT_KEY` under `/run/secrets/mqtt/`. Add `paho-mqtt` to `requirement.txt`, and add the certificate files and `.env.mqtt` to `.gitignore`.
 
+For local development and tests, [`mqtt-sim/`](../mqtt-sim/README.md) provides a Mosquitto broker set up like Practica's and a simulator that publishes credible TokenTap telemetry, including fault scenarios.
+
 ## Questions for Practica
 
 1. **Timestamps.** Can the devices fill `ts`? Until then, does the broker offer a timestamp or message ID we can use?
@@ -204,5 +206,6 @@ We don't build the blue boxes; we integrate with them.
 5. **Reporting frequency.** How often does each device send each value?
 6. **`sid` versus `device-id`.** Can one device have several sensors for the same name?
 7. **Mapping devices to water points.** How do we learn which `device-id` belongs to which tap and scheme, and how are device swaps communicated?
-8. **Session expiry.** Is one hour fixed, or can it be longer, so a longer outage doesn't lose data?
+8. **Session expiry.** Is one hour fixed, or can it be longer, so a longer outage doesn't lose data? How many messages does the broker queue per offline session?
 9. **Volume per token.** Is ~20 L fixed, or set per tap?
+10. **Broker software.** Which broker do you run? Then our local test broker can be the same one.

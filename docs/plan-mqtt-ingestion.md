@@ -285,6 +285,22 @@ The same endpoints feed a tap list with a map, using the scheme's `lat`/`lon`, a
 - A retention task removes raw `Reading` rows older than 13 months.
 - A runbook in `docs/` covers rotating the client certificate, adding a device and what to do after a long outage. An outage longer than the 1-hour session expiry loses data, because the broker drops what it queued.
 
+## Test broker and simulator
+
+[`mqtt-sim/`](../mqtt-sim/README.md) has a local stand-in for Practica's broker. Start it with `docker compose --profile sim up`, after running `mqtt-sim/make-certs.sh` once. It consists of:
+
+- **A Mosquitto broker** with MQTT 5, TLS, client certificates from a test CA, and an ACL. The ACL lets us subscribe but not publish, as at Practica.
+- **A simulator** whose trackers publish credible values: battery and solar follow the sun in Kathmandu, `tach` follows morning and evening demand, and IDs are UUIDv7.
+
+It supports every phase from 2 onwards:
+
+- **Phase 2:** point `mqtt-ingest` at it with `mqtt-sim/.env.mqtt.sim.example`. Scenarios produce the cases the parser must reject (unknown `v`, malformed topic, invalid JSON, `val = null`) and QoS 1 duplicates. Foreign devices test the filter on our registry.
+- **Phase 3:** scenarios for low battery, solar fault, silence and a moved device drive the alerts.
+- **Phase 5:** backfill mode writes days of history with `ts` filled in, as JSON Lines, so the rollup tests need no broker. Scenarios add counter resets and dispenses around local midnight.
+- **Reconnect handling:** stop the subscriber and start it again to get the broker's queued burst.
+
+The simulator's units, names and frequencies are our working assumptions. Tune them to the Phase 0 recording once it exists.
+
 ## Decisions
 
 | Decision | Recommendation |
@@ -303,5 +319,6 @@ The connection and session questions are answered. Still open:
 3. Units of `bat`, `solar` and `rssi`, and which names and values occur under `st`.
 4. How often each device sends each value.
 5. How we learn which `device-id` belongs to which tap and scheme, and how device swaps are communicated.
-6. Is the 1-hour session expiry fixed, or can it be longer, to survive longer outages?
+6. Is the 1-hour session expiry fixed, or can it be longer, to survive longer outages? How many messages does the broker queue per offline session? We set the local test broker to match.
 7. Is ~20 L per token fixed, or does it differ per tap?
+8. Which broker software do you run? We can then run the same one locally.
