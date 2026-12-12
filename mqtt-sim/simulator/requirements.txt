@@ -1,0 +1,3 @@
+paho-mqtt==2.1.0
+# Time zone data for zoneinfo; slim images don't ship it.
+tzdata==2025.2

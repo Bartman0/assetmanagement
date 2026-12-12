@@ -1,0 +1,9 @@
+# Usernames are the client certificate CNs (use_identity_as_username).
+
+# The simulator plays Practica's devices.
+user sim-publisher
+topic write t/post1/prac1/#
+
+# Our side: subscribe only, like our access to Practica's broker.
+user ams-reader
+topic read t/post1/prac1/#

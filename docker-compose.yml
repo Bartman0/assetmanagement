@@ -50,5 +50,43 @@ services:
       - db
       - redis
       - web
+
+  # ---------- MQTT test broker and TokenTap simulator (see mqtt-sim/README.md) ----------
+  # Only started with: docker compose --profile sim up
+  # Run mqtt-sim/make-certs.sh once first.
+  mosquitto:
+    profiles: ["sim"]
+    image: eclipse-mosquitto:2.0.22
+    # Install the ACL owned by mosquitto with mode 0700, which Mosquitto requires.
+    command: >
+      sh -c "install -m 0700 -o mosquitto -g mosquitto /mqtt-sim/mosquitto/acl /mosquitto/config/acl
+      && exec mosquitto -c /mqtt-sim/mosquitto/mosquitto.conf"
+    ports:
+      - 8883:8883
+    volumes:
+      - ./mqtt-sim/mosquitto:/mqtt-sim/mosquitto:ro
+      - ./mqtt-sim/certs:/mqtt-sim/certs:ro
+      - mosquitto_data_ams:/mosquitto/data
+    restart: unless-stopped
+
+  tokentap-sim:
+    profiles: ["sim"]
+    build:
+      context: ./mqtt-sim/simulator/
+    command: ["live", "--verbose"]
+    environment:
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=8883
+      - MQTT_CA_CERT=/certs/ca.crt
+      - MQTT_CLIENT_CERT=/certs/sim-publisher.crt
+      - MQTT_CLIENT_KEY=/certs/sim-publisher.key
+      - SIM_INTERVAL=${SIM_INTERVAL:-15m}
+    volumes:
+      - ./mqtt-sim/certs:/certs:ro
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+
 volumes:
   postgres_data_ams:
+  mosquitto_data_ams:

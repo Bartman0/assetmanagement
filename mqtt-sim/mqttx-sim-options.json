@@ -1,0 +1,18 @@
+{
+  "sub": {
+    "mqttVersion": 5,
+    "hostname": "localhost",
+    "port": 8883,
+    "protocol": "mqtts",
+    "clientId": "mqttx-sim-reader",
+    "clean": false,
+    "sessionExpiryInterval": 3600,
+    "ca": "mqtt-sim/certs/ca.crt",
+    "cert": "mqtt-sim/certs/ams-reader.crt",
+    "key": "mqtt-sim/certs/ams-reader.key",
+    "topic": ["t/post1/prac1/#"],
+    "qos": [1],
+    "format": "json",
+    "outputMode": "default"
+  }
+}

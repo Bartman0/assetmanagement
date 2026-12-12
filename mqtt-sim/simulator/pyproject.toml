@@ -1,0 +1,5 @@
+# Only used to run the tests: python -m pytest (from mqtt-sim/simulator)
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
