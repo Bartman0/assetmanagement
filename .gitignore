@@ -254,6 +254,9 @@ app/release/output.json
 # MQTT: real broker settings and certificates stay local (public repo)
 mqttx-cli-options.json
 .env.mqtt
+*.key
+*.crt
+*.pem
 
 # MQTT test broker: generated certificates and simulator output
 /mqtt-sim/certs/

@@ -181,6 +181,26 @@ Each phase can be merged on its own and leaves the system working.
 
 **Done when:** the secret files no longer show as untracked; a sample file exists and its findings are noted in this plan; a test proves that saving a record for scheme A leaves scheme B unchanged.
 
+**Progress (2026-12-13):**
+
+- **Ignore rules: done.** `mqtt/`, `mqttx-cli-options.json`, `.env.mqtt`, `*.key`, `*.crt` and `*.pem` are ignored, and `mqttx-cli-options.json` is no longer tracked.
+- **Scoping bug: fixed.** `CreateWaterSupplyRecordSerializers.create` only looks at the caretaker's own scheme. `config_pannel/tests.py` has three tests:
+  - one day;
+  - a date range;
+  - updating an existing record of the scheme itself.
+
+  All three failed on the old code and pass on the fix. Run them with:
+  ```sh
+  docker compose run --rm --no-deps -v "$PWD/backend/asset-management-tool:/asset-management-tool" web python manage.py test config_pannel
+  ```
+  `db` must be running for this.
+- **Recording: running.** `tools/mqtt_record.py` records with a clean session and its own client ID, so it doesn't take over the persistent session of MQTTX or the ingest service. Every message is written to a JSON Lines file under `mqtt/recordings/` (gitignored), stamped with its receive time. Commands:
+  ```sh
+  uv run tools/mqtt_record.py record --options mqttx-cli-options.json --duration 24h
+  uv run tools/mqtt_record.py summarize mqtt/recordings/<file>.jsonl
+  ```
+  The summary covers which names occur, their value ranges, intervals, `ts`, `sid` consistency, and whether `tach` ever goes down. A 24-hour recording started at 16:18 UTC on 2026-12-13, and Practica's broker granted the subscription at QoS 1. The findings go here once it finishes.
+
 ### Phase 1: `telemetry` app and models
 
 - `python manage.py startapp telemetry` and add it to `INSTALLED_APPS`.

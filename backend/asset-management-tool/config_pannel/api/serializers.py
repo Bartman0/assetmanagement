@@ -648,6 +648,8 @@ class CreateWaterSupplyRecordSerializers(serializers.ModelSerializer):
 		return attrs
 
 	def create(self, validated_data):
+		# Only ever look at the caretaker's own scheme; other schemes can have records on the same date.
+		scheme_records = WaterSupplyRecord.objects.filter(water_scheme=validated_data['water_scheme'])
 		date_from = validated_data.pop('date_from')
 		if validated_data.get('date_to'):
 			date_to = validated_data.pop('date_to')
@@ -656,18 +658,18 @@ class CreateWaterSupplyRecordSerializers(serializers.ModelSerializer):
 			for i in range(len(total_days)):
 				date = date_from + timedelta(days=i)
 				date_np = nepali_datetime.date.from_datetime_date(date)
-				if WaterSupplyRecord.objects.filter(supply_date=date).exists():
-					WaterSupplyRecord.objects.filter(supply_date=date).update(**validated_data)
+				if scheme_records.filter(supply_date=date).exists():
+					scheme_records.filter(supply_date=date).update(**validated_data)
 				else:
 					WaterSupplyRecord.objects.create(supply_date=date,supply_date_np = date_np, **validated_data)
 		else:
-			if WaterSupplyRecord.objects.filter(supply_date=date_from).exists():
-				WaterSupplyRecord.objects.filter(supply_date=date_from).update(**validated_data)
+			if scheme_records.filter(supply_date=date_from).exists():
+				scheme_records.filter(supply_date=date_from).update(**validated_data)
 			else:
 				date_from_np = nepali_datetime.date.from_datetime_date(date_from)
 				WaterSupplyRecord.objects.create(supply_date=date_from, supply_date_np = date_from_np, **validated_data)
 		try:
-			return WaterSupplyRecord.objects.get(supply_date=date_from)
+			return scheme_records.get(supply_date=date_from)
 		except:
 			raise serializers.ValidationError(f"Record already exist on {date_from} Date")
 
