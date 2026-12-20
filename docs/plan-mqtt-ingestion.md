@@ -199,7 +199,18 @@ Each phase can be merged on its own and leaves the system working.
   uv run tools/mqtt_record.py record --options mqttx-cli-options.json --duration 24h
   uv run tools/mqtt_record.py summarize mqtt/recordings/<file>.jsonl
   ```
-  The summary covers which names occur, their value ranges, intervals, `ts`, `sid` consistency, and whether `tach` ever goes down. A 24-hour recording started at 16:18 UTC on 2026-12-13, and Practica's broker granted the subscription at QoS 1. The findings go here once it finishes.
+  The summary covers which names occur, their value ranges, intervals, `ts`, `sid` consistency, and whether `tach` ever goes down.
+- **First recording: no messages.** It ran from 16:18 UTC on 2026-12-13 to 21:35 UTC on 2026-12-14. The laptop slept for about 5 hours of that, so the recorder was connected and awake for about 22 hours.
+  - Every one of its 24 connections was accepted, and every subscription was granted at QoS 1.
+  - It received **0 messages**.
+  - All the disconnects happened within minutes of the laptop going to sleep or waking up, so the broker didn't cause them.
+
+  There are three possible explanations:
+  - no devices are publishing at the moment;
+  - the broker grants the subscription but doesn't deliver to our certificate or this client ID (Mosquitto, for example, grants a subscription that its ACL then silently blocks);
+  - the messages seen earlier in MQTTX were held from before, not live traffic.
+
+  Phase 0 stays open until Practica answers question 9. After that, run the recording again on a machine that doesn't sleep.
 
 ### Phase 1: `telemetry` app and models
 
@@ -342,3 +353,4 @@ The connection and session questions are answered. Still open:
 6. Is the 1-hour session expiry fixed, or can it be longer, to survive longer outages? How many messages does the broker queue per offline session? We set the local test broker to match.
 7. Is ~20 L per token fixed, or does it differ per tap?
 8. Which broker software do you run? We can then run the same one locally.
+9. Are devices publishing to `t/post1/prac1/#` right now, and how many? Over 22 hours of connected time in December 2026 we received nothing, although the subscription was granted. Does our certificate have read access to these topics, and is it tied to a particular client ID?

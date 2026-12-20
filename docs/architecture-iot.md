@@ -209,3 +209,4 @@ For local development and tests, [`mqtt-sim/`](../mqtt-sim/README.md) provides a
 8. **Session expiry.** Is one hour fixed, or can it be longer, so a longer outage doesn't lose data? How many messages does the broker queue per offline session?
 9. **Volume per token.** Is ~20 L fixed, or set per tap?
 10. **Broker software.** Which broker do you run? Then our local test broker can be the same one.
+11. **Live traffic and read access.** Are devices publishing right now, and how many? A 22-hour recording received nothing, although the subscription was granted. Does our certificate have read access to these topics, and is it tied to a particular client ID?
