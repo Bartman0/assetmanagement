@@ -8,6 +8,7 @@ import nepali_datetime
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from config_pannel.api.utils import str_to_datetime
+from timezone_field import TimeZoneField
 # Create your models here.
 
 
@@ -28,6 +29,11 @@ class WaterScheme(m.Model):
 	period = m.IntegerField()
 	system_date_format = m.CharField(choices=Types.choices, max_length=50)
 	currency=m.CharField(max_length=20, default='Rs')
+	# TokenTap telemetry: local days for daily volume are counted in this time zone.
+	timezone = TimeZoneField(default='Asia/Kathmandu')
+	supply_from_telemetry = m.BooleanField(
+		default=False,
+		help_text='Write the daily supply from TokenTap telemetry instead of asking the caretaker.')
 
 	def save(self,force_insert=False, force_update=False, *args, **kwargs):
 		if not self.slug:
@@ -227,6 +233,10 @@ class UseBasedUnitRange(m.Model):
 		return f"{self.tariff.water_scheme.scheme_name}-{str(self.unit_to)}"
 		
 class WaterSupplyRecord(m.Model):
+	class Source(m.TextChoices):
+		MANUAL = 'manual', 'Entered by hand'
+		TELEMETRY = 'telemetry', 'Measured by TokenTap'
+
 	water_scheme = m.ForeignKey(WaterScheme, on_delete = m.CASCADE, related_name='water_supply_record')
 	supply_date = m.DateField()
 	supply_date_np = m.CharField(max_length=13)
@@ -234,7 +244,14 @@ class WaterSupplyRecord(m.Model):
 	# estimated_household = m.IntegerField()
 	# estimated_beneficiaries = m.IntegerField()
 	is_daily = m.BooleanField(default=False)
+	source = m.CharField(max_length=10, choices=Source.choices, default=Source.MANUAL)
 	created_at = m.DateTimeField(auto_now_add=True)
+
+	class Meta:
+		constraints = [
+			# The app treats a scheme and date as having one record (see CreateWaterSupplyRecordSerializers).
+			m.UniqueConstraint(fields=['water_scheme', 'supply_date'], name='supply_record_one_per_scheme_day'),
+		]
 
 	def __str__(self):
 		return f"{str(self.supply_date)}-{self.water_scheme.scheme_name}"

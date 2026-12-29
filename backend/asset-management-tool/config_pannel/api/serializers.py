@@ -102,6 +102,9 @@ class WaterSchemeSerializer(serializers.ModelSerializer):
 
 class WaterSchemeListSerializer(serializers.ModelSerializer):
 	# water_source = WaterSourceSerializer(many=True)
+	# A time zone object isn't JSON; send its name, e.g. "Asia/Kathmandu".
+	timezone = serializers.CharField(read_only=True)
+
 	class Meta:
 		model = WaterScheme
 		fields = '__all__'

@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'config_pannel',
     'maintenance',
     'finance',
+    'telemetry.apps.TelemetryConfig',
 
     #third party app
     'rest_framework',

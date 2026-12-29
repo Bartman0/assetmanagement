@@ -1,6 +1,8 @@
 import datetime
+import os
+from unittest import mock
 
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from rest_framework.test import APIClient
 
 from config_pannel.models import WaterScheme, WaterSupplyRecord
@@ -69,3 +71,103 @@ class CreateWaterSupplyRecordTests(TestCase):
 		record_a.refresh_from_db()
 		self.assertEqual(record_a.total_supply, 120)
 		self.assertEqual(WaterSupplyRecord.objects.filter(water_scheme=self.scheme_a).count(), 1)
+
+
+class TelemetryFieldTests(TestCase):
+	"""Fields added for TokenTap telemetry (docs/plan-mqtt-ingestion.md, phase 1)."""
+
+	def test_scheme_defaults(self):
+		scheme = CreateWaterSupplyRecordTests.make_scheme('Scheme A')
+		scheme.refresh_from_db()
+		self.assertEqual(str(scheme.timezone), 'Asia/Kathmandu')
+		self.assertFalse(scheme.supply_from_telemetry)
+
+	def test_scheme_api_shows_timezone_as_text(self):
+		from rest_framework.renderers import JSONRenderer
+		from rest_framework.test import APIRequestFactory
+		from config_pannel.api.serializers import WaterSchemeListSerializer
+
+		scheme = CreateWaterSupplyRecordTests.make_scheme('Scheme A')
+		request = APIRequestFactory().get('/')
+		with mock.patch.dict(os.environ, {'FRONTEND_DOMAIN_URL': 'http://frontend.test'}):
+			data = WaterSchemeListSerializer(scheme, context={'request': request}).data
+		self.assertIn(b'"timezone":"Asia/Kathmandu"', JSONRenderer().render(data))
+
+	def test_supply_record_source_defaults_to_manual(self):
+		scheme = CreateWaterSupplyRecordTests.make_scheme('Scheme A')
+		record = WaterSupplyRecord.objects.create(
+			water_scheme=scheme, supply_date=datetime.date(2026, 12, 1), supply_date_np='2083-08-15', total_supply=1)
+		self.assertEqual(record.source, WaterSupplyRecord.Source.MANUAL)
+
+	def test_one_supply_record_per_scheme_and_day(self):
+		from django.db import IntegrityError
+
+		scheme = CreateWaterSupplyRecordTests.make_scheme('Scheme A')
+		other = CreateWaterSupplyRecordTests.make_scheme('Scheme B')
+		day = datetime.date(2026, 12, 1)
+		fields = dict(supply_date=day, supply_date_np='2083-08-15', total_supply=1)
+		WaterSupplyRecord.objects.create(water_scheme=scheme, is_daily=True, **fields)
+		WaterSupplyRecord.objects.create(water_scheme=other, is_daily=True, **fields)
+		with self.assertRaises(IntegrityError):
+			WaterSupplyRecord.objects.create(water_scheme=scheme, is_daily=False, **fields)
+
+	def test_scheme_form_and_admin_offer_the_timezone(self):
+		from config_pannel.forms import WaterSchemeForm
+
+		form = WaterSchemeForm(data={
+			'scheme_name': 'Scheme C', 'location': 'Test', 'tool_start_date': '2026-01-01', 'period': 1,
+			'system_date_format': 'en', 'daily_target': 0, 'currency': 'Rs', 'timezone': 'Asia/Kathmandu'})
+		self.assertTrue(form.is_valid(), form.errors)
+		self.assertEqual(str(form.save().timezone), 'Asia/Kathmandu')
+
+		admin_user = Users.objects.create_superuser(
+			username='admin', password='pw', name='Admin', email='admin@example.com')
+		self.client.force_login(admin_user)
+		response = self.client.get('/admin/config_pannel/waterscheme/add/')
+		self.assertContains(response, 'name="timezone"')
+		self.assertContains(response, 'name="supply_from_telemetry"')
+
+class SupplyRecordConstraintMigrationTests(TransactionTestCase):
+	"""Migration 0064 stops, and lists the duplicates, instead of failing halfway."""
+
+	before = [('config_pannel', '0063_telemetry_fields'), ('telemetry', None)]
+	after = [('config_pannel', '0064_supply_record_one_per_scheme_day')]
+
+	def migrate(self, targets):
+		from django.db import connection
+		from django.db.migrations.executor import MigrationExecutor
+
+		executor = MigrationExecutor(connection)
+		executor.loader.build_graph()
+		executor.migrate(targets)
+		executor.loader.build_graph()
+		return executor.loader.project_state([t for t in targets if t[1]]).apps
+
+	def tearDown(self):
+		# Leave the database fully migrated for the tests that follow.
+		self.migrate(self.migrate_all_targets())
+
+	@staticmethod
+	def migrate_all_targets():
+		from django.db import connection
+		from django.db.migrations.executor import MigrationExecutor
+
+		return MigrationExecutor(connection).loader.graph.leaf_nodes()
+
+	def test_duplicates_stop_the_migration_until_cleaned_up(self):
+		apps = self.migrate(self.before)
+		Scheme = apps.get_model('config_pannel', 'WaterScheme')
+		Record = apps.get_model('config_pannel', 'WaterSupplyRecord')
+		scheme = Scheme.objects.create(
+			scheme_name='Scheme A', slug='scheme-a', location='Test',
+			tool_start_date=datetime.date(2026, 1, 1), period=1, system_date_format='en')
+		fields = dict(water_scheme=scheme, supply_date=datetime.date(2026, 12, 1), supply_date_np='2083-08-15')
+		keep = Record.objects.create(total_supply=1, is_daily=True, **fields)
+		extra = Record.objects.create(total_supply=2, is_daily=False, **fields)
+
+		with self.assertRaisesRegex(RuntimeError, r'scheme \d+, 2026-12-01: 2 records'):
+			self.migrate(self.after)
+
+		extra.delete()
+		self.migrate(self.after)
+		self.assertTrue(Record.objects.filter(pk=keep.pk).exists())
