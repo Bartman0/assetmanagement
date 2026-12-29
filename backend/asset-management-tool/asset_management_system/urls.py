@@ -36,6 +36,7 @@ urlpatterns = [
     path('api/v1/', include('config_pannel.api.urls', namespace='config_pannel')),
     path('api/v1/', include('finance.api.urls', namespace='finance')),
     path('api/v1/', include('maintenance.api.urls', namespace='maintenance')),
+    path('api/v1/', include('telemetry.api.urls', namespace='telemetry')),
    
    path('main-config/', include('config_pannel.urls', namespace='main-config')),
    path('', home_page, name="home"),

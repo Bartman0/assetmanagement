@@ -1,6 +1,6 @@
 # Plan: ingest TokenTap telemetry over MQTT
 
-**Status: phases 0–3 built and tested against the simulator; not yet run against Practica's broker.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
+**Status: phases 0–4 built and tested against the simulator; not yet run against Practica's broker.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
 
 ## Summary
 
@@ -362,6 +362,45 @@ Endpoints under `/api/v1/telemetry/`, using the existing JWT authentication. Eve
 Status is worked out on the server (`ok`, `warning`, `silent`, `unassigned`), so the Android app, the React dashboard and later clients all show the same thing.
 
 **Done when:** the endpoints are documented in Swagger, and tests prove that a user of scheme A cannot see scheme B's devices.
+
+**Progress (2026-12-29), on branch `feature/mqtt-phase4`: done against the simulator.**
+
+- **Code:**
+  - `telemetry/api/` holds the views, serializers and URLs.
+  - `telemetry/status.py` works out each device's status.
+  - The endpoints appear in Swagger under the `telemetry` tag, with their query parameters.
+- **What the endpoints return:**
+  - `devices/`:
+    - The scheme's active devices, with `name`, which is the label or "Tap" and the start of the ID.
+    - `status`, `open_alerts`, `last_seen_at`, and the latest `bat`, `solar`, `rssi`, `lat` and `lon`.
+    - `dispenses_today` and `litres_today`, which stay `null` until phase 5 fills `DailyUsage`.
+    - A constant number of queries, however many devices the scheme has.
+  - `daily/`: the last 30 days by default.
+  - `readings/`:
+    - The last 7 days by default, oldest first, optionally filtered by `name`.
+    - Paginated: 1000 per page, or up to 5000 with `page_size`.
+  - `alerts/`:
+    - Open alerts plus those opened in the last 30 days, newest first.
+    - `open=true` gives only open alerts, and `open=false` only resolved ones.
+    - `device_id` filters to one tap.
+- **Dates and days:**
+  - Dates in query parameters are `YYYY-MM-DD` in the scheme's own calendar, Bikram Sambat for `nep` schemes, like the existing supply record API.
+  - Days are the scheme's local days in `WaterScheme.timezone`.
+  - A bad date returns 400 with a clear message.
+- **Status:**
+  - `silent` if a *silent* alert is open, or if nothing was heard for 6 hours. The second part covers the minutes before the next silence check.
+  - Otherwise `warning` if any other alert is open, and otherwise `ok`.
+  - `unassigned` exists for later admin clients. The scheme endpoints never show it.
+- **Scope:**
+  - Users only see their own scheme. Another scheme's device gives 404, and a user without a scheme sees empty lists.
+  - Unassigned and inactive devices aren't listed.
+- **Tests:** 119 backend tests pass. The 26 API tests use real JWTs, as the Android app does.
+- **Run against the dev database with the simulator's data,** over HTTP with a test caretaker (`sim-caretaker`, no password):
+  - Both taps were listed, Tap 2 as `warning` because of its open *moved* alert.
+  - The alerts from the phase 3 run were listed.
+  - Tap 1 had 1,068 battery readings, paginated.
+  - Another scheme's device gave 404, no token gave 401, and a bad date gave 400.
+- **Not related to telemetry:** Swagger logs errors for several existing views (`WaterTariffUpdateView`, `UpdateCareTakerView` and others) while building the schema. The schema still builds.
 
 ### Phase 5: daily volume
 
