@@ -299,7 +299,7 @@ Also decide whether to keep both compose files. The duplicate is a known issue.
 - **Pin the image by digest** as well as by tag, and track the PostgreSQL 18.x minor releases. They only need a new image, no dump and restore.
 - **Schedule regular backups** with `pg_dump` 18 and test a restore. There are none in the repository now.
 - **Move the database password out of the compose file and `.env.dev`** (see *Known issues* in architecture.md).
-- **Upgrade Django** to a supported version. That is a separate, larger piece of work, but it removes the risk of running an untested combination.
+- **Upgrade Django** to a supported version. That is a separate, larger piece of work, planned in [plan-python-django-upgrade.md](plan-python-django-upgrade.md). It removes the risk of running an untested combination.
 
 ## Sources
 
