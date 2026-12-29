@@ -37,7 +37,7 @@
   - `telemetry_alert`.
 - 2 changed tables:
   - `config_pannel_waterscheme` gets `timezone` and `supply_from_telemetry`;
-  - `config_pannel_watersupplyrecord` gets `source` and a unique constraint on `(water_scheme, supply_date, is_daily)`.
+  - `config_pannel_watersupplyrecord` gets `source` and a unique constraint on `(water_scheme, supply_date)`.
 - 2 seeded `django_celery_beat` tasks.
 - Everything else stays the same.
 
@@ -105,13 +105,14 @@ Once Practica fills `ts`, rule 1 starts applying by itself. No code or data chan
 | Field | Notes |
 |---|---|
 | `id` | BigAutoField |
-| `device` | FK |
+| `device` | FK, without its own index (the `(device, name, event_at)` index covers it) |
 | `sid` | UUID |
 | `kind` | `tel` or `st` |
 | `name` | max 32 characters |
 | `value` | Float, nullable |
+| `value_text` | Text, max 64 characters, for values that aren't numbers, such as status strings |
 | `format_version` | Small integer; the message's `v` |
-| `ts_raw` | BigInteger |
+| `ts_raw` | BigInteger, nullable when `ts` is missing |
 | `received_at` | |
 | `event_at` | |
 | `event_at_source` | `device` or `received` |
@@ -125,8 +126,8 @@ Indexes:
 
 | Field | Notes |
 |---|---|
-| `device`, `name` | Unique together |
-| `value` | |
+| `device`, `kind`, `name` | Unique together. `kind` is included in case a name occurs under both `tel` and `st`. |
+| `value`, `value_text` | As in `Reading` |
 | `event_at` | |
 | `updated_at` | |
 
@@ -159,7 +160,7 @@ At most one open alert per `(device, kind)`, enforced with a partial unique inde
 | `WaterScheme` | Add `timezone` (`TimeZoneField`, default `Asia/Kathmandu`). `django-timezone-field` is already in `requirement.txt`. | Nullable-free with a default, so it's safe on existing rows. |
 | `WaterScheme` | Add `supply_from_telemetry` (Bool, default False). | Opt-in per scheme. |
 | `WaterSupplyRecord` | Add `source` (`manual` or `telemetry`, default `manual`). | All existing rows become `manual`. |
-| `WaterSupplyRecord` | Add a unique constraint on `(water_scheme, supply_date, is_daily)`. | Run a duplicate check on production data first. The bug described below can have created duplicates or moved rows to the wrong scheme. Clean them up before this migration. |
+| `WaterSupplyRecord` | Add a unique constraint on `(water_scheme, supply_date)`. `is_daily` is left out on purpose: the caretaker's save code finds a scheme's record by date alone and reads it back with `.get()`, so it already assumes one record per scheme and date. With `is_daily` in the key, a telemetry record and a manual range record could exist side by side and break that save. | Migration `0064` checks for duplicates first. If it finds any, it stops and lists them instead of deleting data. The scoping bug fixed in Phase 0 can have created duplicates or moved rows to the wrong scheme. |
 | `NotificationStore` | No schema change. New `notf_type` value `"tap_alert"`. | `title` is limited to 50 characters, so alert titles stay short. |
 | `django_celery_beat` | Data migration seeds two `PeriodicTask` rows: `telemetry.silence_check` (every 15 min) and `telemetry.daily_rollup` (hourly, see phase 5). | Seeding also fixes part of the existing "beat schedule not seeded" issue for these tasks. |
 
@@ -219,6 +220,25 @@ Each phase can be merged on its own and leaves the system working.
 - Django admin for `Device`, with a filter on "unassigned" so a superuser can assign new devices to a scheme and give them a label.
 
 **Done when:** migrations run on a copy of production data; a device can be assigned in `/admin`.
+
+**Progress (2026-12-29), on branch `feature/mqtt-phase1`:**
+
+- **`telemetry` app: done.** It has the five models from *Database changes in detail*, and migration `telemetry/0001_initial` creates the partial unique indexes for duplicate readings and for open alerts. A few details differ from the first version of this plan, and the tables above now show them:
+  - `Reading` and `LatestValue` have a `value_text` column, because status values may be strings;
+  - `ts_raw` may be empty;
+  - `LatestValue` is unique per device, `kind` and `name`;
+  - `Reading.device` has no separate index.
+- **Existing tables: done.**
+  - Migration `config_pannel/0063` adds `WaterScheme.timezone` (default `Asia/Kathmandu`), `WaterScheme.supply_from_telemetry` and `WaterSupplyRecord.source`.
+  - Migration `0064` adds the one-record-per-scheme-and-date constraint, after checking for duplicates.
+  - The scheme API (`WaterSchemeListSerializer`) sends `timezone` as text, e.g. `"Asia/Kathmandu"`. Without that, the time zone object would have broken the API's JSON output.
+  - The scheme form and admin page show both new fields.
+- **Admin: done.**
+  - Devices have an *assigned to a scheme* filter, can be searched on part of their UUID or on their label, and get their scheme and label edited straight from the list. A device ID can be typed in when registering a device ahead of time, but not changed afterwards.
+  - Readings, daily usage and alerts are read-only.
+- **Tests:** 25 in total, run with `python manage.py test config_pannel telemetry`. They cover the constraints, assigning a device in the admin, the unassigned filter combined with search, the scheme API and form, and the duplicate check in migration `0064`.
+- **Still open:** the migrations have only run on an empty database. Before deploying, run the duplicate query in `config_pannel/migrations/0064_supply_record_one_per_scheme_day.py` on a copy of production, and clean up any duplicates it finds.
+- **Moved to later phases:** seeding the two `PeriodicTask` rows moves to phases 3 and 5, because the tasks they point to don't exist yet.
 
 ### Phase 2: ingest service
 
