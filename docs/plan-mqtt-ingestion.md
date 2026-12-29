@@ -1,6 +1,6 @@
 # Plan: ingest TokenTap telemetry over MQTT
 
-**Status: plan, not started.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
+**Status: phases 0–3 built and tested against the simulator; not yet run against Practica's broker.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
 
 ## Summary
 
@@ -98,6 +98,7 @@ Once Practica fills `ts`, rule 1 starts applying by itself. No code or data chan
 | `litres_per_token` | Float, default 20. |
 | `is_active` | Bool. |
 | `first_seen_at`, `last_seen_at` | |
+| `home_lat`, `home_lon` | Float, nullable. Where the tap is installed, for the *moved* alert. Set from the first position; clearing both in the admin makes the next position the new home. Added in phase 3. |
 | `created_at` | |
 
 **`Reading`**: one row per message.
@@ -162,7 +163,7 @@ At most one open alert per `(device, kind)`, enforced with a partial unique inde
 | `WaterSupplyRecord` | Add `source` (`manual` or `telemetry`, default `manual`). | All existing rows become `manual`. |
 | `WaterSupplyRecord` | Add a unique constraint on `(water_scheme, supply_date)`. `is_daily` is left out on purpose: the caretaker's save code finds a scheme's record by date alone and reads it back with `.get()`, so it already assumes one record per scheme and date. With `is_daily` in the key, a telemetry record and a manual range record could exist side by side and break that save. | Migration `0064` checks for duplicates first. If it finds any, it stops and lists them instead of deleting data. The scoping bug fixed in Phase 0 can have created duplicates or moved rows to the wrong scheme. |
 | `NotificationStore` | No schema change. New `notf_type` value `"tap_alert"`. | `title` is limited to 50 characters, so alert titles stay short. |
-| `django_celery_beat` | Data migration seeds two `PeriodicTask` rows: `telemetry.silence_check` (every 15 min) and `telemetry.daily_rollup` (hourly, see phase 5). | Seeding also fixes part of the existing "beat schedule not seeded" issue for these tasks. |
+| `django_celery_beat` | Data migration seeds two `PeriodicTask` rows: `telemetry.silence_check` (every 15 min, migration `telemetry/0003`, phase 3) and `telemetry.daily_rollup` (hourly, see phase 5). | Seeding also fixes part of the existing "beat schedule not seeded" issue for these tasks. |
 
 **Size.** At about 6 values every 15 minutes, a device produces roughly 210,000 `Reading` rows a year. That is fine for plain Postgres. A retention task deletes raw readings older than 13 months, and `DailyUsage` keeps the history.
 
@@ -314,6 +315,38 @@ Each phase can be merged on its own and leaves the system working.
 - Thresholds live in settings for now: battery below 3.5 V, solar 0 for 2 days, silent for more than 6 hours, moved more than 200 m. They will be tuned once the phase 0 sample is in.
 
 **Done when:** a simulated low-battery reading opens one alert, creates one notification and sends one push; repeating it sends nothing; a good reading resolves it.
+
+**Progress (2026-12-29), on branch `feature/mqtt-phase3`: done against the simulator.**
+
+- **Code:**
+  - `telemetry/alerts.py` holds the rules.
+  - `process_reading` runs them for every stored reading.
+  - `silence_check` runs every 15 minutes. Migration `telemetry/0003` seeds it in `django_celery_beat`, and beat already runs inside the worker (`worker -B`, see `run_ams.sh`).
+  - Thresholds are in `TELEMETRY_ALERTS` in `settings.py`.
+- **How alerts open and close:**
+  - Opening an alert creates the `Alert` row, a `NotificationStore` row (`notf_type="tap_alert"`, English and Nepali text) and one push to the scheme's topic, in that order.
+  - If two workers try to open the same alert at once, the partial unique index stops the second.
+  - Resolving sends nothing.
+- **The rules:**
+  - **Low battery:** opens below 3.5 V and resolves at 3.6 V or more. The gap keeps a battery hovering around 3.5 V from opening and resolving over and over.
+  - **Not charging:** opens when no `solar` reading above 0.5 V has arrived for 48 hours, and only if the device has been sending `solar` for at least that long. Otherwise every new tap would open it on its first night.
+  - **Silent:** opens after no message for 6 hours. It is skipped entirely when no device at all, ours or foreign, was heard from in the last 30 minutes. That means our own outage, and it shouldn't page every scheme. Any message resolves it, including a delayed one.
+  - **Moved:** opens when the tap is more than 200 m from its home position. Home is learned from the first position, and clearing it in the admin accepts a planned move. `lat` and `lon` arrive as separate messages, but a stale half can only make the distance smaller, so it can't cause a false alert.
+  - **Delayed readings** never open or resolve an alert, except "silent".
+  - **Out-of-order readings:** a reading older than the device's latest value for the same name is ignored.
+  - **Late tasks:** a reading received before an alert opened doesn't resolve it.
+- **Push switch:** `TELEMETRY_PUSH=false` in the environment turns pushes off. The push code uses the Firebase key in `pusher.py`, so switch it off in development.
+- **Tests:** 93 backend tests pass. The alert tests feed messages through the real ingest code and then run the task.
+- **Run against the simulator** (worker with `TELEMETRY_PUSH=false`, simulator with `battery_drain` and `moved` scenarios):
+  - The worker first processed 12,329 queued readings from phase 2 without opening anything. Both taps learned their home position.
+  - Tap 2 jumped 500 m and opened one *moved* alert ("494 m from where it was installed").
+  - Tap 1's battery fell from 3.83 V and opened *low battery* at 3.48 V. The readings at 3.42 and 3.32 V sent nothing more.
+  - After Tap 1 browned out, a silence check with a 1-minute threshold opened *silent* once, and a second check opened nothing.
+  - A hand-published `bat = 3.72` resolved both alerts.
+- **Still open:**
+  - The Nepali texts need checking by a native speaker.
+  - The thresholds need tuning on real data.
+  - The Android app doesn't know `tap_alert` yet (phase 6).
 
 ### Phase 4: read API
 

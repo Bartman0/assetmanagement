@@ -65,6 +65,7 @@ class DeviceAdmin(admin.ModelAdmin):
     fieldsets = [
         (None, {'fields': ['device_id', 'water_scheme', 'label', 'litres_per_token', 'is_active']}),
         ('Seen', {'fields': ['first_seen_at', 'last_seen_at', 'created_at']}),
+        ('Location', {'fields': ['home_lat', 'home_lon']}),
     ]
 
     def get_readonly_fields(self, request, obj=None):

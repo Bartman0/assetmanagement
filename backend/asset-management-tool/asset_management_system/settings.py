@@ -206,3 +206,17 @@ LOGIN_URL ='/main-config/login/'
 LOGIN_REDIRECTED_URL = '/main-config/scheme/list/'
 LOGOUT_REDIRECT_URL = '/main-config/login/'
 DATE_INPUT_FORMATS = ['%d-%m-%Y']
+
+# TokenTap alerts (telemetry/alerts.py). Starting values; tune them once real
+# traffic has been recorded (docs/plan-mqtt-ingestion.md, phase 3).
+TELEMETRY_ALERTS = {
+    'LOW_BATTERY_VOLTS': 3.5,       # open below this
+    'BATTERY_OK_VOLTS': 3.6,        # resolve at or above this, so a battery near 3.5 V doesn't flap
+    'SOLAR_MIN_VOLTS': 0.5,         # solar at or below this counts as no power
+    'NOT_CHARGING_HOURS': 48,       # no solar power for this long opens "not charging"
+    'SILENT_HOURS': 6,              # no message for this long opens "silent"
+    'MOVED_METRES': 200,            # further than this from home opens "moved"
+    'INGEST_STALE_MINUTES': 30,     # no message from any device for this long: our side is down, skip the silence check
+}
+# Push tap alerts to the Android app through Firebase. Switch off in development.
+TELEMETRY_PUSH = config('TELEMETRY_PUSH', default=True, cast=bool)

@@ -19,8 +19,9 @@ def make_scheme(name='Scheme A'):
         period=1, system_date_format='en')
 
 
-def make_device(scheme=None, label=''):
-    return Device.objects.create(device_id=uuid.uuid4(), water_scheme=scheme, label=label, first_seen_at=NOW)
+def make_device(scheme=None, label='', **fields):
+    fields.setdefault('first_seen_at', NOW)
+    return Device.objects.create(device_id=uuid.uuid4(), water_scheme=scheme, label=label, **fields)
 
 
 def make_reading(device, *, source=Reading.EventAtSource.DEVICE, ts_raw=1795999999, sid=None, name='bat', value=3.91):

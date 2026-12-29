@@ -41,6 +41,16 @@ Every simulated device registers itself as unassigned. To store a device's readi
 
 Don't run `mqtt-ingest-sim` together with `mqtt-ingest`, which reads from Practica's broker: both write to the same database.
 
+Alerts (low battery, not charging, silent, moved) are checked by the Celery worker. To see them, run a worker with pushes switched off, so nothing goes to Firebase:
+
+```sh
+docker compose run -d --name ams-celery-sim --no-deps -e TELEMETRY_PUSH=false \
+  -v "$PWD/backend/asset-management-tool:/asset-management-tool" \
+  celery celery -A config_pannel worker -l info
+```
+
+Then start the simulator with a scenario, for example `--scenario battery_drain:device=0,start=1m,rate=6 --scenario moved:device=1,start=1m`, and watch `/admin/telemetry/alert/`.
+
 ## Certificates
 
 `make-certs.sh` creates, with EC keys like Practica's:

@@ -1,10 +1,28 @@
+import logging
+
 from celery import shared_task
+
+from . import alerts
+from .models import Reading
+
+log = logging.getLogger(__name__)
 
 
 @shared_task(name='telemetry.process_reading', ignore_result=True)
 def process_reading(reading_id):
-    """Check a newly stored reading against the alert rules.
+    """Check a newly stored reading against the alert rules (telemetry/alerts.py).
 
-    The ingest service enqueues this for every reading it stores. The alert
-    rules arrive in phase 3 (docs/plan-mqtt-ingestion.md); until then it does nothing.
+    The ingest service enqueues this for every reading it stores.
     """
+    reading = Reading.objects.select_related('device__water_scheme').filter(pk=reading_id).first()
+    if reading is None:  # deleted meanwhile, e.g. by retention
+        return
+    alerts.check_reading(reading)
+
+
+@shared_task(name='telemetry.silence_check', ignore_result=True)
+def silence_check():
+    """Open "silent" alerts for devices that stopped reporting. Seeded in django_celery_beat, every 15 minutes."""
+    opened = alerts.check_silence()
+    if opened:
+        log.info('silence check: %d alert(s) opened', opened)

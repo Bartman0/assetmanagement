@@ -28,6 +28,11 @@ class Device(models.Model):
     is_active = models.BooleanField(default=True)
     first_seen_at = models.DateTimeField(null=True, blank=True)
     last_seen_at = models.DateTimeField(null=True, blank=True)
+    home_lat = models.FloatField(
+        null=True, blank=True, verbose_name='home latitude',
+        help_text='Where the tap is installed. Set from its first position; '
+                  'clear both to take the next position as the new home.')
+    home_lon = models.FloatField(null=True, blank=True, verbose_name='home longitude')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
