@@ -1,6 +1,14 @@
 # Plan: upgrade PostgreSQL from 13.0 to 18
 
-**Status: plan, not started.** Written on 2026-12-29. Target image: `postgres:18.7-alpine`, the latest 18.x release at the time of writing.
+**Status: code done, production not yet upgraded.** Written on 2026-12-29. Target image: `postgres:18.7-alpine`, the latest 18.x release at the time of writing.
+
+Done on 2026-12-29:
+- **Compose files:** both now use `postgres:18.7-alpine` on the volume `postgres18_data_ams`. They keep `postgres_data_ams` for rollback.
+- **Script:** `tools/pg18_upgrade.sh` runs step 1 (`inventory`) and steps 3.1 to 3.8 (`cutover`).
+- **`.gitignore`:** now ignores `backups/`.
+- **Local rehearsal:** the cutover ran on the local development database; see *Local rehearsal* under step 2.
+
+Still to do: steps 1 to 3 on production, then the clean-up in step 5. Fresh installations need nothing: `run_ams.sh` starts PostgreSQL 18 on an empty volume.
 
 ## Summary
 
@@ -88,7 +96,7 @@ The PostgreSQL 18 image keeps its data in `/var/lib/postgresql/18/docker` and de
 
 - Create a **new** named volume, `postgres18_data_ams`, mounted at `/var/lib/postgresql`. Don't reuse the old volume: a data directory from 13 can't be opened by 18, and the old volume is our rollback.
 - Don't use the workaround of setting `PGDATA=/var/lib/postgresql/data`. It keeps the old layout, and the next major upgrade would hit the same problem.
-- Keep `postgres_data_ams` in the `volumes:` list until the rollback period is over (step 5). `docker compose down -v` would delete it. `run_ams.sh` uses `down --rmi all` without `-v`, which is safe, but nobody should add `-v` during this period.
+- Keep `postgres_data_ams` in the `volumes:` list until the rollback period is over (step 5), so that rolling back is only a change of mount. No service uses it any more, so `docker compose down -v` leaves it alone. It is still best not to use `-v` during this period: it deletes the new volume.
 
 ### 2. Recreate the login role, don't copy it
 
@@ -169,9 +177,34 @@ If production doesn't run the `db` service, stop here and adapt the plan (see *R
 
 **Done when:** the restore runs without errors, all checks pass, and we know the downtime to announce.
 
+**Local rehearsal (2026-12-29).** `tools/pg18_upgrade.sh cutover` on the local development database:
+- **Size:** 15 MB, 51 tables, about 20,000 telemetry readings from the simulator.
+- **Duration:** the whole run, from stopping the writers to starting them again, took 7.5 seconds.
+- **Checks:**
+  - row counts match for all 51 tables;
+  - `password_encryption` is `scram-sha-256` and data checksums are on;
+  - `migrate --plan` has nothing to do.
+- **Afterwards:**
+  - `mqtt-ingest-sim` resumed its broker session and kept storing readings;
+  - Django reports server version 18.0.7;
+  - all 119 tests pass.
+- **Untouched:** the old volume `assetmanagement_postgres_data_ams`.
+
+This doesn't replace the rehearsal on a copy of production. That one measures the real size and covers the React dashboard and the Android app.
+
 ### Step 3: cutover
 
-Run from the repository root on the production host. `<net>` is the compose network from step 1, and `$DB_PASSWORD` is the current database password.
+Run from the repository root on the production host, after deploying the commit with the new compose file. Deploying it doesn't touch the running 13 container: compose only recreates `db` at the next `up`.
+
+**`tools/pg18_upgrade.sh cutover` runs steps 3.1 to 3.8 below in one go.** It first checks four things, and stops before changing anything if one fails:
+- the compose file points at 18;
+- the running server is 13;
+- the new volume doesn't exist yet;
+- it can find the network and password itself.
+
+It stops only the writers that are running, and starts the same ones again at the end. If the row counts differ, it stops with the application still down, ready for a rollback (step 4).
+
+The commands below are what it runs, for reference or for running by hand. `<net>` is the compose network from step 1, and `$DB_PASSWORD` is the current database password.
 
 **3.1 Announce and stop the writers**
 

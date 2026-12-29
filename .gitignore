@@ -261,3 +261,6 @@ mqttx-cli-options.json
 # MQTT test broker: generated certificates and simulator output
 /mqtt-sim/certs/
 /mqtt-sim/out/
+
+# Database dumps from tools/pg18_upgrade.sh: they contain personal data.
+/backups/
