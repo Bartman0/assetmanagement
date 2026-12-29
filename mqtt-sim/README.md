@@ -31,9 +31,15 @@ The `ams-reader` certificate plays our role towards Practica: it may subscribe t
 mqttx sub --load-options mqtt-sim/mqttx-sim-options.json
 ```
 
-That config uses a persistent session (clean start off, session expiry 3600 s), like the ingest service will.
+That config uses a persistent session (clean start off, session expiry 3600 s), like the ingest service.
 
-The future `mqtt-ingest` service can point at this broker with [`.env.mqtt.sim.example`](.env.mqtt.sim.example).
+## The ingest service against this broker
+
+`docker compose --profile sim up -d` also starts `mqtt-ingest-sim`, which runs `manage.py run_mqtt_ingest` against this broker with the `ams-reader` certificate and writes to the dev database. It needs no env file.
+
+Every simulated device registers itself as unassigned. To store a device's readings, assign it to a scheme at `/admin/telemetry/device/?assigned=no`. Within a minute its readings appear. Our own devices are listed by `docker compose run --rm -T tokentap-sim devices`.
+
+Don't run `mqtt-ingest-sim` together with `mqtt-ingest`, which reads from Practica's broker: both write to the same database.
 
 ## Certificates
 
@@ -129,8 +135,8 @@ python -m tokentap_sim live --ca ../certs/ca.crt \
   --cert ../certs/sim-publisher.crt --key ../certs/sim-publisher.key --verbose
 ```
 
-## Notes for the ingest service (phase 2)
+## Notes on TLS and the broker
 
-- On Python 3.15, `paho-mqtt` 2.1's `tls_set()` fails, because `ssl.PROTOCOL_TLSv1_2` no longer exists. The simulator builds an `ssl.create_default_context(...)` and passes it to `tls_set_context()`, which works on every version and checks the hostname.
+- On Python 3.15, `paho-mqtt` 2.1's `tls_set()` fails, because `ssl.PROTOCOL_TLSv1_2` no longer exists. The simulator and the ingest service build an `ssl.create_default_context(...)` and pass it to `tls_set_context()`, which works on every version and checks the hostname.
 - Python 3.13 and newer verify certificates strictly and need an Authority Key Identifier. That's why `make-certs.sh` adds one. Practica's certificates may need the same check.
 - Mosquitto keeps at most 1000 queued messages per offline client by default. We raised that to 200,000, because our subscription covers every Practica device. Ask Practica for their limit and use it here.

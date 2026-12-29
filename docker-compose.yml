@@ -1,3 +1,12 @@
+# Shared by the two TokenTap ingest services below.
+x-mqtt-ingest: &mqtt-ingest
+  build:
+    context: ./backend/asset-management-tool/
+  command: python manage.py run_mqtt_ingest
+  depends_on:
+    - db
+    - redis
+
 services:
   web:
     build:
@@ -50,6 +59,20 @@ services:
       - redis
       - web
 
+  # ---------- TokenTap telemetry from Practica's MQTT broker (docs/plan-mqtt-ingestion.md) ----------
+  # Only started with: docker compose --profile ingest up -d mqtt-ingest
+  # Needs backend/asset-management-tool/.env.mqtt (copy .env.mqtt.example) and the
+  # certificates in ./mqtt, or in MQTT_CERT_DIR. Run exactly one instance.
+  mqtt-ingest:
+    <<: *mqtt-ingest
+    profiles: ["ingest"]
+    env_file:
+      - ./backend/asset-management-tool/.env.dev
+      - ./backend/asset-management-tool/.env.mqtt
+    volumes:
+      - ${MQTT_CERT_DIR:-./mqtt}:/run/secrets/mqtt:ro
+    restart: always
+
   # ---------- MQTT test broker and TokenTap simulator (see mqtt-sim/README.md) ----------
   # Only started with: docker compose --profile sim up
   # Run mqtt-sim/make-certs.sh once first.
@@ -83,6 +106,30 @@ services:
     volumes:
       - ./mqtt-sim/certs:/certs:ro
     depends_on:
+      - mosquitto
+    restart: unless-stopped
+
+  # The ingest service, reading from the test broker into the dev database.
+  # Don't run it together with mqtt-ingest: both would write to the same database.
+  mqtt-ingest-sim:
+    <<: *mqtt-ingest
+    profiles: ["sim"]
+    env_file:
+      - ./backend/asset-management-tool/.env.dev
+    environment:
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=8883
+      - MQTT_CLIENT_ID=ams-ingest-sim
+      - MQTT_CA_CERT=/run/secrets/mqtt/ca.crt
+      - MQTT_CLIENT_CERT=/run/secrets/mqtt/ams-reader.crt
+      - MQTT_CLIENT_KEY=/run/secrets/mqtt/ams-reader.key
+    volumes:
+      - ./mqtt-sim/certs:/run/secrets/mqtt:ro
+      # Run the working tree, so code changes need a restart but no rebuild.
+      - ./backend/asset-management-tool:/asset-management-tool
+    depends_on:
+      - db
+      - redis
       - mosquitto
     restart: unless-stopped
 

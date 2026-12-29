@@ -273,6 +273,38 @@ Each phase can be merged on its own and leaves the system working.
 - run against the broker, rows appear for an assigned device, with `event_at_source = received`;
 - after the service is stopped for 5 minutes and started again, the queued messages arrive marked `delayed`.
 
+**Progress (2026-12-29), on branch `feature/mqtt-phase2`: done against the simulator.**
+
+- **Code:**
+  - `telemetry/parsing.py` turns a message into a reading or a rejection, without Django or MQTT.
+  - `telemetry/ingest.py` stores it.
+  - `telemetry/service.py` handles the MQTT side.
+  - `manage.py run_mqtt_ingest` runs it all.
+  - `telemetry/tasks.py` has `telemetry.process_reading`, which does nothing until phase 3.
+- **How it stores:**
+  - An unknown device becomes an unassigned `Device`. Only devices assigned to a scheme get their readings stored.
+  - Device lookups are cached for a minute, so an assignment in the admin takes effect within that time.
+  - `last_seen_at` is written at most once a minute per device.
+  - A late message doesn't overwrite a newer `LatestValue`, and a `null` value doesn't replace a real one.
+- **Reliability:**
+  - Messages are acknowledged only after they are stored (paho `manual_ack`).
+  - If the database stays unreachable after 3 attempts, the service stops without acknowledging. Compose restarts it, and the broker delivers the message again.
+  - A message that fails for any other reason is logged and dropped, so one bad message can't block the service by being redelivered after every restart.
+  - Every minute the log shows how many messages arrived and what happened to them.
+- **Compose:**
+  - `mqtt-ingest` (profile `ingest`) reads from Practica's broker with `.env.mqtt`. Copy `backend/asset-management-tool/.env.mqtt.example` to make it.
+  - `mqtt-ingest-sim` (profile `sim`) reads from the test broker and needs no env file.
+  - `paho-mqtt==2.1.0` is in `requirement.txt`.
+- **Tests:** 57 backend tests pass. The new ones cover:
+  - every parsing case listed above, and more;
+  - unknown, unassigned and inactive devices, duplicates, late and null values, and the once-a-minute `last_seen_at`;
+  - the backlog window, acknowledging, and database outages.
+- **Run against the simulator** (3 own and 5 foreign devices, a report every 20 s):
+  - All 8 devices registered themselves as unassigned.
+  - After two were assigned, their readings appeared within a minute, with `event_at_source = received` and `ts_raw = 0`. Nothing was stored for the others.
+  - The service was stopped for 5 minutes and started again. It resumed its session and received 204 queued readings within 27 s, all marked `delayed`. Readings after that window were not marked.
+- **Not yet tested against Practica's broker,** because it delivered no messages in Phase 0.
+
 ### Phase 3: alerts
 
 - `telemetry/tasks.py`:
@@ -345,7 +377,7 @@ The same endpoints feed a tap list with a map, using the scheme's `lat`/`lon`, a
 
 It supports every phase from 2 onwards:
 
-- **Phase 2:** point `mqtt-ingest` at it with `mqtt-sim/.env.mqtt.sim.example`. Scenarios produce the cases the parser must reject (unknown `v`, malformed topic, invalid JSON, `val = null`) and QoS 1 duplicates. Foreign devices test the filter on our registry.
+- **Phase 2:** the `mqtt-ingest-sim` service runs the ingest command against it. Scenarios produce the cases the parser must reject (unknown `v`, malformed topic, invalid JSON, `val = null`) and QoS 1 duplicates. Foreign devices test the filter on our registry.
 - **Phase 3:** scenarios for low battery, solar fault, silence and a moved device drive the alerts.
 - **Phase 5:** backfill mode writes days of history with `ts` filled in, as JSON Lines, so the rollup tests need no broker. Scenarios add counter resets and dispenses around local midnight.
 - **Reconnect handling:** stop the subscriber and start it again to get the broker's queued burst.

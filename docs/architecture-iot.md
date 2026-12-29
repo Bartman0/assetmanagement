@@ -179,21 +179,19 @@ We don't build the blue boxes; we integrate with them.
 
 ```yaml
   mqtt-ingest:
-    build:
-      context: ./backend/asset-management-tool/
-    command: python manage.py run_mqtt_ingest
+    <<: *mqtt-ingest                                  # build, command, depends_on: db and redis
+    profiles: ["ingest"]
     env_file:
       - ./backend/asset-management-tool/.env.dev
       - ./backend/asset-management-tool/.env.mqtt   # untracked: broker settings
     volumes:
-      - ${MQTT_CERT_DIR}:/run/secrets/mqtt:ro        # untracked: CA, client certificate and key
-    depends_on:
-      - db
-      - redis
+      - ${MQTT_CERT_DIR:-./mqtt}:/run/secrets/mqtt:ro  # untracked: CA, client certificate and key
     restart: always
 ```
 
-`.env.mqtt` holds `MQTT_HOST`, `MQTT_PORT`, `MQTT_CLIENT_ID`, `MQTT_TOPIC=t/post1/prac1/#`, and the paths `MQTT_CA_CERT`, `MQTT_CLIENT_CERT` and `MQTT_CLIENT_KEY` under `/run/secrets/mqtt/`. Add `paho-mqtt` to `requirement.txt`, and add the certificate files and `.env.mqtt` to `.gitignore`.
+Start it with `docker compose --profile ingest up -d mqtt-ingest`. `.env.mqtt` holds `MQTT_HOST`, `MQTT_PORT`, `MQTT_CLIENT_ID`, `MQTT_TOPIC=t/post1/prac1/#`, and the paths `MQTT_CA_CERT`, `MQTT_CLIENT_CERT` and `MQTT_CLIENT_KEY` under `/run/secrets/mqtt/`. Copy [`.env.mqtt.example`](../backend/asset-management-tool/.env.mqtt.example) to make it. The certificate files and `.env.mqtt` are gitignored.
+
+A second service, `mqtt-ingest-sim` (profile `sim`), runs the same command against the local test broker.
 
 For local development and tests, [`mqtt-sim/`](../mqtt-sim/README.md) provides a Mosquitto broker set up like Practica's and a simulator that publishes credible TokenTap telemetry, including fault scenarios.
 
