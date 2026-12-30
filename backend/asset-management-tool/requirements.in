@@ -1,0 +1,26 @@
+# Direct dependencies of the backend. requirement.txt is the lock file generated from this:
+#   uv pip compile requirements.in --universal --python-version 3.14 --generate-hashes -o requirement.txt
+# See docs/plan-python-django-upgrade.md for why each one is at this version.
+Django==5.2.20
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1
+PyJWT==2.15.1
+drf-spectacular==0.30.0
+drf-spectacular-sidecar==2026.10.1
+django-cors-headers==4.9.0
+django-crispy-forms==2.7
+crispy-bootstrap4==2026.2
+django-filter==26.2
+django-timezone-field==7.2.2
+django-celery-beat==2.9.0
+# The [redis] extra brings redis and packaging; without it the worker crashes at start.
+celery[redis]==5.7.0
+firebase-admin==7.8.0
+psycopg[binary]==3.3.11
+Pillow==13.0.0
+humanize==4.17.0
+nepali-datetime==1.0.8.5
+python-decouple==3.8
+paho-mqtt==2.2.0
+python-dateutil==2.9.0.post0
+requests==2.34.2
