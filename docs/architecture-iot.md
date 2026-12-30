@@ -198,7 +198,7 @@ For local development and tests, [`mqtt-sim/`](../mqtt-sim/README.md) provides a
 ## Questions for Practica
 
 1. **Timestamps.** Can the devices fill `ts`? Until then, does the broker offer a timestamp or message ID we can use?
-2. **Meaning of `tach`.** Is it a cumulative dispense counter or a count per interval? Does it reset (power loss, battery swap)? If it's a count per interval, we need `ts` or a message ID to avoid counting duplicates twice.
+2. **Meaning of `tach`.** Answered: a running (cumulative) dispense counter. Still open: does it reset (power loss, battery swap, rollover), and when?
 3. **Units.** Units for `bat`, `solar` and `rssi`?
 4. **Status messages.** Which names appear under `st`, and what values can they have?
 5. **Reporting frequency.** How often does each device send each value?

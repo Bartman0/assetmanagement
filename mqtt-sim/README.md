@@ -72,7 +72,7 @@ Every report contains six `tel` values per device, plus `st` values after a (re)
 | `solar` | Panel voltage, 0 at night, up to ~6 V. Follows the sun in the schemes' time zone, with day length by season and cloudier days in the monsoon (June–September). |
 | `rssi` | Signal strength in dBm, a fixed level per device (−100 to −75) with noise |
 | `lat`, `lon` | A fixed point per device in the hills around Kathmandu, with a few metres of GPS jitter |
-| `tach` | Cumulative dispense counter (assumption). 80–150 tokens a day per device, with morning and evening peaks. Doesn't count while the tracker has no power. |
+| `tach` | Cumulative dispense counter (confirmed by Practica). 80–150 tokens a day per device, with morning and evening peaks. Doesn't count while the tracker has no power. |
 | `st/fw`, `st/boot` | **Placeholders** until Practica tells us which status names exist: firmware version and boot count |
 
 Units and meanings are our working assumptions (see the questions for Practica in the architecture doc). Once the Phase 0 recording of real traffic exists, tune `tokentap_sim/physics.py` and `device.py` to match it.

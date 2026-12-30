@@ -576,6 +576,15 @@ def date_range(start, end):
     days = [start + timedelta(days=i) for i in range(delta.days + 1)]
     return days
 
+def refuse_telemetry_days(scheme, records):
+	'''Supply measured by TokenTap (source "telemetry") can't be changed by hand (docs/plan-mqtt-ingestion.md, phase 5).'''
+	days = sorted(str(d) for d in records.filter(water_scheme=scheme, source=WaterSupplyRecord.Source.TELEMETRY)
+				  .values_list('supply_date', flat=True))
+	if days:
+		raise serializers.ValidationError(
+			f"The supply on {', '.join(days)} is measured by TokenTap and can't be changed by hand.")
+
+
 class GetWaterSupplyRecordSerializers(serializers.ModelSerializer):
 	class Meta:
 		model = WaterSupplyRecord
@@ -603,6 +612,8 @@ class CreateWaterSupplyRecordSerializers(serializers.ModelSerializer):
 		if attrs.get('date_to'):
 			attrs['date_to'] = str_to_datetime(attrs.get('date_to'))
 		attrs['water_scheme']=scheme
+		refuse_telemetry_days(scheme, WaterSupplyRecord.objects.filter(
+			supply_date__gte=attrs['date_from'], supply_date__lte=attrs.get('date_to') or attrs['date_from']))
 		return attrs
 
 	def create(self, validated_data):
@@ -856,6 +867,9 @@ class ConfigWaterSupplyRecordSerializers(serializers.ModelSerializer):
 		if attrs['total_supply']<0:
 			raise serializers.ValidationError("Negative value can't be entered.")
 		attrs['water_scheme']=scheme
+		records = WaterSupplyRecord.objects.filter(pk=self.instance.pk) if self.instance else \
+			WaterSupplyRecord.objects.filter(supply_date=attrs.get('supply_date'))
+		refuse_telemetry_days(scheme, records)
 		return attrs
 
 	def to_representation(self, data):

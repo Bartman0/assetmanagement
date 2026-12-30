@@ -26,3 +26,11 @@ def silence_check():
     opened = alerts.check_silence()
     if opened:
         log.info('silence check: %d alert(s) opened', opened)
+
+
+@shared_task(name='telemetry.daily_rollup', ignore_result=True)
+def daily_rollup():
+    """Recalculate today's and yesterday's volume per tap (telemetry/rollup.py). Seeded in django_celery_beat, hourly."""
+    from . import rollup
+    rows, records = rollup.rollup()
+    log.info('daily rollup: %d daily usage row(s), %d supply record(s) written', rows, records)

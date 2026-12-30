@@ -120,6 +120,8 @@ def supply_record_notify(self):
     try:
         care_taker = Users.objects.filter(Q(is_care_taker=True) | Q(is_administrative_staff = True) | Q(general_manager=True) | Q(Other=True))
         for i in care_taker:
+            if i.water_scheme and i.water_scheme.supply_from_telemetry:
+                continue  # the supply is measured by TokenTap (docs/plan-mqtt-ingestion.md, phase 5)
             notification_config = NotificationPeriod.objects.filter(water_scheme = i.water_scheme).last()
             if notification_config:
                 if notification_config.last_water_record_push:

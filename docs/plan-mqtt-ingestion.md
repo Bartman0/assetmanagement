@@ -1,6 +1,6 @@
 # Plan: ingest TokenTap telemetry over MQTT
 
-**Status: phases 0–4 built and tested against the simulator; not yet run against Practica's broker.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
+**Status: phases 0–5 built and tested against the simulator; not yet run against Practica's broker.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
 
 ## Summary
 
@@ -79,7 +79,7 @@ The broker doesn't timestamp messages, and neither does MQTT 5. When `ts` is unu
 4. **Mark backlog as delayed.** After a reconnect the broker delivers up to an hour of queued messages in one burst, and they all get almost the same `received_at`. Messages that arrive within 30 s of a reconnect that resumed a session (`session_present = True`) get `delayed = True`. Rollups still count them. Their exact time is uncertain, which only matters near midnight, and alerts ignore them.
 5. **Duplicates.** With QoS 1 the broker can deliver a message twice.
    - Rows with a device time: a partial unique index on `(device, sid, name, ts_raw)` where `event_at_source = 'device'` makes the second insert a no-op.
-   - Rows with a received time have no key to deduplicate on, so the rollup has to tolerate duplicates. That works if `tach` is a cumulative counter: the day's volume is the counter's increase over the day, and a repeated value adds nothing. If `tach` turns out to be a count per interval, duplicates would be counted twice. We would then need Practica to fill `ts` or a message ID (see *Decisions*).
+   - Rows with a received time have no key to deduplicate on, so the rollup has to tolerate duplicates. That works because `tach` is a cumulative counter (confirmed by Practica): the day's volume is the counter's increase over the day, and a repeated value adds nothing.
 6. **Day boundaries** are UTC days. (This plan first used the scheme's time zone, `WaterScheme.timezone`; docs/plan-remove-nepali-calendar.md switched to UTC and dropped the field.)
 
 Once Practica fills `ts`, rule 1 starts applying by itself. No code or data change is needed.
@@ -410,9 +410,16 @@ Status is worked out on the server (`ok`, `warning`, `silent`, `unassigned`), so
   - `litres` = `dispenses × litres_per_token`.
 - For schemes with `supply_from_telemetry = True`, the task adds up the devices' litres per day. It then creates or updates that scheme's `WaterSupplyRecord(supply_date, is_daily=True)` with `source="telemetry"`. `supply_date_np` is no longer filled.
 - The create view for manual records refuses to overwrite a `source="telemetry"` record and returns a clear error message. `supply_record_notify` skips schemes with `supply_from_telemetry = True`.
-- **Blocked until** Practica confirms what `tach` means. Phases 0–4 don't depend on it.
+- **Unblocked:** Practica confirmed that `tach` is a running (cumulative) counter. When it resets is still open (question 2); the rollup detects a reset whenever the counter goes down.
 
-**Done when:** tests cover a normal day, a day across a counter reset, a day with a gap, a late message after midnight, and a Nepali-date scheme. The scheme's existing supply report shows telemetry days without any change to the report code.
+**Built** in `telemetry/rollup.py`, the task `telemetry.daily_rollup` (seeded hourly by migration `telemetry/0006`) and `telemetry/test_rollup.py`:
+- **Stale duplicates:** a decrease to a value already seen that day is an older message delivered again (QoS 1, without device time), not a reset; it is skipped.
+- **Complete** means: the day is over, there was a reading before it, no reset, and no silence longer than `TELEMETRY_ALERTS['SILENT_HOURS']` (6 h), measured from the last reading before the day.
+- **After a reset** counting starts again from the first new value, so the dispenses between the reset and that reading are not counted. In the simulator (counter back to 0) that loses about one report interval: 2 of 125 dispenses on the reset day. If Practica confirms that the counter restarts at 0, count the first value too.
+- **Supply records:** a day with no tap reports gets no record. A record entered by hand is never overwritten; manual entry (app and dashboard) refuses days measured by TokenTap, with a clear message.
+- **End-to-end check:** 4 days of simulator backfill (3 taps, one counter reset, dispenses around midnight, 10% duplicates) fed through the parser and ingest code: every day without a reset matched the totals computed directly from the raw messages, and the scheme records equal the sum of the taps.
+
+**Done when:** tests cover a normal day, a day across a counter reset, a day with a gap, and a late message after midnight (UTC). The scheme's existing supply report shows telemetry days without any change to the report code.
 
 ### Phase 6: Android app
 
@@ -424,7 +431,7 @@ The app follows the same structure as the `service` feature: Retrofit service, r
   - `di/TapNetworkModule.kt`;
   - `ui/TapListFragment` and `ui/TapDetailFragment` with their ViewModels.
 - **New bottom-navigation tab "Taps"**, in `res/menu/bottom_nav_menu.xml` and `main_navigation.xml`. The list shows a status chip per tap with text and an icon as well as colour, plus last seen, battery, signal and litres today. The detail screen shows a 30-day bar chart of litres, the latest values, and open alerts.
-- **Offline**: a Room entity `TapStatus` holds the last device list, so the screen works without a connection, the way the cashbook does now. This raises `AppDatabase` to version 3, with a migration.
+- **Offline**: a Room entity `TapStatus` holds the last device list, so the screen works without a connection, the way the cashbook does now. This raises `AppDatabase` to version 4 (the Nepali-calendar removal already took it to 3), with a migration.
 - **Supply screen** (`SupplyServiceFragment`): `GET water-supply-record/{lang}/get/` gets a new `source` field, added to `GetWaterSupplyRecordSerializers` and to `WaterSupplyRecordResponse`. When it is `telemetry`, the field is pre-filled and read-only, with the label *measured by TokenTap*.
 - **Notifications**: the API already returns `notf_type`, because `NotificationStoreSerializer` uses `fields = '__all__'`. Add it to `Notification.kt`, so the list can show a tap icon for `tap_alert`. Tapping a tap alert opens the Taps tab. Pushes need no change: `MessagingService` already shows every message on the scheme's topic.
 
@@ -463,14 +470,14 @@ The simulator's units, names and frequencies are our working assumptions. Tune t
 | Should telemetry write to `Income`? | **No, not for now.** Tokens are paid for when they're sold, not when they're used, so dispenses aren't income. Later we can show expected revenue (dispenses × token price) next to the cashbook to check it against sales. |
 | Should telemetry replace the caretaker's supply entry? | **Only per scheme, by opt-in** (`supply_from_telemetry`). A scheme can have piped connections as well as taps, so for those schemes the tap volume would be too low. |
 | Can we live with `ts = 0`? | **Yes, for status and daily volume**, using the rules above. Ask Practica to fill `ts` anyway. It makes deduplication exact and puts late messages on the right day. |
-| What if `tach` is a count per interval rather than a cumulative counter? | Then the duplicates that QoS 1 can cause would be counted twice. We would need `ts` or a message ID from Practica before phase 5. |
+| Is `tach` a cumulative counter or a count per interval? | **Cumulative: a running counter** (confirmed by Practica). Duplicates from QoS 1 therefore add nothing, and phase 5 can go ahead without `ts` or a message ID. |
 
 ## Questions for Practica
 
 The connection and session questions are answered. Still open:
 
 1. Can the devices fill `ts`? Until then, is there a broker-side timestamp or message ID we can use?
-2. What does `tach` mean: a cumulative counter or a count per interval? Does it reset, and when?
+2. ~~What does `tach` mean?~~ A running counter (answered). Still open: does it reset (power loss, battery swap, rollover), and when?
 3. Units of `bat`, `solar` and `rssi`, and which names and values occur under `st`.
 4. How often each device sends each value.
 5. How we learn which `device-id` belongs to which tap and scheme, and how device swaps are communicated.
