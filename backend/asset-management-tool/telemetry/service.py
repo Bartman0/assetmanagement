@@ -27,6 +27,7 @@ from .ingest import Store
 log = logging.getLogger('telemetry.ingest')
 
 DB_RETRIES = 3
+CERT_CHECK_SECONDS = 24 * 3600
 
 
 @dataclass(frozen=True)
@@ -74,6 +75,7 @@ class IngestService:
         self.fatal: Optional[BaseException] = None
         self.client = None
         self._connected_at: Optional[float] = None
+        self._connected = False
         self._resumed = False
         self._counts = Counter()
         self._lock = threading.Lock()
@@ -131,6 +133,7 @@ class IngestService:
             log.error('broker refused the connection: %s', reason_code)
             return
         self._connected_at = self.clock()
+        self._connected = True
         self._resumed = bool(flags.session_present)
         log.info('connected to %s:%s as %s (%s)', self.settings.host, self.settings.port, self.settings.client_id,
                  'resumed session: queued messages follow' if self._resumed else 'new session')
@@ -144,7 +147,18 @@ class IngestService:
             else:
                 log.info('subscribed to %s (QoS %s)', self.settings.topic, code.value)
 
+    def on_connect_fail(self, client, userdata):
+        """The connection failed before MQTT started: TLS (certificates), DNS or network. paho retries.
+
+        paho itself only logs this at debug level, so without this a broken
+        certificate would look like a quiet broker. See docs/runbook-tokentap.md.
+        """
+        self._connected = False
+        log.warning('could not connect to %s:%s (TLS, DNS or network); retrying',
+                    self.settings.host, self.settings.port)
+
     def on_disconnect(self, client, userdata, flags, reason_code, properties):
+        self._connected = False
         if not self.stop.is_set():
             log.warning('disconnected (%s); reconnecting', reason_code)
 
@@ -181,6 +195,7 @@ class IngestService:
         client.tls_set_context(context)
         client.reconnect_delay_set(min_delay=1, max_delay=60)
         client.on_connect = self.on_connect
+        client.on_connect_fail = self.on_connect_fail
         client.on_subscribe = self.on_subscribe
         client.on_disconnect = self.on_disconnect
         client.on_message = self.on_message
@@ -195,20 +210,46 @@ class IngestService:
         self.client = self.build_client()
         self.client.loop_start()  # also retries the first connection
         next_heartbeat = self.clock() + heartbeat_seconds
+        self.check_certificate()
+        next_cert_check = self.clock() + CERT_CHECK_SECONDS
         try:
             while not self.stop.wait(1):
                 if self.clock() >= next_heartbeat:
                     self._log_heartbeat(heartbeat_seconds)
                     next_heartbeat += heartbeat_seconds
+                if self.clock() >= next_cert_check:
+                    self.check_certificate()
+                    next_cert_check += CERT_CHECK_SECONDS
         finally:
             self.client.disconnect()
             self.client.loop_stop()
             self._log_heartbeat(None)
         return 1 if self.fatal else 0
 
+    def check_certificate(self) -> Optional[str]:
+        """Log the client certificate's expiry; mail the operators when it is close. At start and daily."""
+        from . import ops
+        try:
+            expires = ops.certificate_expiry(self.settings.client_cert)
+            warning = ops.certificate_warning(self.settings.client_cert)
+        except Exception as exc:  # never stop the service over this check
+            log.warning('could not read the client certificate %s: %s', self.settings.client_cert, exc)
+            return None
+        if warning:
+            ops.notify_ops('MQTT client certificate', warning)
+        else:
+            log.info('client certificate valid until %s', expires.strftime('%Y-%m-%d %H:%M UTC'))
+        return warning
+
     def _log_heartbeat(self, seconds: Optional[float]) -> None:
+        """One line per minute, e.g. "heartbeat last 60 s: received 12, stored 10, rejected 1 (duplicate 1, ...)".
+
+        The first three numbers are what docs/runbook-tokentap.md tells you to look at.
+        """
         counts = self.take_counts()
         received = counts.pop('received', 0)
-        detail = ', '.join(f'{key} {value}' for key, value in sorted(counts.items())) or 'nothing'
+        rejected = sum(v for k, v in counts.items() if k.startswith('rejected:'))
+        detail = ', '.join(f'{key} {value}' for key, value in sorted(counts.items()) if key != 'stored')
         span = f'last {seconds:g} s' if seconds else 'since last report'
-        log.info('%s: %d messages received (%s)', span, received, detail)
+        log.info('heartbeat %s: received %d, stored %d, rejected %d%s%s', span, received, counts.get('stored', 0),
+                 rejected, f' ({detail})' if detail else '', '' if self._connected else '; NOT CONNECTED to the broker')

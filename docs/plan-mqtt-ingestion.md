@@ -1,6 +1,6 @@
 # Plan: ingest TokenTap telemetry over MQTT
 
-**Status: phases 0–7 built (0–5 tested against the simulator; 6 and 7 built and unit-tested but not yet tried on a device or in a browser); not yet run against Practica's broker.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
+**Status: all phases (0–8) built. 0–5 and 8 are tested against the simulator; 6 and 7 are built and unit-tested but not yet tried on a device or in a browser. Not yet run against Practica's broker.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
 
 ## Summary
 
@@ -462,6 +462,21 @@ The same endpoints feed a tap list with a map, using the scheme's `lat`/`lon`, a
 - Ingest health is checked in two ways. A heartbeat log line every minute reports the counts of messages received, stored and rejected. An alert fires if no message has arrived from any device for 1 hour.
 - A retention task removes raw `Reading` rows older than 13 months.
 - A runbook in `docs/` covers rotating the client certificate, adding a device and what to do after a long outage. An outage longer than the 1-hour session expiry loses data, because the broker drops what it queued.
+
+**Built** (branch `feature/mqtt-phase8`):
+- **Heartbeat:** the existing line now starts with the three totals, e.g. `heartbeat last 60 s: received 12, stored 10, rejected 1 (duplicate 1, rejected:bad_json 1)`.
+  - A failed connection (TLS, DNS or network) was invisible before: paho only logs it at debug level. It is now logged as a warning, and the heartbeat ends in `NOT CONNECTED to the broker`. Checked against the test broker with a wrong CA certificate.
+- **Ingest-down alert** (`telemetry/ops.py`, task `telemetry.ingest_health`, every 5 minutes):
+  - No message from any device for 60 minutes opens an `IngestOutage` and mails the operators once; messages arriving again resolve it and mail once more, saying how long the gap was and whether data was lost.
+  - Mail goes to `TELEMETRY_OPS_EMAILS` (new setting; SMTP through Django's `EMAIL_*` settings from the environment). Without addresses, or when sending fails, the message is only logged as an error. Django's `ADMINS` is not used, because setting it would also mail every server error.
+- **Health endpoint** `GET /api/v1/telemetry/health/`, without login, for an uptime monitor: 200 `{"status": "ok" | "no_data", ...}`, 503 `{"status": "down", ...}`. It also reports `"scheduler": "stale"` when the health task hasn't run for 15 minutes, because a stopped Celery beat can't mail about itself.
+- **Celery beat as a compose service** (`celery-beat`, `restart: always`). Before, beat only ran as a detached `worker -B` started by `run_ams.sh`, and nothing restarted it. Both copies of `run_ams.sh` now start the service instead, so there is never a second beat.
+- **Client certificate:** the ingest service logs its expiry at start and mails the operators daily once it expires within 30 days. `cryptography` (already installed through firebase-admin) is now a direct dependency.
+- **Retention** (task `telemetry.retention`, daily at 02:30 UTC): deletes readings received more than 13 calendar months ago, in batches of 10,000, using a new BRIN index on `received_at`. Daily totals, latest values and alerts stay.
+- **`manage.py telemetry_rollup --days N`** recalculates past days after Celery or beat was down for longer than the two days the hourly rollup covers.
+- **Runbook:** [runbook-tokentap.md](runbook-tokentap.md).
+- **Tests:** 23 new in `telemetry/test_ops.py`. The API contract was re-recorded: only the six calls to the health endpoint were added, and no existing call changed.
+  - The contract check only replays recorded calls, so it doesn't notice new routes on its own. Re-record after adding one.
 
 ## Test broker and simulator
 

@@ -2,6 +2,7 @@
 
 See docs/plan-mqtt-ingestion.md, "Database changes in detail".
 """
+from django.contrib.postgres.indexes import BrinIndex
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
@@ -78,6 +79,9 @@ class Reading(models.Model):
     class Meta:
         indexes = [
             models.Index(fields=['device', 'name', 'event_at'], name='tel_reading_device_name_at'),
+            # For retention (telemetry/ops.py): rows arrive in received_at order, so a BRIN index
+            # of a few pages finds the old ones without a B-tree on this busy table.
+            BrinIndex(fields=['received_at'], name='tel_reading_received_brin'),
         ]
         constraints = [
             # QoS 1 can deliver a message twice. With a device time the second copy
@@ -172,3 +176,21 @@ class Alert(models.Model):
     @property
     def is_open(self):
         return self.resolved_at is None
+
+
+class IngestOutage(models.Model):
+    """A period without messages from any device: our ingest service or its broker connection was down.
+
+    Opened and resolved by telemetry.ops.check_ingest, which mails the operators each time.
+    """
+    opened_at = models.DateTimeField(help_text='When the check noticed.')
+    last_message_at = models.DateTimeField(help_text='The newest message before the silence.')
+    resolved_at = models.DateTimeField(null=True, blank=True, help_text='When the check saw messages again.')
+    resumed_at = models.DateTimeField(null=True, blank=True, help_text='The first message time seen after it.')
+
+    class Meta:
+        ordering = ['-opened_at']
+
+    def __str__(self):
+        state = 'open' if self.resolved_at is None else f'until {self.resumed_at:%Y-%m-%d %H:%M}'
+        return f'No messages since {self.last_message_at:%Y-%m-%d %H:%M} ({state})'

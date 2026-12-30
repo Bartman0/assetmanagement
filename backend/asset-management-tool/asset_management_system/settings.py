@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/3.1/ref/settings/
 """
 
 from pathlib import Path
-from decouple import config
+from decouple import Csv, config
 import os
 from datetime import timedelta
 
@@ -238,3 +238,19 @@ TELEMETRY_ALERTS = {
 }
 # Push tap alerts to the Android app through Firebase. Switch off in development.
 TELEMETRY_PUSH = config('TELEMETRY_PUSH', default=True, cast=bool)
+# Operations (telemetry/ops.py, docs/runbook-tokentap.md).
+TELEMETRY_OPS = {
+    'INGEST_DOWN_MINUTES': 60,      # no message from any device for this long: mail the operators
+    'RETENTION_MONTHS': 13,         # raw readings received longer ago are deleted daily
+    'CERT_WARN_DAYS': 30,           # mail when the MQTT client certificate expires within this many days
+}
+# Who gets the operations mails, comma-separated. Empty: the messages are only logged.
+TELEMETRY_OPS_EMAILS = config('TELEMETRY_OPS_EMAILS', default='', cast=Csv())
+# Outgoing mail (used for the operations mails only). Defaults are Django's.
+EMAIL_HOST = config('EMAIL_HOST', default='localhost')
+EMAIL_PORT = config('EMAIL_PORT', default=25, cast=int)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=False, cast=bool)
+EMAIL_TIMEOUT = 20
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='webmaster@localhost')

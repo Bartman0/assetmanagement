@@ -34,3 +34,18 @@ def daily_rollup():
     from . import rollup
     rows, records = rollup.rollup()
     log.info('daily rollup: %d daily usage row(s), %d supply record(s) written', rows, records)
+
+
+@shared_task(name='telemetry.ingest_health', ignore_result=True)
+def ingest_health():
+    """Mail the operators when no TokenTap message arrived for an hour (telemetry/ops.py). Every 5 minutes."""
+    from . import ops
+    ops.check_ingest()
+
+
+@shared_task(name='telemetry.retention', ignore_result=True)
+def retention():
+    """Delete raw readings older than 13 months (telemetry/ops.py). Daily at 02:30 UTC."""
+    from . import ops
+    deleted, cutoff = ops.purge_readings()
+    log.info('retention: %d reading(s) received before %s deleted', deleted, cutoff.date())

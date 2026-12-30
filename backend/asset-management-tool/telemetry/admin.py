@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.db.models import CharField
 from django.db.models.functions import Cast
 
-from .models import Alert, DailyUsage, Device, LatestValue, Reading
+from .models import Alert, DailyUsage, Device, IngestOutage, LatestValue, Reading
 
 
 class AssignedFilter(admin.SimpleListFilter):
@@ -110,3 +110,10 @@ class AlertAdmin(ReadOnlyMixin, admin.ModelAdmin):
     list_display = ['opened_at', 'device', 'kind', 'resolved_at']
     list_filter = ['kind', ('resolved_at', admin.EmptyFieldListFilter), 'device__water_scheme']
     list_select_related = ['device']
+
+
+@admin.register(IngestOutage)
+class IngestOutageAdmin(ReadOnlyMixin, admin.ModelAdmin):
+    """Periods without any TokenTap message (telemetry/ops.py); the operators got a mail for each."""
+    list_display = ['opened_at', 'last_message_at', 'resumed_at', 'resolved_at']
+    list_filter = [('resolved_at', admin.EmptyFieldListFilter)]

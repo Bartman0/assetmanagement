@@ -269,7 +269,9 @@ class SwaggerTests(ApiTestCase):
         paths = {path: spec for path, spec in schema['paths'].items() if path.startswith('/api/v1/telemetry/')}
         self.assertEqual(set(paths), {
             '/api/v1/telemetry/devices/', '/api/v1/telemetry/devices/{device_id}/daily/',
-            '/api/v1/telemetry/devices/{device_id}/readings/', '/api/v1/telemetry/alerts/'})
+            '/api/v1/telemetry/devices/{device_id}/readings/', '/api/v1/telemetry/alerts/',
+            '/api/v1/telemetry/health/'})
+        self.assertEqual(set(paths['/api/v1/telemetry/health/']['get']['responses']), {'200', '503'})
         params = {p['name'] for p in paths['/api/v1/telemetry/devices/{device_id}/readings/']['get']['parameters']}
         self.assertTrue({'name', 'date_from', 'date_to', 'page', 'page_size'} <= params, params)
         self.assertEqual(paths['/api/v1/telemetry/alerts/']['get']['tags'], ['telemetry'])

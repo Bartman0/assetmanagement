@@ -61,6 +61,20 @@ services:
       - redis
       - web
 
+  # Starts the scheduled tasks from django_celery_beat (reminders; TokenTap silence check, daily
+  # rollup, ingest health and retention). Run exactly one: a second beat sends every task twice.
+  # GET /api/v1/telemetry/health/ reports "scheduler": "stale" when it stops (docs/runbook-tokentap.md).
+  celery-beat:
+    restart: always
+    build:
+      context: ./backend/asset-management-tool/
+    command: celery -A config_pannel beat -l info
+    env_file:
+      - ./backend/asset-management-tool/.env.dev
+    depends_on:
+      - db
+      - redis
+
   # ---------- TokenTap telemetry from Practica's MQTT broker (docs/plan-mqtt-ingestion.md) ----------
   # Only started with: docker compose --profile ingest up -d mqtt-ingest
   # Needs backend/asset-management-tool/.env.mqtt (copy .env.mqtt.example) and the

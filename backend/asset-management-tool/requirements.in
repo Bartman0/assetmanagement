@@ -23,3 +23,5 @@ python-decouple==3.8
 paho-mqtt==2.2.0
 python-dateutil==2.9.0.post0
 requests==2.34.2
+# Reads the MQTT client certificate expiry (telemetry/ops.py); also needed by firebase-admin.
+cryptography==51.0.1

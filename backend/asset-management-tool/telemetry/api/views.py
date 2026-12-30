@@ -12,11 +12,13 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from users.models import Users
 
@@ -192,3 +194,25 @@ class AlertListView(SchemeScoped):
         if text.lower() in ('false', '0', 'no'):
             return False
         raise ValidationError({name: 'use true or false'})
+
+
+class IngestHealthView(APIView):
+    """Is TokenTap telemetry arriving, and does Celery beat run? For an uptime monitor; no login needed.
+
+    200 {"status": "ok", ...}: a message arrived within INGEST_DOWN_MINUTES and beat runs.
+    200 {"status": "no_data", ...}: no device ever reported (ingest not in use yet); beat runs.
+    503 {"status": "down", ...}: no message from any device for longer, or beat stopped.
+    "ingest" and "scheduler" say which. Nothing else is revealed. See docs/runbook-tokentap.md.
+    """
+    permission_classes = [AllowAny]
+    authentication_classes = []  # a stale token in the request must not turn this into a 401
+
+    @extend_schema(
+        summary='TokenTap ingest health',
+        responses={200: OpenApiResponse(description='{"status": "ok" | "no_data", "ingest": ..., "scheduler": "ok"}'),
+                   503: OpenApiResponse(description='{"status": "down", "ingest": "ok" | "down" | "no_data", '
+                                                    '"scheduler": "ok" | "stale"}')})
+    def get(self, request):
+        from ..ops import DOWN, health
+        body = health()
+        return Response(body, status=503 if body['status'] == DOWN else 200)

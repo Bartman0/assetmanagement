@@ -22,6 +22,8 @@ docker-compose up -d --build redis
 sleep 15
 docker-compose up -d --build celery
 sleep 20
-docker-compose exec celery celery -A config_pannel worker -B -l INFO --detach
+# Beat is its own service now (docs/runbook-tokentap.md). Don't also start a worker with -B:
+# two beats send every scheduled task, and so every reminder, twice.
+docker-compose up -d --build celery-beat
 echo "Congratulation!!!"
 echo "Go to browser and open localhost:8000/main-config/login"

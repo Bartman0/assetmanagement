@@ -15080,6 +15080,78 @@
   },
   {
    "body": {
+    "ingest": "no_data",
+    "scheduler": "ok",
+    "status": "no_data"
+   },
+   "method": "GET",
+   "path": "/api/v1/telemetry/health/",
+   "payload": {},
+   "role": "anon",
+   "status": 200
+  },
+  {
+   "body": {
+    "ingest": "no_data",
+    "scheduler": "ok",
+    "status": "no_data"
+   },
+   "method": "GET",
+   "path": "/api/v1/telemetry/health/",
+   "payload": {},
+   "role": "super",
+   "status": 200
+  },
+  {
+   "body": {
+    "ingest": "no_data",
+    "scheduler": "ok",
+    "status": "no_data"
+   },
+   "method": "GET",
+   "path": "/api/v1/telemetry/health/",
+   "payload": {},
+   "role": "admin_en",
+   "status": 200
+  },
+  {
+   "body": {
+    "ingest": "no_data",
+    "scheduler": "ok",
+    "status": "no_data"
+   },
+   "method": "GET",
+   "path": "/api/v1/telemetry/health/",
+   "payload": {},
+   "role": "care_en",
+   "status": 200
+  },
+  {
+   "body": {
+    "ingest": "no_data",
+    "scheduler": "ok",
+    "status": "no_data"
+   },
+   "method": "GET",
+   "path": "/api/v1/telemetry/health/",
+   "payload": {},
+   "role": "admin_nep",
+   "status": 200
+  },
+  {
+   "body": {
+    "ingest": "no_data",
+    "scheduler": "ok",
+    "status": "no_data"
+   },
+   "method": "GET",
+   "path": "/api/v1/telemetry/health/",
+   "payload": {},
+   "role": "care_nep",
+   "status": 200
+  },
+  {
+   "body": {
     "detail": "Authentication credentials were not provided."
    },
    "method": "GET",
