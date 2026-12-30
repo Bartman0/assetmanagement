@@ -1,6 +1,6 @@
 # Plan: upgrade Python 3.8 and Django 3.1 to Python 3.14 and Django 5.2 LTS
 
-**Status: plan, not started.** Written on 2026-12-29. Target: Python 3.14.11 (image `python:3.14.11-alpine3.25`) and Django 5.2.20, the latest releases of those series at the time of writing.
+**Status: code done (steps 1–3) on `feature/mqtt-phase4`, not yet deployed.** Steps 4 and 5 remain. Written on 2026-12-29, implemented on 2026-12-30. Target: Python 3.14.11 (image `python:3.14.11-alpine3.25`) and Django 5.2.20, the latest releases of those series at the time of writing.
 
 ## Summary
 
@@ -19,13 +19,14 @@
   - no model changes are needed;
   - a database created by the old stack works with the new one: old passwords and old JWT tokens are still accepted;
   - Celery worker and beat start.
-- **What changes in the code.** Nine files:
+- **What changes in the code.**
   - the Dockerfile and the requirements;
-  - `settings.py`;
+  - `settings.py`, plus a small exception handler that keeps DRF's old 404 text;
   - the move from drf-yasg to drf-spectacular for the API documentation;
-  - two small fixes for removed or deprecated Django APIs.
+  - two small fixes for removed or deprecated Django APIs;
+  - an API contract test that replays 1,204 API calls against a recorded snapshot.
 - **What changes in the data.**
-  - Nothing in our own tables.
+  - Migration `config_pannel.0065` rewrites the stored Nepali date text on the days where the new nepali-datetime calendar differs. See *Nepali calendar*.
   - `django_celery_beat` brings four migrations whose SQL is empty.
   - Passwords are rehashed with more iterations at each user's next login.
   - No dump and restore is needed.
@@ -33,6 +34,7 @@
   - The old code is barely tested: of the 119 tests, 110 are for `telemetry` and 9 for `config_pannel`. `finance`, `maintenance` and `users` have no tests.
   - The Android app and the React frontend depend on the API responses staying the same.
   - So step 1 builds a safety net of API contract tests before anything is upgraded.
+- **Nepali calendar.** nepali-datetime 1.0.8.5 corrects the calendar on 369 days, but the React frontend and the Android app carry the old calendar. Update them too, or deploy after 12 February 2027. See *Nepali calendar*.
 - **Downtime.** Minutes. Deploy new images, run `migrate`, start.
 
 ## Choice of versions
@@ -60,7 +62,7 @@ Why **Django 5.2 with Python 3.14**:
 
 The current `requirement.txt` pins all 76 packages, including every indirect dependency as it was in 2021. The new setup splits this into two files:
 - `requirements.in`: only the packages the code uses directly, about 20 of them;
-- `requirement.txt`: a lock file generated from it, with hashes: `uv pip compile requirements.in --python-version 3.14 --generate-hashes -o requirement.txt`.
+- `requirement.txt`: a lock file generated from it, with hashes: `uv pip compile requirements.in --universal --python-version 3.14 --generate-hashes -o requirement.txt`. It pins 82 packages, and the Dockerfile installs it with `--require-hashes`.
 
 The file name `requirement.txt` stays, so the Dockerfile and the docs keep working. All packages install from ready-built wheels on Alpine. The image therefore no longer needs `gcc`, `postgresql-dev`, `cairo-dev` and the other build packages.
 
@@ -74,6 +76,7 @@ The file name `requirement.txt` stays, so the Dockerfile and the docs keep worki
 | PyJWT | 1.7.1 | 2.15.1 | – / yes | The `import jwt` in `users/api/views.py` is unused: remove it |
 | drf-yasg | 1.17.1 | **removed** | Django ≤ 5.2 / Python ≤ 3.13; tested only with DRF ≤ 3.16 | Replaced by drf-spectacular |
 | drf-spectacular | – | 0.30.0 | yes / yes | New. Serves `/schema/`, `/swagger/` and `/redoc/` |
+| drf-spectacular-sidecar | – | 2026.10.1 | – / – | New. Serves the Swagger UI and ReDoc files from our own server instead of a CDN, as drf-yasg did |
 | coreapi, coreschema | 2.3.3, 0.0.4 | **removed** | Python ≤ 3.6 | No longer used |
 | django-cors-headers | 3.7.0 | 4.9.0 | yes / yes | Rename `CORS_ORIGIN_ALLOW_ALL` to `CORS_ALLOW_ALL_ORIGINS`. The old name still works as an alias |
 | django-crispy-forms | 1.13.0 | 2.7 | yes / yes | The Bootstrap 4 templates moved to a separate package |
@@ -87,7 +90,7 @@ The file name `requirement.txt` stays, so the Dockerfile and the docs keep worki
 | psycopg2-binary | 2.8.5 | **replaced** by `psycopg[binary]` 3.3.11 | – / yes | Django 5.2 supports psycopg 3. The `ENGINE` setting stays the same |
 | Pillow | 8.3.2 | 13.0.0 | – / yes | `maintenance/api/utils.py` uses only `open`, `convert` and `save`, which are unchanged |
 | humanize | 3.11.0 | 4.17.0 | – / yes | |
-| nepali-datetime | 1.0.7 | 1.0.8.5 | – / – | Pure Python, used for the Bikram Sambat dates. Covered by the API tests in step 1 |
+| nepali-datetime | 1.0.7 | 1.0.8.5 | – / – | Pure Python, used for the Bikram Sambat dates. **Its calendar data changed on 369 days.** See *Nepali calendar* |
 | python-decouple | 3.3 | 3.8 | – / – | |
 | paho-mqtt | 2.1.0 | 2.2.0 | – / yes | The `run_mqtt_ingest` command starts. Covered by the telemetry tests |
 | python-dateutil | 2.8.2 | 2.9.0.post0 | – / yes | |
@@ -131,8 +134,12 @@ All of these were made in the test copy, and the tests pass with them.
    - The schema becomes OpenAPI 3 instead of Swagger 2.
    - The old JSON address `/swagger/?format=openapi` is replaced by `/schema/`.
    - drf-spectacular warns about some 20 old views without a serializer (reports, bulk delete), and they are missing from the docs. That doesn't affect the API itself, and they can be annotated later.
-   - Decision needed: drf-spectacular loads Swagger UI from a CDN by default, whereas drf-yasg shipped it with the package. To keep serving it from our own server, add `drf-spectacular-sidecar`.
-6. **`config_pannel/models.py:41`:** `super().save(force_insert, force_update, *args, **kwargs)` passes positional arguments. Django 5.2 warns about this, and Django 6.0 removes it. Pass them as keywords now, so the step to 6.2 is easier.
+   - Swagger UI and ReDoc are served from our own server through `drf-spectacular-sidecar` (`SWAGGER_UI_DIST`, `REDOC_DIST` = `'SIDECAR'`), as with drf-yasg.
+   - `SPECTACULAR_SETTINGS['ENABLE_DJANGO_DEPLOY_CHECK'] = False`. Otherwise `check --deploy` lists some 70 notices about loosely typed API docs between the security warnings.
+6. **`config_pannel/models.py:41`:** `super().save(force_insert, force_update, *args, **kwargs)` passes positional arguments. Django 5.2 warns about this, and Django 6.0 removes it. `save()` now passes `*args, **kwargs` on unchanged, so the step to 6.2 is easier.
+7. **`asset_management_system/exceptions.py`:** since DRF 3.15, a Django `Http404` passes its own message on: "No WaterScheme matches the given query." instead of "Not found.". The contract test found this in 80 responses. A small exception handler (`REST_FRAMEWORK['EXCEPTION_HANDLER']`) turns any `Http404` back into "Not found.".
+8. **`config_pannel/migrations/0065_nepali_text_for_new_calendar.py`:** see *Nepali calendar*. Tested in `config_pannel/tests.py` (`NepaliTextMigrationTests`), forwards and backwards.
+9. **`django-upgrade --target-version 5.2`** rewrote two things: `ENGINE` `postgresql_psycopg2` → `postgresql`, and `request.META['HTTP_HOST']` → `request.headers['host']` in `maintenance/api/views.py`.
 
 Checked and **not needed**:
 - no `url()` routes;
@@ -145,7 +152,7 @@ Checked and **not needed**:
 
 All `.py` files compile under Python 3.14 with warnings turned into errors, so there are no invalid escape sequences.
 
-Optional, as a second pair of eyes: run `django-upgrade --target-version 5.2` and `pyupgrade --py314-plus` on the code. They rewrite old forms automatically, and the diff shows anything the search above missed.
+`pyupgrade --py314-plus` was not run: it would rewrite much of the old code for style alone. It can be done later, as a separate commit.
 
 ## Behaviour changes to know about
 
@@ -171,11 +178,20 @@ Optional, as a second pair of eyes: run `django-upgrade --target-version 5.2` an
   - The Django admin looks somewhat different (redesign in 4.x, dark mode).
 - **DRF 3.11 → 3.18.**
   - Seven releases of small changes to validation, serializer fields and error messages.
-  - Which of them affect our responses can only be found by testing. That is the job of the contract tests in step 1.
+  - The contract test found one that reaches the clients: the 404 text (code change 7). It found no other differences.
+- **Python error text in responses.** Some views put an exception's message in the response body, for example the income and expenditure totals without a date range. Python 3.11 rewords some messages: "local variable 'total' referenced before assignment" becomes "cannot access local variable 'total' where it is not associated with a value". Those responses are server errors anyway, and their status codes are the same.
+
+### Nepali calendar
+
+- **What changed.** nepali-datetime 1.0.7 had outdated calendar data. On 369 days between 1990 and 2040 it gives a Bikram Sambat date one day off from the official calendar, which 1.0.8.5 follows. For example, 1 Shrawan 2082 is 17 July 2025, not 16 July. Most of those days fall in 2024–2027. The ranges that are still to come are **14 January to 12 February 2027**, and 16 December 2030 to 14 January 2031.
+- **The clients use the old calendar.** The React frontend (`src/components/React/Datepicker/Dateconverter.ts`) and the Android app (the `ghadi` date picker, `com.github.xyznaveen:pal` at commit `807b67c758`) carry their own tables. Both agree with 1.0.7 on all 369 days. Both convert a picked date to Bikram Sambat text before sending it, and the server converted it back with the same tables. So the Gregorian dates in the database are the days users picked.
+- **The data migration** (`config_pannel.0065`) therefore keeps the Gregorian dates as they are. It rewrites only the Nepali text stored next to them (`supply_date_np`, `date_np`, `next_action_np`, `maintenance_date_np`) on those 369 days, so it matches what the server now shows. A row is rewritten only if its text is the 1.0.7 date, in any spelling: the Android app sends `2082-4-1`. Anything else is left alone, and the counts are printed. The migration needs nepali-datetime 1.0.8.5 or later in both directions.
+- **What the users see.** In Nepali-calendar schemes, the server shows dates in those periods one day earlier in the Bikram Sambat calendar, and month totals in the reports can move between months. The contract test shows this in 131 of 1,204 calls; nothing else changed in them. The apps' date pickers still show the old calendar.
+- **Until the clients are updated**, a date picked in an app during those periods reaches the server one day off. A month-end date that exists only in the old calendar, such as 2082-04-32, is rejected. Either update both clients' tables before the deploy, or deploy after 12 February 2027: then no current date falls in a changed period until December 2030. Back-dated entries for the past periods are still affected.
 
 ## Data and database
 
-- **Our own tables:** no change. `makemigrations --check` finds nothing with the new packages.
+- **Our own tables:** no schema change. `makemigrations --check` finds nothing with the new packages. Migration `config_pannel.0065` rewrites Nepali date text on 369 days (see *Nepali calendar*).
 - **Django's own apps** (`auth`, `admin`, `sessions`, `contenttypes`): no new migrations between 3.1 and 5.2.
 - **`django_celery_beat`:** migrations `0016` to `0019`. `sqlmigrate` shows they contain no SQL; they only change Django's record of the fields (choices, help texts, options). The old code works with a database that has them applied.
 - **Passwords:** rehashed at login, as described above.
@@ -205,6 +221,19 @@ The repository and the local development database were not touched. The containe
 | `manage.py run_mqtt_ingest --help` | **OK** |
 | All `.py` files compiled under Python 3.14 with warnings as errors | **OK.** 0 problems |
 
+**Implementation, on 2026-12-30**, on `feature/mqtt-phase4` with the local PostgreSQL 18.7 database:
+
+| Check | Result |
+|---|---|
+| Image build (`web`, `celery`), lock file installed with `--require-hashes` | **OK** |
+| `manage.py check`, `makemigrations --check --dry-run` | **OK** |
+| `check --deploy` | The five security warnings that depend on how production is served (HSTS, SSL redirect, secure cookies, `DEBUG` from `.env.dev`). They were there before |
+| `python -W error::DeprecationWarning manage.py test` (121 tests) | **OK** |
+| API contract: 1,204 calls recorded on the old stack, replayed on the new one | 143 differences: 131 from the Nepali calendar, 12 from Python's error text. The 80 differences in the 404 text are fixed by code change 7. Re-recorded on the new stack afterwards |
+| `migrate` on the local database | **OK.** `0065` and `django_celery_beat` 0016–0019. The local database has no records, so `0065` changed nothing there |
+| Celery worker with beat, `run_mqtt_ingest --help` | **OK** |
+| `/swagger/`, `/redoc/`, `/schema/` | **OK.** Assets served from `/static/drf_spectacular_sidecar/` |
+
 **Not tested:**
 - Push notifications to a real device. The current Firebase key is leaked and must not be used; see *Known issues* in architecture.md.
 - The React frontend and the Android app against the new backend.
@@ -214,6 +243,7 @@ The repository and the local development database were not touched. The containe
 
 - **Low test coverage of the old code.** `finance`, `maintenance` and `users` have no tests, and `config_pannel` has 9. Breakage in a rarely used endpoint would show up only in production. Step 1 deals with this.
 - **simplejwt** is outside its declared range (Python 3.14, DRF 3.18) and hasn't had a release since July 2025. See *Support gaps*.
+- **Nepali calendar mismatch** between the server and the clients, until both clients get the new tables. See *Nepali calendar*.
 - **How production runs is unknown**, as in the PostgreSQL plan: the compose file uses `runserver`, and we don't know whether there is an HTTPS proxy. That decides whether the CSRF settings are needed.
 
 ## Steps
@@ -222,9 +252,16 @@ The repository and the local development database were not touched. The containe
 
 The [PostgreSQL 18 upgrade](plan-postgres-18-upgrade.md) is done. Django 5.2 doesn't run on PostgreSQL 13.
 
-### Step 1: safety net of API contract tests (on the current stack)
+### Step 1: safety net of API contract tests (on the current stack) — done
 
-Write tests for the endpoints the clients use, on the **current** Django 3.1 stack, so that the same tests show any difference after the upgrade:
+`asset_management_system/test_api_contract.py` builds one English-calendar and one Nepali-calendar scheme. It calls every route under `/api/v1/` as six roles, with every method, plus the exact payloads of the Android app and the React frontend, including photo uploads. It compares status, body and exception against `asset_management_system/api_contract.json`, which stores the stack versions it was recorded with. Without `API_CONTRACT` the test is skipped.
+
+```sh
+docker compose run --rm -e API_CONTRACT=check -e API_CONTRACT_REPORT=/tmp/diff.txt web python manage.py test asset_management_system.test_api_contract
+docker compose run --rm -e API_CONTRACT=record web python manage.py test asset_management_system.test_api_contract   # after reviewing the differences
+```
+
+Re-record after any intended change to the API, and review the differences first. What step 1 asked for:
 - **Android app:** 27 calls in the Retrofit services under `mobile/access-management-app/app/src/main/java/com/prologic/assetManagement/*/data/` (`AuthService`, `CashbookService`, `WaterService`, `MaintenanceService`, `NotificationService`).
 - **React frontend:** about 39 endpoint paths in `frontend/react-project/src/store/modules/`.
 - **For each endpoint:** status code, the response's field names and types, and the error format for a bad request (`NON_FIELD_ERRORS_KEY = 'error'`). Cover:
@@ -236,11 +273,11 @@ Write tests for the endpoints the clients use, on the **current** Django 3.1 sta
 
 **Done when:** the tests pass on the current stack and cover every endpoint the two clients call.
 
-### Step 2: make the changes
+### Step 2: make the changes — done
 
 On a new branch, apply the code changes above and generate the lock file. Commit in small steps: requirements and Dockerfile, then settings, then the drf-spectacular move. That way the history shows which step broke what.
 
-### Step 3: check
+### Step 3: check — done
 
 ```sh
 docker compose build web celery
@@ -252,12 +289,12 @@ docker compose run --rm web python -W error::DeprecationWarning manage.py test
 
 Running the tests with deprecation warnings as errors also catches what Django 6 will remove, so step 6.2 starts clean.
 
-**Done when:** all checks pass and the contract tests from step 1 pass unchanged.
+**Done when:** all checks pass and the contract tests from step 1 pass unchanged, or every difference is understood. For the results, see *Compatibility check*.
 
 ### Step 4: rehearse on a copy of production
 
 On a test server with a copy of the production database, after its PostgreSQL 18 upgrade:
-1. Deploy the new images and run `migrate`.
+1. Deploy the new images and run `migrate`. Note what `0065` prints: how many rows it rewrote, and how many it left alone. Look at the rows it left alone.
 2. Click through `/main-config/`, `/admin/` and the React dashboard.
 3. Point a test build of the Android app at it. Log in with an existing account and an existing token, save a supply record, and upload a maintenance photo.
 4. Send a push notification to a test device with a **new** Firebase key, not the leaked one.
@@ -276,8 +313,8 @@ On a test server with a copy of the production database, after its PostgreSQL 18
 
 ### Step 6: rollback (if needed)
 
-Redeploy the previous images. The database stays compatible:
-- the four migrations change nothing in the tables;
+First, **with the new image**, reverse the Nepali text: `docker compose run --rm web python manage.py migrate config_pannel 0064`. That needs nepali-datetime 1.0.8.5, which the old image doesn't have. Then redeploy the previous images. The database stays compatible:
+- the four `django_celery_beat` migrations change nothing in the tables;
 - Django 3.1 can check the rehashed passwords;
 - our own tables didn't change.
 
@@ -285,7 +322,8 @@ Not tested: whether the old stack accepts JWT tokens issued by the new one. If i
 
 ### Step 7: clean up and follow-up
 
-- Update the README's setup instructions (Python version).
+- The READMEs name no Python version, so they need no change.
+- **Nepali calendar in the clients:** replace the calendar tables in the React frontend (`Dateconverter.ts`) and the Android app (`ghadi`) with ones that match nepali-datetime 1.0.8.5. Then decide what to do with dates entered between the deploy and the client update in the changed periods. See *Nepali calendar*.
 - Plan **Django 6.2 LTS** for the second half of 2027, once simplejwt, django-cors-headers, django-celery-beat and drf-spectacular list it.
 - Outside this upgrade, but worth doing with it:
   - run production on a WSGI server (gunicorn) instead of `runserver`;
@@ -299,6 +337,7 @@ Not tested: whether the old stack accepts JWT tokens issued by the new one. If i
 - [Django 6.1 release notes](https://docs.djangoproject.com/en/6.1/releases/6.1/): supported Python versions
 - [Django is moving to an annual release cycle](https://www.djangoproject.com/weblog/2026/aug/10/annual-release-cycle/)
 - [Python versions](https://devguide.python.org/versions/): status and end of life of 3.8, 3.14 and 3.15
-- [DRF release notes](https://www.django-rest-framework.org/community/release-notes/): 3.17 drops CoreAPI and adds Django 6.0 and Python 3.14
+- [DRF release notes](https://www.django-rest-framework.org/community/release-notes/): 3.17 drops CoreAPI and adds Django 6.0 and Python 3.14; 3.15 passes the `Http404` message on
+- nepali-datetime 1.0.7 and 1.0.8.5, compared day by day from 1990 to 2040; the frontend's `Dateconverter.ts` and the `ghadi` tables at `807b67c758`, compared with both
 - [django-cors-headers changelog](https://github.com/adamchainz/django-cors-headers/blob/main/CHANGELOG.rst): setting renames, old names kept as aliases
 - PyPI pages of each package (version, declared Django and Python versions), and the `tox.ini` of [simplejwt](https://github.com/jazzband/djangorestframework-simplejwt), [drf-yasg](https://github.com/axnsan12/drf-yasg), [drf-spectacular](https://github.com/tfranzel/drf-spectacular) and [crispy-bootstrap4](https://github.com/django-crispy-forms/crispy-bootstrap4) for what each project actually tests

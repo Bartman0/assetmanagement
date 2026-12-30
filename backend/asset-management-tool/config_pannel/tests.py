@@ -127,11 +127,8 @@ class TelemetryFieldTests(TestCase):
 		self.assertContains(response, 'name="timezone"')
 		self.assertContains(response, 'name="supply_from_telemetry"')
 
-class SupplyRecordConstraintMigrationTests(TransactionTestCase):
-	"""Migration 0064 stops, and lists the duplicates, instead of failing halfway."""
-
-	before = [('config_pannel', '0063_telemetry_fields'), ('telemetry', None)]
-	after = [('config_pannel', '0064_supply_record_one_per_scheme_day')]
+class MigrationTestCase(TransactionTestCase):
+	"""Runs migrations back and forth; subclasses set before and after."""
 
 	def migrate(self, targets):
 		from django.db import connection
@@ -154,6 +151,13 @@ class SupplyRecordConstraintMigrationTests(TransactionTestCase):
 
 		return MigrationExecutor(connection).loader.graph.leaf_nodes()
 
+
+class SupplyRecordConstraintMigrationTests(MigrationTestCase):
+	"""Migration 0064 stops, and lists the duplicates, instead of failing halfway."""
+
+	before = [('config_pannel', '0063_telemetry_fields'), ('telemetry', None)]
+	after = [('config_pannel', '0064_supply_record_one_per_scheme_day')]
+
 	def test_duplicates_stop_the_migration_until_cleaned_up(self):
 		apps = self.migrate(self.before)
 		Scheme = apps.get_model('config_pannel', 'WaterScheme')
@@ -171,3 +175,38 @@ class SupplyRecordConstraintMigrationTests(TransactionTestCase):
 		extra.delete()
 		self.migrate(self.after)
 		self.assertTrue(Record.objects.filter(pk=keep.pk).exists())
+
+
+class NepaliTextMigrationTests(MigrationTestCase):
+	"""Migration 0065 rewrites stored Nepali text from the 1.0.7 calendar to the current one."""
+
+	before = [('config_pannel', '0064_supply_record_one_per_scheme_day')]
+	after = [('config_pannel', '0065_nepali_text_for_new_calendar')]
+
+	def test_rewrites_only_old_calendar_text_and_reverses(self):
+		apps = self.migrate(self.before)
+		Scheme = apps.get_model('config_pannel', 'WaterScheme')
+		Record = apps.get_model('config_pannel', 'WaterSupplyRecord')
+		scheme = Scheme.objects.create(
+			scheme_name='Scheme N', slug='scheme-n', location='Test',
+			tool_start_date=datetime.date(2025, 1, 1), period=1, system_date_format='nep')
+
+		def record(day, text):
+			return Record.objects.create(water_scheme=scheme, supply_date=day, supply_date_np=text,
+										 total_supply=1, is_daily=True).pk
+
+		shifted = record(datetime.date(2025, 7, 16), '2082-4-1')       # 1.0.7 text, as the Android app spells it
+		month_end = record(datetime.date(2025, 8, 16), '2082-04-32')   # a date the new calendar does not have
+		by_hand = record(datetime.date(2025, 7, 17), 'not a date')     # unexpected text: left alone
+		unaffected = record(datetime.date(2025, 9, 1), '2082-5-16')    # both calendars agree on this day
+
+		def texts():
+			return dict(Record.objects.values_list('pk', 'supply_date_np'))
+
+		self.migrate(self.after)
+		self.assertEqual(texts(), {shifted: '2082-03-32', month_end: '2082-04-31',
+								   by_hand: 'not a date', unaffected: '2082-5-16'})
+
+		self.migrate(self.before)
+		self.assertEqual(texts(), {shifted: '2082-04-01', month_end: '2082-04-32',
+								   by_hand: 'not a date', unaffected: '2082-5-16'})

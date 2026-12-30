@@ -339,7 +339,7 @@
    "method": "POST",
    "path": "/api/v1/water-supply-record/nep/create/",
    "payload": {
-    "date_from": "2082-04-26",
+    "date_from": "2082-04-25",
     "estimated_beneficiaries": "600",
     "estimated_household": "120",
     "is_daily": true,
@@ -358,8 +358,8 @@
    "method": "POST",
    "path": "/api/v1/water-supply-record/nep/create/",
    "payload": {
-    "date_from": "2082-04-27",
-    "date_to": "2082-04-29",
+    "date_from": "2082-04-26",
+    "date_to": "2082-04-28",
     "estimated_beneficiaries": "600",
     "estimated_household": "120",
     "is_daily": false,
@@ -375,7 +375,7 @@
     "total_supply": 4200.0
    },
    "method": "GET",
-   "path": "/api/v1/water-supply-record/nep/get/?date_from=2082-04-26",
+   "path": "/api/v1/water-supply-record/nep/get/?date_from=2082-04-25",
    "payload": {},
    "role": "care_nep",
    "status": 200
@@ -385,7 +385,7 @@
    "method": "POST",
    "path": "/api/v1/water-test-results/nep/create/",
    "payload": {
-    "date_from": "2082-04-28",
+    "date_from": "2082-04-27",
     "test_result_parameter": [
      {
       "parameter": "3",
@@ -400,7 +400,7 @@
   {
    "exception": "AttributeError",
    "method": "GET",
-   "path": "/api/v1/water-test-results/nep/get/?date_from=2082-04-28",
+   "path": "/api/v1/water-test-results/nep/get/?date_from=2082-04-27",
    "payload": {},
    "role": "care_nep",
    "status": 500,
@@ -1156,7 +1156,7 @@
      "log_status": true,
      "log_type": "Maintenance",
      "maintenance_action": "Cleaned the screen",
-     "maintenance_date": "२०८२-०४-३१",
+     "maintenance_date": "२०८२-०४-३०",
      "material_cost": "२००.०",
      "possible_failure": "Blockage",
      "remarks": "Leaves",
@@ -1209,7 +1209,7 @@
      "log_status": true,
      "log_type": "Maintenance",
      "maintenance_action": "Cleaned the screen",
-     "maintenance_date": "२०८२-०४-३१",
+     "maintenance_date": "२०८२-०४-३०",
      "material_cost": "२००.०",
      "possible_failure": "Blockage",
      "remarks": "Leaves",
@@ -1336,7 +1336,7 @@
     "log_status": true,
     "log_type": "Maintenance",
     "maintenance_action": "Cleaned the screen",
-    "maintenance_date": "२०८२-०४-३१",
+    "maintenance_date": "२०८२-०४-३०",
     "material_cost": "२००.०",
     "possible_failure": "Blockage",
     "remarks": "Leaves",
@@ -1364,7 +1364,7 @@
     "log_status": true,
     "log_type": "Maintenance",
     "maintenance_action": "Cleaned the screen",
-    "maintenance_date": "२०८२-०४-३१",
+    "maintenance_date": "२०८२-०४-३०",
     "material_cost": "२००.०",
     "possible_failure": "Blockage",
     "remarks": "Leaves",
@@ -1424,7 +1424,7 @@
   {
    "body": {
     "id": 6,
-    "supply_date": "२०८२-०४-१७",
+    "supply_date": "२०८२-०४-१६",
     "total_supply": "४०००.०"
    },
    "method": "GET",
@@ -1436,7 +1436,7 @@
   {
    "body": {
     "id": 6,
-    "supply_date": "२०८२-०४-१७",
+    "supply_date": "२०८२-०४-१६",
     "total_supply": "४०००.०"
    },
    "method": "GET",
@@ -1703,47 +1703,47 @@
    "body": [
     {
      "id": 6,
-     "supply_date": "२०८२-०४-१७",
+     "supply_date": "२०८२-०४-१६",
      "total_supply": "४०००.०"
     },
     {
      "id": 7,
-     "supply_date": "२०८२-०४-१८",
+     "supply_date": "२०८२-०४-१७",
      "total_supply": "४१००.०"
     },
     {
      "id": 8,
-     "supply_date": "२०८२-०४-१९",
+     "supply_date": "२०८२-०४-१८",
      "total_supply": "४२००.०"
     },
     {
      "id": 9,
-     "supply_date": "२०८२-०४-२०",
+     "supply_date": "२०८२-०४-१९",
      "total_supply": "४३००.०"
     },
     {
      "id": 10,
-     "supply_date": "२०८२-०४-२१",
+     "supply_date": "२०८२-०४-२०",
      "total_supply": "४४००.०"
     },
     {
      "id": 15,
-     "supply_date": "२०८२-०४-२६",
+     "supply_date": "२०८२-०४-२५",
      "total_supply": "४२००.०"
     },
     {
      "id": 16,
-     "supply_date": "२०८२-०४-२७",
+     "supply_date": "२०८२-०४-२६",
      "total_supply": "१२०००.०"
     },
     {
      "id": 17,
-     "supply_date": "२०८२-०४-२८",
+     "supply_date": "२०८२-०४-२७",
      "total_supply": "१२०००.०"
     },
     {
      "id": 18,
-     "supply_date": "२०८२-०४-२९",
+     "supply_date": "२०८२-०४-२८",
      "total_supply": "१२०००.०"
     }
    ],
@@ -1757,52 +1757,52 @@
    "body": [
     {
      "id": 6,
-     "supply_date": "२०८२-०४-१७",
+     "supply_date": "२०८२-०४-१६",
      "total_supply": "४०००.०"
     },
     {
      "id": 7,
-     "supply_date": "२०८२-०४-१८",
+     "supply_date": "२०८२-०४-१७",
      "total_supply": "४१००.०"
     },
     {
      "id": 8,
-     "supply_date": "२०८२-०४-१९",
+     "supply_date": "२०८२-०४-१८",
      "total_supply": "४२००.०"
     },
     {
      "id": 9,
-     "supply_date": "२०८२-०४-२०",
+     "supply_date": "२०८२-०४-१९",
      "total_supply": "४३००.०"
     },
     {
      "id": 10,
-     "supply_date": "२०८२-०४-२१",
+     "supply_date": "२०८२-०४-२०",
      "total_supply": "४४००.०"
     },
     {
      "id": 15,
-     "supply_date": "२०८२-०४-२६",
+     "supply_date": "२०८२-०४-२५",
      "total_supply": "४२००.०"
     },
     {
      "id": 16,
-     "supply_date": "२०८२-०४-२७",
+     "supply_date": "२०८२-०४-२६",
      "total_supply": "१२०००.०"
     },
     {
      "id": 17,
-     "supply_date": "२०८२-०४-२८",
+     "supply_date": "२०८२-०४-२७",
      "total_supply": "१२०००.०"
     },
     {
      "id": 18,
-     "supply_date": "२०८२-०४-२९",
+     "supply_date": "२०८२-०४-२८",
      "total_supply": "१२०००.०"
     }
    ],
    "method": "GET",
-   "path": "/api/v1/config/water-supply-record/list/nep/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/config/water-supply-record/list/nep/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "admin_nep",
    "status": 200
@@ -1811,47 +1811,47 @@
    "body": [
     {
      "id": 6,
-     "supply_date": "२०८२-०४-१७",
+     "supply_date": "२०८२-०४-१६",
      "total_supply": "४०००.०"
     },
     {
      "id": 7,
-     "supply_date": "२०८२-०४-१८",
+     "supply_date": "२०८२-०४-१७",
      "total_supply": "४१००.०"
     },
     {
      "id": 8,
-     "supply_date": "२०८२-०४-१९",
+     "supply_date": "२०८२-०४-१८",
      "total_supply": "४२००.०"
     },
     {
      "id": 9,
-     "supply_date": "२०८२-०४-२०",
+     "supply_date": "२०८२-०४-१९",
      "total_supply": "४३००.०"
     },
     {
      "id": 10,
-     "supply_date": "२०८२-०४-२१",
+     "supply_date": "२०८२-०४-२०",
      "total_supply": "४४००.०"
     },
     {
      "id": 15,
-     "supply_date": "२०८२-०४-२६",
+     "supply_date": "२०८२-०४-२५",
      "total_supply": "४२००.०"
     },
     {
      "id": 16,
-     "supply_date": "२०८२-०४-२७",
+     "supply_date": "२०८२-०४-२६",
      "total_supply": "१२०००.०"
     },
     {
      "id": 17,
-     "supply_date": "२०८२-०४-२८",
+     "supply_date": "२०८२-०४-२७",
      "total_supply": "१२०००.०"
     },
     {
      "id": 18,
-     "supply_date": "२०८२-०४-२९",
+     "supply_date": "२०८२-०४-२८",
      "total_supply": "१२०००.०"
     }
    ],
@@ -1865,52 +1865,52 @@
    "body": [
     {
      "id": 6,
-     "supply_date": "२०८२-०४-१७",
+     "supply_date": "२०८२-०४-१६",
      "total_supply": "४०००.०"
     },
     {
      "id": 7,
-     "supply_date": "२०८२-०४-१८",
+     "supply_date": "२०८२-०४-१७",
      "total_supply": "४१००.०"
     },
     {
      "id": 8,
-     "supply_date": "२०८२-०४-१९",
+     "supply_date": "२०८२-०४-१८",
      "total_supply": "४२००.०"
     },
     {
      "id": 9,
-     "supply_date": "२०८२-०४-२०",
+     "supply_date": "२०८२-०४-१९",
      "total_supply": "४३००.०"
     },
     {
      "id": 10,
-     "supply_date": "२०८२-०४-२१",
+     "supply_date": "२०८२-०४-२०",
      "total_supply": "४४००.०"
     },
     {
      "id": 15,
-     "supply_date": "२०८२-०४-२६",
+     "supply_date": "२०८२-०४-२५",
      "total_supply": "४२००.०"
     },
     {
      "id": 16,
-     "supply_date": "२०८२-०४-२७",
+     "supply_date": "२०८२-०४-२६",
      "total_supply": "१२०००.०"
     },
     {
      "id": 17,
-     "supply_date": "२०८२-०४-२८",
+     "supply_date": "२०८२-०४-२७",
      "total_supply": "१२०००.०"
     },
     {
      "id": 18,
-     "supply_date": "२०८२-०४-२९",
+     "supply_date": "२०८२-०४-२८",
      "total_supply": "१२०००.०"
     }
    ],
    "method": "GET",
-   "path": "/api/v1/config/water-supply-record/list/nep/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/config/water-supply-record/list/nep/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "care_nep",
    "status": 200
@@ -1991,7 +1991,7 @@
   },
   {
    "body": {
-    "date": "2082-04-26",
+    "date": "2082-04-25",
     "id": 2,
     "test_result_parameter": [
      {
@@ -2018,7 +2018,7 @@
   },
   {
    "body": {
-    "date": "2082-04-26",
+    "date": "2082-04-25",
     "id": 2,
     "test_result_parameter": [
      {
@@ -2200,7 +2200,7 @@
   {
    "body": [
     {
-     "date": "2082-04-26",
+     "date": "2082-04-25",
      "id": 2,
      "test_result_parameter": [
       {
@@ -2229,7 +2229,7 @@
   {
    "body": [
     {
-     "date": "2082-04-26",
+     "date": "2082-04-25",
      "id": 2,
      "test_result_parameter": [
       {
@@ -2250,7 +2250,7 @@
     }
    ],
    "method": "GET",
-   "path": "/api/v1/config/water-test-results/list/nep/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/config/water-test-results/list/nep/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "admin_nep",
    "status": 200
@@ -2258,7 +2258,7 @@
   {
    "body": [
     {
-     "date": "2082-04-26",
+     "date": "2082-04-25",
      "id": 2,
      "test_result_parameter": [
       {
@@ -2287,7 +2287,7 @@
   {
    "body": [
     {
-     "date": "2082-04-26",
+     "date": "2082-04-25",
      "id": 2,
      "test_result_parameter": [
       {
@@ -2308,14 +2308,14 @@
     }
    ],
    "method": "GET",
-   "path": "/api/v1/config/water-test-results/list/nep/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/config/water-test-results/list/nep/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "care_nep",
    "status": 200
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/expenditure-total/en/contract-en/date-range/",
@@ -2341,7 +2341,7 @@
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/expenditure-total/en/contract-en/date-range/",
@@ -2367,7 +2367,7 @@
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/expenditure-total/en/contract-en/date-range/",
@@ -2393,7 +2393,7 @@
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/expenditure-total/en/contract-en/date-range/",
@@ -2419,7 +2419,7 @@
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/expenditure-total/nep/contract-nep/date-range/",
@@ -2438,14 +2438,14 @@
     }
    ],
    "method": "GET",
-   "path": "/api/v1/expenditure-total/nep/contract-nep/date-range/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/expenditure-total/nep/contract-nep/date-range/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "admin_nep",
    "status": 200
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/expenditure-total/nep/contract-nep/date-range/",
@@ -2464,7 +2464,7 @@
     }
    ],
    "method": "GET",
-   "path": "/api/v1/expenditure-total/nep/contract-nep/date-range/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/expenditure-total/nep/contract-nep/date-range/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "care_nep",
    "status": 200
@@ -2478,7 +2478,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -2552,7 +2552,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -2644,7 +2644,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -2718,7 +2718,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -2792,7 +2792,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -2866,7 +2866,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -2939,8 +2939,8 @@
       "id": 3,
       "name": "मर्मतसम्भार"
      },
-     "date": "2082-04-31",
-     "date_np": "२०८२-०४-३१",
+     "date": "2082-04-30",
+     "date_np": "२०८२-०४-३०",
      "id": 6,
      "income_amount": "८००.०",
      "remarks": null,
@@ -3013,8 +3013,8 @@
       "id": 3,
       "name": "मर्मतसम्भार"
      },
-     "date": "2082-04-31",
-     "date_np": "२०८२-०४-३१",
+     "date": "2082-04-30",
+     "date_np": "२०८२-०४-३०",
      "id": 6,
      "income_amount": "८००.०",
      "remarks": null,
@@ -3074,7 +3074,7 @@
     }
    ],
    "method": "GET",
-   "path": "/api/v1/expenditure/nep/list-all/contract-nep/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/expenditure/nep/list-all/contract-nep/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "admin_nep",
    "status": 200
@@ -3087,8 +3087,8 @@
       "id": 3,
       "name": "मर्मतसम्भार"
      },
-     "date": "2082-04-31",
-     "date_np": "२०८२-०४-३१",
+     "date": "2082-04-30",
+     "date_np": "२०८२-०४-३०",
      "id": 6,
      "income_amount": "८००.०",
      "remarks": null,
@@ -3161,8 +3161,8 @@
       "id": 3,
       "name": "मर्मतसम्भार"
      },
-     "date": "2082-04-31",
-     "date_np": "२०८२-०४-३१",
+     "date": "2082-04-30",
+     "date_np": "२०८२-०४-३०",
      "id": 6,
      "income_amount": "८००.०",
      "remarks": null,
@@ -3222,7 +3222,7 @@
     }
    ],
    "method": "GET",
-   "path": "/api/v1/expenditure/nep/list-all/contract-nep/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/expenditure/nep/list-all/contract-nep/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "care_nep",
    "status": 200
@@ -3244,7 +3244,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -3279,7 +3279,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -3387,7 +3387,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -3422,7 +3422,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -3504,7 +3504,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -3539,7 +3539,7 @@
       "name": "Maintenance"
      },
      "date": "2025-08-15",
-     "date_np": "2082-04-31",
+     "date_np": "2082-04-30",
      "id": 3,
      "income_amount": 800.0,
      "remarks": null,
@@ -3620,8 +3620,8 @@
       "id": 3,
       "name": "मर्मतसम्भार"
      },
-     "date": "2082-04-31",
-     "date_np": "२०८२-०४-३१",
+     "date": "2082-04-30",
+     "date_np": "२०८२-०४-३०",
      "id": 6,
      "income_amount": "८००.०",
      "remarks": null,
@@ -3658,8 +3658,8 @@
       "id": 3,
       "name": "मर्मतसम्भार"
      },
-     "date": "2082-04-31",
-     "date_np": "२०८२-०४-३१",
+     "date": "2082-04-30",
+     "date_np": "२०८२-०४-३०",
      "id": 6,
      "income_amount": "८००.०",
      "remarks": null,
@@ -4251,7 +4251,7 @@
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/income-total/en/contract-en/date-range/",
@@ -4277,7 +4277,7 @@
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/income-total/en/contract-en/date-range/",
@@ -4303,7 +4303,7 @@
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/income-total/en/contract-en/date-range/",
@@ -4329,7 +4329,7 @@
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/income-total/en/contract-en/date-range/",
@@ -4355,7 +4355,7 @@
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/income-total/nep/contract-nep/date-range/",
@@ -4374,14 +4374,14 @@
     }
    ],
    "method": "GET",
-   "path": "/api/v1/income-total/nep/contract-nep/date-range/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/income-total/nep/contract-nep/date-range/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "admin_nep",
    "status": 200
   },
   {
    "body": [
-    "local variable 'total' referenced before assignment"
+    "cannot access local variable 'total' where it is not associated with a value"
    ],
    "method": "GET",
    "path": "/api/v1/income-total/nep/contract-nep/date-range/",
@@ -4400,7 +4400,7 @@
     }
    ],
    "method": "GET",
-   "path": "/api/v1/income-total/nep/contract-nep/date-range/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/income-total/nep/contract-nep/date-range/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "care_nep",
    "status": 200
@@ -4414,7 +4414,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -4475,7 +4475,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -4554,7 +4554,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -4615,7 +4615,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -4676,7 +4676,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -4737,7 +4737,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -4797,8 +4797,8 @@
       "id": 3,
       "name": "पानी बिक्री"
      },
-     "date": "2082-04-21",
-     "date_np": "२०८२-०४-२१",
+     "date": "2082-04-20",
+     "date_np": "२०८२-०४-२०",
      "id": 4,
      "income_amount": "१५०००.०",
      "title": "August tariffs",
@@ -4858,8 +4858,8 @@
       "id": 3,
       "name": "पानी बिक्री"
      },
-     "date": "2082-04-21",
-     "date_np": "२०८२-०४-२१",
+     "date": "2082-04-20",
+     "date_np": "२०८२-०४-२०",
      "id": 4,
      "income_amount": "१५०००.०",
      "title": "August tariffs",
@@ -4906,7 +4906,7 @@
     }
    ],
    "method": "GET",
-   "path": "/api/v1/income/nep/list-all/contract-nep/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/income/nep/list-all/contract-nep/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "admin_nep",
    "status": 200
@@ -4919,8 +4919,8 @@
       "id": 3,
       "name": "पानी बिक्री"
      },
-     "date": "2082-04-21",
-     "date_np": "२०८२-०४-२१",
+     "date": "2082-04-20",
+     "date_np": "२०८२-०४-२०",
      "id": 4,
      "income_amount": "१५०००.०",
      "title": "August tariffs",
@@ -4980,8 +4980,8 @@
       "id": 3,
       "name": "पानी बिक्री"
      },
-     "date": "2082-04-21",
-     "date_np": "२०८२-०४-२१",
+     "date": "2082-04-20",
+     "date_np": "२०८२-०४-२०",
      "id": 4,
      "income_amount": "१५०००.०",
      "title": "August tariffs",
@@ -5028,7 +5028,7 @@
     }
    ],
    "method": "GET",
-   "path": "/api/v1/income/nep/list-all/contract-nep/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/income/nep/list-all/contract-nep/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "care_nep",
    "status": 200
@@ -5050,7 +5050,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -5085,7 +5085,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -5180,7 +5180,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -5215,7 +5215,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -5284,7 +5284,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -5319,7 +5319,7 @@
       "name": "Water Sales"
      },
      "date": "2025-08-05",
-     "date_np": "2082-04-21",
+     "date_np": "2082-04-20",
      "id": 1,
      "income_amount": 15000.0,
      "title": "August tariffs",
@@ -5387,8 +5387,8 @@
       "id": 3,
       "name": "पानी बिक्री"
      },
-     "date": "2082-04-21",
-     "date_np": "२०८२-०४-२१",
+     "date": "2082-04-20",
+     "date_np": "२०८२-०४-२०",
      "id": 4,
      "income_amount": "१५०००.०",
      "title": "August tariffs",
@@ -5425,8 +5425,8 @@
       "id": 3,
       "name": "पानी बिक्री"
      },
-     "date": "2082-04-21",
-     "date_np": "२०८२-०४-२१",
+     "date": "2082-04-20",
+     "date_np": "२०८२-०४-२०",
      "id": 4,
      "income_amount": "१५०००.०",
      "title": "August tariffs",
@@ -5924,7 +5924,7 @@
     "log_status": true,
     "log_type": "Maintenance",
     "maintenance_action": "Cleaned the screen",
-    "maintenance_date": "२०८२-०४-३१",
+    "maintenance_date": "२०८२-०४-३०",
     "material_cost": "२००.०",
     "possible_failure": "Blockage",
     "remarks": "Leaves",
@@ -5950,7 +5950,7 @@
     "log_status": true,
     "log_type": "Maintenance",
     "maintenance_action": "Cleaned the screen",
-    "maintenance_date": "२०८२-०४-३१",
+    "maintenance_date": "२०८२-०४-३०",
     "material_cost": "२००.०",
     "possible_failure": "Blockage",
     "remarks": "Leaves",
@@ -6053,7 +6053,7 @@
   },
   {
    "body": {
-    "apply_date": "२०८२-०४-०२",
+    "apply_date": "२०८२-०४-०१",
     "componant_picture": null,
     "component": 2,
     "component_numbers": "१",
@@ -6072,7 +6072,7 @@
     "maintenance_interval": "३.०",
     "material_cost": "३००.०",
     "mitigation": "Preventive",
-    "next_action": "२०८२-०७-०१",
+    "next_action": "२०८२-०६-३१",
     "possibility_of_failure": "Medium",
     "possible_failure": "Blockage",
     "possible_total_logs": "४",
@@ -6088,7 +6088,7 @@
   },
   {
    "body": {
-    "apply_date": "२०८२-०४-०२",
+    "apply_date": "२०८२-०४-०१",
     "componant_picture": null,
     "component": 2,
     "component_numbers": "१",
@@ -6107,7 +6107,7 @@
     "maintenance_interval": "३.०",
     "material_cost": "३००.०",
     "mitigation": "Preventive",
-    "next_action": "२०८२-०७-०१",
+    "next_action": "२०८२-०६-३१",
     "possibility_of_failure": "Medium",
     "possible_failure": "Blockage",
     "possible_total_logs": "४",
@@ -6817,7 +6817,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -6839,7 +6839,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -6857,7 +6857,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -6879,7 +6879,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -6897,7 +6897,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -6919,7 +6919,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -6937,7 +6937,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -6959,7 +6959,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -6977,7 +6977,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -6999,7 +6999,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7017,7 +7017,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7039,7 +7039,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7057,7 +7057,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7079,7 +7079,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7097,7 +7097,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7119,7 +7119,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7137,7 +7137,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7159,7 +7159,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7177,7 +7177,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7199,7 +7199,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7217,7 +7217,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7239,7 +7239,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7257,7 +7257,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7279,7 +7279,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7297,7 +7297,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7319,7 +7319,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7337,7 +7337,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7359,7 +7359,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7672,7 +7672,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7694,7 +7694,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7712,7 +7712,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "componant_picture": null,
      "component": {
       "category": {
@@ -7734,7 +7734,7 @@
      "maintenance_interval": "३.०",
      "material_cost": 300.0,
      "mitigation": "Preventive",
-     "next_action": "२०८२-०७-०१",
+     "next_action": "२०८२-०६-३१",
      "possibility_of_failure": "Medium",
      "possible_failure": "Blockage",
      "replacement_cost": 0.0,
@@ -7895,7 +7895,7 @@
     "expenditure_notification_period": 7,
     "id": 2,
     "income_notification_period": 7,
-    "initial_date": "2082-04-02",
+    "initial_date": "2082-04-01",
     "maintenance_notify_after": 0,
     "maintenance_notify_before": 0,
     "supply_record_notification_period": 1,
@@ -7979,7 +7979,7 @@
      "expenditure_notification_period": 7,
      "id": 2,
      "income_notification_period": 7,
-     "initial_date": "2082-04-02",
+     "initial_date": "2082-04-01",
      "maintenance_notify_after": 0,
      "maintenance_notify_before": 0,
      "supply_record_notification_period": 1,
@@ -7998,7 +7998,7 @@
      "expenditure_notification_period": 7,
      "id": 2,
      "income_notification_period": 7,
-     "initial_date": "2082-04-02",
+     "initial_date": "2082-04-01",
      "maintenance_notify_after": 0,
      "maintenance_notify_before": 0,
      "supply_record_notification_period": 1,
@@ -8065,7 +8065,7 @@
   },
   {
    "body": {
-    "apply_date": "२०८२-०४-०२",
+    "apply_date": "२०८२-०४-०१",
     "apply_for_specific_date": false,
     "category": "Expenditure",
     "id": 2,
@@ -8081,7 +8081,7 @@
   },
   {
    "body": {
-    "apply_date": "२०८२-०४-०२",
+    "apply_date": "२०८२-०४-०१",
     "apply_for_specific_date": false,
     "category": "Expenditure",
     "id": 2,
@@ -8146,7 +8146,7 @@
   {
    "body": [
     {
-     "apply_date": "२०८२-०४-०२",
+     "apply_date": "२०८२-०४-०१",
      "apply_for_specific_date": false,
      "category": "Expenditure",
      "id": 2,
@@ -9563,17 +9563,17 @@
    "body": {
     "expected_cf": [
      {
-      "cf": 118671.0,
+      "cf": 130732.0,
       "date_from": "2084-04-01",
       "date_to": "2085-04-01"
      },
      {
-      "cf": 246603.0,
+      "cf": 258664.0,
       "date_from": "2084-04-01",
       "date_to": "2085-04-01"
      },
      {
-      "cf": 373695.0,
+      "cf": 385756.0,
       "date_from": "2084-04-01",
       "date_to": "2085-04-01"
      }
@@ -9600,9 +9600,9 @@
     ],
     "expected_income": [
      {
-      "date_from": "2082-04-03",
+      "date_from": "2082-04-02",
       "date_to": "2083-03-32",
-      "income_amount": 132671.0
+      "income_amount": 144732.0
      },
      {
       "date_from": "2083-04-02",
@@ -9636,7 +9636,7 @@
       "year": 2083
      },
      {
-      "cf": 33033.0,
+      "cf": 32508.0,
       "month": 6,
       "year": 2083
      },
@@ -9698,12 +9698,12 @@
       "year": 2083
      },
      {
-      "expense": 1050.0,
+      "expense": 1575.0,
       "month": 6,
       "year": 2083
      },
      {
-      "expense": 1575.0,
+      "expense": 1050.0,
       "month": 7,
       "year": 2083
      },
@@ -9821,17 +9821,17 @@
    "body": {
     "expected_cf": [
      {
-      "cf": 118671.0,
+      "cf": 130732.0,
       "date_from": "2084-04-01",
       "date_to": "2085-04-01"
      },
      {
-      "cf": 246603.0,
+      "cf": 258664.0,
       "date_from": "2084-04-01",
       "date_to": "2085-04-01"
      },
      {
-      "cf": 373695.0,
+      "cf": 385756.0,
       "date_from": "2084-04-01",
       "date_to": "2085-04-01"
      }
@@ -9858,9 +9858,9 @@
     ],
     "expected_income": [
      {
-      "date_from": "2082-04-03",
+      "date_from": "2082-04-02",
       "date_to": "2083-03-32",
-      "income_amount": 132671.0
+      "income_amount": 144732.0
      },
      {
       "date_from": "2083-04-02",
@@ -9894,7 +9894,7 @@
       "year": 2083
      },
      {
-      "cf": 33033.0,
+      "cf": 32508.0,
       "month": 6,
       "year": 2083
      },
@@ -9956,12 +9956,12 @@
       "year": 2083
      },
      {
-      "expense": 1050.0,
+      "expense": 1575.0,
       "month": 6,
       "year": 2083
      },
      {
-      "expense": 1575.0,
+      "expense": 1050.0,
       "month": 7,
       "year": 2083
      },
@@ -10708,7 +10708,7 @@
     "cf": [
      {
       "cf": 17500.0,
-      "date_from": "2082-04-02",
+      "date_from": "2082-04-01",
       "date_to": "2083-03-32"
      },
      {
@@ -10727,7 +10727,7 @@
     "expense": [
      {
       "total_amount": 18000.0,
-      "year_from": "2082-04-03",
+      "year_from": "2082-04-02",
       "year_num": 1,
       "year_to": "2083-03-32"
      },
@@ -10748,7 +10748,7 @@
     "income": [
      {
       "total_amount": 35500.0,
-      "year_from": "2082-04-03",
+      "year_from": "2082-04-02",
       "year_num": 1,
       "year_to": "2083-03-32"
      },
@@ -10802,7 +10802,7 @@
     "cf": [
      {
       "cf": 17500.0,
-      "date_from": "2082-04-02",
+      "date_from": "2082-04-01",
       "date_to": "2083-03-32"
      },
      {
@@ -10821,7 +10821,7 @@
     "expense": [
      {
       "total_amount": 18000.0,
-      "year_from": "2082-04-03",
+      "year_from": "2082-04-02",
       "year_num": 1,
       "year_to": "2083-03-32"
      },
@@ -10842,7 +10842,7 @@
     "income": [
      {
       "total_amount": 35500.0,
-      "year_from": "2082-04-03",
+      "year_from": "2082-04-02",
       "year_num": 1,
       "year_to": "2083-03-32"
      },
@@ -11562,7 +11562,7 @@
     "actual_cost": [
      {
       "actual_cost_total": 1300.0,
-      "date_from": "2082-04-02",
+      "date_from": "2082-04-01",
       "date_to": "2083-03-32",
       "labour_cost": 200.0,
       "material_cost": 200.0,
@@ -11590,7 +11590,7 @@
     ],
     "expected_cost": [
      {
-      "date_from": "2082-04-02",
+      "date_from": "2082-04-01",
       "date_to": "2083-03-32",
       "expected_total_cost": 4000.0,
       "labour_cost": 800.0,
@@ -11639,7 +11639,7 @@
      {
       "labour_cost": 210.0,
       "material_cost": 315.0,
-      "next_action__month": "07",
+      "next_action__month": "06",
       "next_action__year": "2082",
       "replacement_cost": 0.0,
       "unsegregated_cost": 525.0
@@ -11673,7 +11673,7 @@
     "actual_cost": [
      {
       "actual_cost_total": 1300.0,
-      "date_from": "2082-04-02",
+      "date_from": "2082-04-01",
       "date_to": "2083-03-32",
       "labour_cost": 200.0,
       "material_cost": 200.0,
@@ -11701,7 +11701,7 @@
     ],
     "expected_cost": [
      {
-      "date_from": "2082-04-02",
+      "date_from": "2082-04-01",
       "date_to": "2083-03-32",
       "expected_total_cost": 4000.0,
       "labour_cost": 800.0,
@@ -11750,7 +11750,7 @@
      {
       "labour_cost": 210.0,
       "material_cost": 315.0,
-      "next_action__month": "07",
+      "next_action__month": "06",
       "next_action__year": "2082",
       "replacement_cost": 0.0,
       "unsegregated_cost": 525.0
@@ -12716,7 +12716,7 @@
     "supply": [
      {
       "data_count": 9,
-      "date_from": "2082-04-02",
+      "date_from": "2082-04-01",
       "date_to": "2083-03-32",
       "non_revenue_water": 60990.0,
       "revenue_water": 210.0,
@@ -12785,7 +12785,7 @@
       "daily_avg": 4000.0,
       "non_revenue_water": 3900.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-17",
+      "supply_date": "2082-04-16",
       "total_supply": 4000.0,
       "total_supply_average": 6800.0
      },
@@ -12793,7 +12793,7 @@
       "daily_avg": 4100.0,
       "non_revenue_water": 4000.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-18",
+      "supply_date": "2082-04-17",
       "total_supply": 4100.0,
       "total_supply_average": 6800.0
      },
@@ -12801,7 +12801,7 @@
       "daily_avg": 4200.0,
       "non_revenue_water": 4100.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-19",
+      "supply_date": "2082-04-18",
       "total_supply": 4200.0,
       "total_supply_average": 6800.0
      },
@@ -12809,7 +12809,7 @@
       "daily_avg": 4300.0,
       "non_revenue_water": 4200.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-20",
+      "supply_date": "2082-04-19",
       "total_supply": 4300.0,
       "total_supply_average": 6800.0
      },
@@ -12817,7 +12817,7 @@
       "daily_avg": 4400.0,
       "non_revenue_water": 4300.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-21",
+      "supply_date": "2082-04-20",
       "total_supply": 4400.0,
       "total_supply_average": 6800.0
      },
@@ -12825,8 +12825,16 @@
       "daily_avg": 4200.0,
       "non_revenue_water": 4100.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-26",
+      "supply_date": "2082-04-25",
       "total_supply": 4200.0,
+      "total_supply_average": 6800.0
+     },
+     {
+      "daily_avg": 12000.0,
+      "non_revenue_water": 11900.0,
+      "revenue_water": 100.0,
+      "supply_date": "2082-04-26",
+      "total_supply": 12000.0,
       "total_supply_average": 6800.0
      },
      {
@@ -12842,14 +12850,6 @@
       "non_revenue_water": 11900.0,
       "revenue_water": 100.0,
       "supply_date": "2082-04-28",
-      "total_supply": 12000.0,
-      "total_supply_average": 6800.0
-     },
-     {
-      "daily_avg": 12000.0,
-      "non_revenue_water": 11900.0,
-      "revenue_water": 100.0,
-      "supply_date": "2082-04-29",
       "total_supply": 12000.0,
       "total_supply_average": 6800.0
      }
@@ -12868,7 +12868,7 @@
       "daily_avg": 4000.0,
       "non_revenue_water": 3790.0,
       "revenue_water": 210.0,
-      "supply_date": "2082-04-17",
+      "supply_date": "2082-04-16",
       "total_supply": 4000.0,
       "total_supply_average": 6800.0
      },
@@ -12876,7 +12876,7 @@
       "daily_avg": 4100.0,
       "non_revenue_water": 4100.0,
       "revenue_water": 0,
-      "supply_date": "2082-04-18",
+      "supply_date": "2082-04-17",
       "total_supply": 4100.0,
       "total_supply_average": 6800.0
      },
@@ -12884,7 +12884,7 @@
       "daily_avg": 4200.0,
       "non_revenue_water": 4200.0,
       "revenue_water": 0,
-      "supply_date": "2082-04-19",
+      "supply_date": "2082-04-18",
       "total_supply": 4200.0,
       "total_supply_average": 6800.0
      },
@@ -12892,7 +12892,7 @@
       "daily_avg": 4300.0,
       "non_revenue_water": 4300.0,
       "revenue_water": 0,
-      "supply_date": "2082-04-20",
+      "supply_date": "2082-04-19",
       "total_supply": 4300.0,
       "total_supply_average": 6800.0
      },
@@ -12900,7 +12900,7 @@
       "daily_avg": 4400.0,
       "non_revenue_water": 4400.0,
       "revenue_water": 0,
-      "supply_date": "2082-04-21",
+      "supply_date": "2082-04-20",
       "total_supply": 4400.0,
       "total_supply_average": 6800.0
      },
@@ -12908,8 +12908,16 @@
       "daily_avg": 4200.0,
       "non_revenue_water": 4200.0,
       "revenue_water": 0,
-      "supply_date": "2082-04-26",
+      "supply_date": "2082-04-25",
       "total_supply": 4200.0,
+      "total_supply_average": 6800.0
+     },
+     {
+      "daily_avg": 12000.0,
+      "non_revenue_water": 12000.0,
+      "revenue_water": 0,
+      "supply_date": "2082-04-26",
+      "total_supply": 12000.0,
       "total_supply_average": 6800.0
      },
      {
@@ -12927,19 +12935,11 @@
       "supply_date": "2082-04-28",
       "total_supply": 12000.0,
       "total_supply_average": 6800.0
-     },
-     {
-      "daily_avg": 12000.0,
-      "non_revenue_water": 12000.0,
-      "revenue_water": 0,
-      "supply_date": "2082-04-29",
-      "total_supply": 12000.0,
-      "total_supply_average": 6800.0
      }
     ]
    },
    "method": "GET",
-   "path": "/api/v1/report/water-supply/contract-nep/?this_week=true&date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/report/water-supply/contract-nep/?this_week=true&date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "admin_nep",
    "status": 200
@@ -12949,7 +12949,7 @@
     "supply": [
      {
       "data_count": 9,
-      "date_from": "2082-04-02",
+      "date_from": "2082-04-01",
       "date_to": "2083-03-32",
       "non_revenue_water": 60990.0,
       "revenue_water": 210.0,
@@ -13018,7 +13018,7 @@
       "daily_avg": 4000.0,
       "non_revenue_water": 3900.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-17",
+      "supply_date": "2082-04-16",
       "total_supply": 4000.0,
       "total_supply_average": 6800.0
      },
@@ -13026,7 +13026,7 @@
       "daily_avg": 4100.0,
       "non_revenue_water": 4000.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-18",
+      "supply_date": "2082-04-17",
       "total_supply": 4100.0,
       "total_supply_average": 6800.0
      },
@@ -13034,7 +13034,7 @@
       "daily_avg": 4200.0,
       "non_revenue_water": 4100.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-19",
+      "supply_date": "2082-04-18",
       "total_supply": 4200.0,
       "total_supply_average": 6800.0
      },
@@ -13042,7 +13042,7 @@
       "daily_avg": 4300.0,
       "non_revenue_water": 4200.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-20",
+      "supply_date": "2082-04-19",
       "total_supply": 4300.0,
       "total_supply_average": 6800.0
      },
@@ -13050,7 +13050,7 @@
       "daily_avg": 4400.0,
       "non_revenue_water": 4300.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-21",
+      "supply_date": "2082-04-20",
       "total_supply": 4400.0,
       "total_supply_average": 6800.0
      },
@@ -13058,8 +13058,16 @@
       "daily_avg": 4200.0,
       "non_revenue_water": 4100.0,
       "revenue_water": 100.0,
-      "supply_date": "2082-04-26",
+      "supply_date": "2082-04-25",
       "total_supply": 4200.0,
+      "total_supply_average": 6800.0
+     },
+     {
+      "daily_avg": 12000.0,
+      "non_revenue_water": 11900.0,
+      "revenue_water": 100.0,
+      "supply_date": "2082-04-26",
+      "total_supply": 12000.0,
       "total_supply_average": 6800.0
      },
      {
@@ -13075,14 +13083,6 @@
       "non_revenue_water": 11900.0,
       "revenue_water": 100.0,
       "supply_date": "2082-04-28",
-      "total_supply": 12000.0,
-      "total_supply_average": 6800.0
-     },
-     {
-      "daily_avg": 12000.0,
-      "non_revenue_water": 11900.0,
-      "revenue_water": 100.0,
-      "supply_date": "2082-04-29",
       "total_supply": 12000.0,
       "total_supply_average": 6800.0
      }
@@ -13101,7 +13101,7 @@
       "daily_avg": 4000.0,
       "non_revenue_water": 3790.0,
       "revenue_water": 210.0,
-      "supply_date": "2082-04-17",
+      "supply_date": "2082-04-16",
       "total_supply": 4000.0,
       "total_supply_average": 6800.0
      },
@@ -13109,7 +13109,7 @@
       "daily_avg": 4100.0,
       "non_revenue_water": 4100.0,
       "revenue_water": 0,
-      "supply_date": "2082-04-18",
+      "supply_date": "2082-04-17",
       "total_supply": 4100.0,
       "total_supply_average": 6800.0
      },
@@ -13117,7 +13117,7 @@
       "daily_avg": 4200.0,
       "non_revenue_water": 4200.0,
       "revenue_water": 0,
-      "supply_date": "2082-04-19",
+      "supply_date": "2082-04-18",
       "total_supply": 4200.0,
       "total_supply_average": 6800.0
      },
@@ -13125,7 +13125,7 @@
       "daily_avg": 4300.0,
       "non_revenue_water": 4300.0,
       "revenue_water": 0,
-      "supply_date": "2082-04-20",
+      "supply_date": "2082-04-19",
       "total_supply": 4300.0,
       "total_supply_average": 6800.0
      },
@@ -13133,7 +13133,7 @@
       "daily_avg": 4400.0,
       "non_revenue_water": 4400.0,
       "revenue_water": 0,
-      "supply_date": "2082-04-21",
+      "supply_date": "2082-04-20",
       "total_supply": 4400.0,
       "total_supply_average": 6800.0
      },
@@ -13141,8 +13141,16 @@
       "daily_avg": 4200.0,
       "non_revenue_water": 4200.0,
       "revenue_water": 0,
-      "supply_date": "2082-04-26",
+      "supply_date": "2082-04-25",
       "total_supply": 4200.0,
+      "total_supply_average": 6800.0
+     },
+     {
+      "daily_avg": 12000.0,
+      "non_revenue_water": 12000.0,
+      "revenue_water": 0,
+      "supply_date": "2082-04-26",
+      "total_supply": 12000.0,
       "total_supply_average": 6800.0
      },
      {
@@ -13160,19 +13168,11 @@
       "supply_date": "2082-04-28",
       "total_supply": 12000.0,
       "total_supply_average": 6800.0
-     },
-     {
-      "daily_avg": 12000.0,
-      "non_revenue_water": 12000.0,
-      "revenue_water": 0,
-      "supply_date": "2082-04-29",
-      "total_supply": 12000.0,
-      "total_supply_average": 6800.0
      }
     ]
    },
    "method": "GET",
-   "path": "/api/v1/report/water-supply/contract-nep/?this_week=true&date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/report/water-supply/contract-nep/?this_week=true&date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "care_nep",
    "status": 200
@@ -13669,7 +13669,7 @@
       }
      ],
      "data_count": 2,
-     "year_from": "2082-04-02",
+     "year_from": "2082-04-01",
      "year_to": "2083-03-32"
     },
     {
@@ -13788,7 +13788,7 @@
       }
      ],
      "data_count": 2,
-     "year_from": "2082-04-02",
+     "year_from": "2082-04-01",
      "year_to": "2083-03-32"
     },
     {
@@ -14479,7 +14479,7 @@
   },
   {
    "body": {
-    "apply_date": "2082-04-02",
+    "apply_date": "2082-04-01",
     "commercial_connection": 6,
     "household_connection": 120,
     "id": 2,
@@ -14494,7 +14494,7 @@
   },
   {
    "body": {
-    "apply_date": "2082-04-02",
+    "apply_date": "2082-04-01",
     "commercial_connection": 6,
     "household_connection": 120,
     "id": 2,
@@ -14562,7 +14562,7 @@
   {
    "body": [
     {
-     "apply_date": "2082-04-02",
+     "apply_date": "2082-04-01",
      "commercial_connection": 6,
      "household_connection": 120,
      "id": 2,
@@ -14579,7 +14579,7 @@
   {
    "body": [
     {
-     "apply_date": "2082-04-02",
+     "apply_date": "2082-04-01",
      "commercial_connection": 6,
      "household_connection": 120,
      "id": 2,
@@ -14785,7 +14785,7 @@
     "system_built_date": "2071-11-17",
     "system_date_format": "nep",
     "timezone": "Asia/Kathmandu",
-    "tool_start_date": "2082-04-02",
+    "tool_start_date": "2082-04-01",
     "water_source": "Spring",
     "web_dashboard_link": "https://dashboard.example.org/#/scheme/contract-nep/home"
    },
@@ -14811,7 +14811,7 @@
     "system_built_date": "2071-11-17",
     "system_date_format": "nep",
     "timezone": "Asia/Kathmandu",
-    "tool_start_date": "2082-04-02",
+    "tool_start_date": "2082-04-01",
     "water_source": "Spring",
     "web_dashboard_link": "https://dashboard.example.org/#/scheme/contract-nep/home"
    },
@@ -14857,7 +14857,7 @@
      "system_built_date": "2071-11-17",
      "system_date_format": "nep",
      "timezone": "Asia/Kathmandu",
-     "tool_start_date": "2082-04-02",
+     "tool_start_date": "2082-04-01",
      "water_source": "Spring",
      "web_dashboard_link": "https://dashboard.example.org/#/scheme/contract-nep/home"
     }
@@ -14904,7 +14904,7 @@
      "system_built_date": "2071-11-17",
      "system_date_format": "nep",
      "timezone": "Asia/Kathmandu",
-     "tool_start_date": "2082-04-02",
+     "tool_start_date": "2082-04-01",
      "water_source": "Spring",
      "web_dashboard_link": "https://dashboard.example.org/#/scheme/contract-nep/home"
     }
@@ -14951,7 +14951,7 @@
      "system_built_date": "2071-11-17",
      "system_date_format": "nep",
      "timezone": "Asia/Kathmandu",
-     "tool_start_date": "2082-04-02",
+     "tool_start_date": "2082-04-01",
      "water_source": "Spring",
      "web_dashboard_link": "https://dashboard.example.org/#/scheme/contract-nep/home"
     }
@@ -14998,7 +14998,7 @@
      "system_built_date": "2071-11-17",
      "system_date_format": "nep",
      "timezone": "Asia/Kathmandu",
-     "tool_start_date": "2082-04-02",
+     "tool_start_date": "2082-04-01",
      "water_source": "Spring",
      "web_dashboard_link": "https://dashboard.example.org/#/scheme/contract-nep/home"
     }
@@ -15045,7 +15045,7 @@
      "system_built_date": "2071-11-17",
      "system_date_format": "nep",
      "timezone": "Asia/Kathmandu",
-     "tool_start_date": "2082-04-02",
+     "tool_start_date": "2082-04-01",
      "water_source": "Spring",
      "web_dashboard_link": "https://dashboard.example.org/#/scheme/contract-nep/home"
     }
@@ -15092,7 +15092,7 @@
      "system_built_date": "2071-11-17",
      "system_date_format": "nep",
      "timezone": "Asia/Kathmandu",
-     "tool_start_date": "2082-04-02",
+     "tool_start_date": "2082-04-01",
      "water_source": "Spring",
      "web_dashboard_link": "https://dashboard.example.org/#/scheme/contract-nep/home"
     }
@@ -15165,7 +15165,7 @@
     "scheme_name": "Contract NEP",
     "system_built_date": "२०७१-११-१७",
     "system_date_format": "nep",
-    "tool_start_date": "2082-04-02",
+    "tool_start_date": "2082-04-01",
     "water_source": "Spring"
    },
    "method": "GET",
@@ -15332,7 +15332,7 @@
   {
    "exception": "AttributeError",
    "method": "GET",
-   "path": "/api/v1/water-supply-record/nep/get/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/water-supply-record/nep/get/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "admin_nep",
    "status": 500,
@@ -15351,7 +15351,7 @@
   {
    "exception": "AttributeError",
    "method": "GET",
-   "path": "/api/v1/water-supply-record/nep/get/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/water-supply-record/nep/get/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "care_nep",
    "status": 500,
@@ -15677,7 +15677,7 @@
   },
   {
    "body": {
-    "apply_date": "2082-04-02",
+    "apply_date": "2082-04-01",
     "estimated_paying_connection_commercial": 5.0,
     "estimated_paying_connection_household": 100.0,
     "estimated_paying_connection_institution": 2.0,
@@ -15716,7 +15716,7 @@
   },
   {
    "body": {
-    "apply_date": "2082-04-02",
+    "apply_date": "2082-04-01",
     "estimated_paying_connection_commercial": 5.0,
     "estimated_paying_connection_household": 100.0,
     "estimated_paying_connection_institution": 2.0,
@@ -16160,7 +16160,7 @@
   {
    "body": [
     {
-     "apply_date": "2082-04-02",
+     "apply_date": "2082-04-01",
      "estimated_paying_connection_commercial": 5.0,
      "estimated_paying_connection_household": 100.0,
      "estimated_paying_connection_institution": 2.0,
@@ -16182,7 +16182,7 @@
   {
    "body": [
     {
-     "apply_date": "2082-04-02",
+     "apply_date": "2082-04-01",
      "id": 4,
      "terif_type": "Use Based",
      "used_based_units": [
@@ -16223,7 +16223,7 @@
   {
    "body": [
     {
-     "apply_date": "2082-04-02",
+     "apply_date": "2082-04-01",
      "estimated_paying_connection_commercial": 5.0,
      "estimated_paying_connection_household": 100.0,
      "estimated_paying_connection_institution": 2.0,
@@ -16245,7 +16245,7 @@
   {
    "body": [
     {
-     "apply_date": "2082-04-02",
+     "apply_date": "2082-04-01",
      "id": 4,
      "terif_type": "Use Based",
      "used_based_units": [
@@ -16449,7 +16449,7 @@
   {
    "exception": "AttributeError",
    "method": "GET",
-   "path": "/api/v1/water-test-results/nep/get/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/water-test-results/nep/get/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "admin_nep",
    "status": 500,
@@ -16468,7 +16468,7 @@
   {
    "exception": "AttributeError",
    "method": "GET",
-   "path": "/api/v1/water-test-results/nep/get/?date_from=2082-04-17&date_to=2082-06-14",
+   "path": "/api/v1/water-test-results/nep/get/?date_from=2082-04-16&date_to=2082-06-14",
    "payload": {},
    "role": "care_nep",
    "status": 500,
@@ -17180,7 +17180,7 @@
     "category": 1,
     "consumables_cost": 12.5,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 11,
     "income_amount": 12.5,
     "labour_cost": 12.5,
@@ -17208,7 +17208,7 @@
     "category": 1,
     "consumables_cost": 12.5,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 12,
     "income_amount": 12.5,
     "labour_cost": 12.5,
@@ -17420,7 +17420,7 @@
    "body": {
     "category": 1,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 9,
     "income_amount": 12.5,
     "title": "Contract title",
@@ -17442,7 +17442,7 @@
    "body": {
     "category": 1,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 10,
     "income_amount": 12.5,
     "title": "Contract title",
@@ -20472,7 +20472,7 @@
     "category": 1,
     "consumables_cost": 12.5,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 1,
     "income_amount": 12.5,
     "labour_cost": 12.5,
@@ -20500,7 +20500,7 @@
     "category": 1,
     "consumables_cost": 12.5,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 1,
     "income_amount": 12.5,
     "labour_cost": 12.5,
@@ -20588,7 +20588,7 @@
     "category": 1,
     "consumables_cost": 12.5,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 1,
     "income_amount": 12.5,
     "labour_cost": 12.5,
@@ -20616,7 +20616,7 @@
     "category": 1,
     "consumables_cost": 12.5,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 1,
     "income_amount": 12.5,
     "labour_cost": 12.5,
@@ -20956,7 +20956,7 @@
    "body": {
     "category": 1,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 1,
     "income_amount": 12.5,
     "title": "Contract title",
@@ -20978,7 +20978,7 @@
    "body": {
     "category": 1,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 1,
     "income_amount": 12.5,
     "title": "Contract title",
@@ -21051,7 +21051,7 @@
    "body": {
     "category": 1,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 1,
     "income_amount": 12.5,
     "title": "Contract title",
@@ -21073,7 +21073,7 @@
    "body": {
     "category": 1,
     "date": "2025-08-15",
-    "date_np": "2082-04-31",
+    "date_np": "2082-04-30",
     "id": 1,
     "income_amount": 12.5,
     "title": "Contract title",
@@ -25576,5 +25576,11 @@
    "status": 404
   }
  ],
- "recorded_on": "2026-12-29"
+ "recorded_on": "2026-12-30",
+ "recorded_with": {
+  "Django": "5.2.20",
+  "djangorestframework": "3.18.3",
+  "nepali-datetime": "1.0.8.5",
+  "python": "3.14.11"
+ }
 }
