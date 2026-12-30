@@ -300,17 +300,19 @@ On a test server with a copy of the production database, after its PostgreSQL 18
 2. Click through `/main-config/`, `/admin/` and the React dashboard.
 3. Point a test build of the Android app at it. Log in with an existing account and an existing token, save a supply record, and upload a maintenance photo.
 4. Send a push notification to a test device with a **new** Firebase key, not the leaked one.
-5. Check that Celery beat runs the reminder tasks and `telemetry.silence_check`, and that `mqtt-ingest` connects.
+5. Check that Celery beat (the `celery-beat` service) runs the reminder tasks, `telemetry.silence_check` and `telemetry.ingest_health`, that `GET /api/v1/telemetry/health/` returns 200 with `"scheduler": "ok"`, and that `mqtt-ingest` connects.
 
 **Done when:** everything above works, and we know whether the CSRF settings are needed.
 
 ### Step 5: deploy
 
+Celery beat is its own compose service, `celery-beat`, since MQTT phase 8 (see [runbook-tokentap.md](runbook-tokentap.md)). Older installations ran it inside the `celery` container, started by `run_ams.sh` with `worker -B --detach`; stopping `celery` ends that one too. Never start beat both ways: two beats send every scheduled task, and every reminder, twice.
+
 1. Back up the database with `pg_dump` 18, as in step 3.2 of the PostgreSQL plan.
-2. Build the new images for `web`, `celery` and `mqtt-ingest`.
-3. Stop `mqtt-ingest`, `celery` and `web`. The MQTT broker queues telemetry for up to an hour.
+2. Build the new images for `web`, `celery`, `celery-beat` and `mqtt-ingest`.
+3. Stop `mqtt-ingest`, `celery-beat`, `celery` and `web`. The MQTT broker queues telemetry for up to an hour.
 4. Run `docker compose run --rm web python manage.py migrate`.
-5. Start `web` and `celery` (with the worker and beat command from `run_ams.sh`), then `docker compose --profile ingest up -d mqtt-ingest`.
+5. Start them again with `docker compose up -d web celery celery-beat`, then `docker compose --profile ingest up -d mqtt-ingest`.
 6. Smoke test as in step 4, points 2 and 3.
 
 ### Step 6: rollback (if needed)

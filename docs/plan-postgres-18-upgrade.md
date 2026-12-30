@@ -123,7 +123,7 @@ A newer `pg_dump` can read an older server, but not the other way round, and the
 
 ### 5. Stop everything that writes, and refresh the statistics afterwards
 
-- Stop `web`, `celery` (worker and the beat process started by `run_ams.sh`) and `mqtt-ingest` before the dump. Otherwise rows written during the dump are lost. `mqtt-ingest` writes all the time, whenever a device publishes, so it matters most.
+- Stop `web`, `celery`, `celery-beat` and `mqtt-ingest` before the dump. Celery beat is its own compose service, `celery-beat`, since MQTT phase 8 (see [runbook-tokentap.md](runbook-tokentap.md)). Older installations ran it inside the `celery` container, started by `run_ams.sh` with `worker -B --detach`; stopping `celery` ends that one too. Never start beat both ways: two beats send every scheduled task, and every reminder, twice. Otherwise rows written during the dump are lost. `mqtt-ingest` writes all the time, whenever a device publishes, so it matters most.
 - What stopping `mqtt-ingest` means for telemetry:
   - The service keeps a persistent broker session (`MQTT_SESSION_EXPIRY`, default 3600 s). The broker queues our messages while the service is stopped and delivers them when it reconnects. If the cutover takes longer than the session expiry, the session and its queued messages are gone, and telemetry from the outage is lost. If the rehearsal shows a longer downtime, raise `MQTT_SESSION_EXPIRY` in `.env.mqtt` a day before the cutover, if Practica's broker allows it, and restart the service once so the new value applies.
   - The devices send `ts = 0`, so queued messages get the time they arrive as their event time, not the time they were sent. Messages in the first `MQTT_DELAYED_WINDOW` seconds (default 30) after the service resumes its session are marked `delayed`. That covers the queued burst. So readings from the outage are kept, but bunched at the restart time.
@@ -209,7 +209,7 @@ The commands below are what it runs, for reference or for running by hand. `<net
 **3.1 Announce and stop the writers**
 
 ```sh
-docker compose stop mqtt-ingest web celery frontend
+docker compose stop mqtt-ingest web celery celery-beat frontend
 docker compose ps    # only db and redis may still be running
 ```
 
@@ -290,8 +290,7 @@ docker compose run --rm web python manage.py migrate --plan    # expect: No plan
 **3.8 Start the application and do a smoke test**
 
 ```sh
-docker compose up -d web celery frontend
-docker compose exec celery celery -A config_pannel worker -B -l INFO --detach   # as run_ams.sh does
+docker compose up -d web celery celery-beat frontend    # beat is its own service; never also start a worker with -B
 docker compose --profile ingest up -d mqtt-ingest
 docker compose logs -f mqtt-ingest    # expect "resumed session: queued messages follow", then a message count
 ```

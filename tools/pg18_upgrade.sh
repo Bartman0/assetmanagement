@@ -21,7 +21,7 @@ DB_USER=${DB_USER:-amsuser}
 DB_NAME=${DB_NAME:-ams}
 BACKUP_DIR=${BACKUP_DIR:-backups}
 # Services that write to the database. Only those that are running get stopped, and they are started again at the end.
-WRITERS=(mqtt-ingest mqtt-ingest-sim celery web frontend)
+WRITERS=(mqtt-ingest mqtt-ingest-sim celery celery-beat web frontend)
 NEW_VOLUME_KEY=postgres18_data_ams
 
 dc() { docker compose "$@"; }
@@ -122,8 +122,10 @@ cutover() {
   log "3.8 Start what was running before"
   if ((${#was_running[@]})); then
     dc up -d --no-deps "${was_running[@]}"
-    if printf '%s\n' "${was_running[@]}" | grep -qx celery; then
-      dc exec celery celery -A config_pannel worker -B -l INFO --detach   # as run_ams.sh does
+    # Beat used to run inside the celery container (run_ams.sh: worker -B --detach), and stopping celery
+    # ended it. It is its own service now: start that, and never a second beat with -B.
+    if printf '%s\n' "${was_running[@]}" | grep -qx celery && ! printf '%s\n' "${was_running[@]}" | grep -qx celery-beat; then
+      dc up -d --no-deps celery-beat
     fi
   fi
   dc ps
