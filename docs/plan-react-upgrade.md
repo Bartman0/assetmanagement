@@ -123,14 +123,67 @@ Counted in `frontend/react-project/src` on 2026-12-31:
 
 ## Decisions to make
 
-1. **How production serves the app.** Today it runs the development server. The plan builds static files and serves them from an nginx container, falling back to `index.html` for client-side routes.
-   - Consequence: the API address is fixed at build time (a build argument), not read from `.env` when the container starts.
-   - The alternative: a small `config.js` the container writes at start, so one image works for every environment.
-2. **Bootstrap 5 look.** Accept small visual differences (spacing, form controls, focus rings) after a screenshot review (recommended), or restyle until it matches Bootstrap 4 pixel for pixel.
+1. **How production serves the app. Decided 2026-12-31:** an nginx container, which is also the only way in from outside. All other traffic stays on Docker's own internal networks, and only the ports that are really needed are published. See *Production layout*.
+2. **Bootstrap 5 look. Decided 2026-12-31:** small visual differences are fine (spacing, form controls, focus rings). No restyling to match Bootstrap 4 pixel for pixel; the screenshot review looks for broken layouts, missing elements and unreadable text, not for small changes.
 3. **React Router mode.** Use v7's declarative mode (`<BrowserRouter>`, `<Routes>`), which is the smallest change from v5 (recommended). Data routers and react-router 8 can come later.
 4. **Redux.** Keep `connect()` and the current store pattern (recommended); react-redux 9 still supports both. Moving to Redux Toolkit is a separate project.
 5. **One lockfile.** Keep `package-lock.json` and npm, and delete `yarn.lock` (recommended).
 6. **Who clicks through.** Automated checks can't judge layout. Each release needs one person to click through the main pages in English and Nepali, using the screenshots from step 0 as the reference.
+
+## Production layout (decision 1)
+
+Today `docker-compose.yml` publishes three ports on the default network: Django on 8000, the web app's development server on 3000, and the test broker on 8883 (`sim` profile only). Every container can reach every other one, including the database.
+
+### Containers and networks
+
+| Service | Networks | Published ports | Needs the internet for |
+|---|---|---|---|
+| `nginx` (new; replaces `frontend`) | `edge`, `app` | **80** and **443**, nothing else | nothing |
+| `web` (Django) | `app`, `data` | none (was 8000) | Firebase pushes |
+| `celery` | `app`, `data` | none | Firebase pushes |
+| `mqtt-ingest` | `app`, `data` | none | Practica's broker (outgoing only) |
+| `db` (Postgres) | `data` | none | nothing |
+| `redis` | `data` | none | nothing |
+
+- **`edge`:** an ordinary bridge network that only nginx uses. Requests from outside arrive here and nowhere else.
+- **`app`:** a bridge network for the services that nginx forwards to, or that need outgoing connections (Firebase, Practica's broker). It has no published ports, so nothing outside can open a connection to `web`, `celery` or `mqtt-ingest`.
+- **`data`:** `internal: true`. Postgres and Redis can't reach the internet and can't be reached from it. Only `web`, `celery` and `mqtt-ingest` are on it, and nginx is not.
+
+### What nginx does
+
+| Path | Goes to |
+|---|---|
+| `/` | The built web app (`dist/` copied into the image). Unknown paths return `index.html`, so reloading `/auth/taps` works. |
+| `/api/` | `web:8000`, used by the web app and the Android app |
+| `/admin/` | `web:8000` |
+| `/static/` | Django's `collectstatic` output (admin and API-docs assets), from a read-only shared volume |
+| `/media/` | Uploaded photos, from a read-only shared volume. Django only serves these itself while `DEBUG` is on (`static(settings.MEDIA_URL, …)` in `urls.py`). |
+
+- **Port 443:** HTTPS. Where the certificate comes from (Let's Encrypt or supplied) depends on the server; decide that when deploying.
+- **Port 80:**
+  - It redirects the web app to HTTPS.
+  - It keeps serving `/api/` over plain HTTP for now. The Android app calls `http://<host>/api/v1/`, and redirecting would break the installed apps: POST requests don't survive a redirect, and cleartext would still be needed for the first request.
+  - Switch `/api/` on port 80 to a redirect once an Android release uses HTTPS and older versions are no longer in use.
+- **Security headers and limits:** `client_max_body_size` matching the photo uploads, `X-Forwarded-For`/`X-Forwarded-Proto` towards Django, and long caching for the hashed files in `dist/assets/` but none for `index.html`.
+
+### Consequences for the apps
+
+- **The API address is no longer needed at build time.** The web app and the API are served from the same address, so the web app calls the relative `/api/v1/`. `REACT_APP_API_ENDPOINT` goes away, and one image works for every environment. This removes the build-time address problem that the first version of this plan had.
+- **Django settings:**
+  - `CORS_ALLOW_ALL_ORIGINS` can go: same origin for the web app, and the Android app doesn't use CORS.
+  - `ALLOWED_HOSTS = ['*']` becomes the real host name(s).
+  - Add `SECURE_PROXY_SSL_HEADER` and `CSRF_TRUSTED_ORIGINS` for HTTPS behind the proxy.
+- **Gunicorn:** Django still runs `runserver`. Running it on gunicorn behind nginx is already an open item in `plan-python-django-upgrade.md`. nginx works with either, but production should do both.
+
+### Development
+
+- `docker-compose.yml` gets the production layout above.
+- The development extras move to `compose.dev.yml`, used with `docker compose -f docker-compose.yml -f compose.dev.yml up`:
+  - bind mounts of the source;
+  - `runserver`;
+  - the Vite development server with hot reload;
+  - published ports bound to `127.0.0.1` only (Vite 5173, Django 8000, and in the `sim` profile the test broker on 8883), so they aren't reachable from the network.
+- The test broker's certificate is made for `localhost`, so tools on the developer's own machine keep working.
 
 ## Steps
 
@@ -167,15 +220,22 @@ Counted in `frontend/react-project/src` on 2026-12-31:
 - **TypeScript 6.0:**
   - `tsconfig.json` gets `target: ES2022`, `moduleResolution: bundler`, `jsx: react-jsx`, `types: ["vite/client"]`, and `paths` instead of `baseUrl`.
   - Fix the type errors that the newer compiler finds.
-- **Node 26 LTS:**
-  - A multi-stage Dockerfile: build with `node:26-alpine`, serve `dist/` with nginx.
-  - Change `docker-compose.yml` so the frontend no longer runs `npm start` (decision 1). Development keeps `vite` with hot reload.
+- **Node 26 LTS and the production layout:**
+  - A multi-stage Dockerfile: build with `node:26-alpine`, then copy `dist/` into an `nginx` image with the configuration from *Production layout*.
+  - Rework `docker-compose.yml` into the three networks, publish only 80 and 443 on nginx, and move the development extras to `compose.dev.yml`.
+  - The web app calls the relative `/api/v1/`; Django gets the proxy-related settings.
+  - This part doesn't depend on React and can ship before the rest of step 1 if needed. It then serves the Create React App build until Vite replaces it.
 - **Dependencies:**
   - Remove `react-scripts`, `env-cmd`, `chalk`, `progress-bar-webpack-plugin`, `webpack-bundle-analyzer`, `web-vitals` and `hoist-non-react-statics`.
   - Lift the react-leaflet 3.1.0 / core 1.0.2 pin to the last 3.x, because Vite parses the newer code.
   - Keep the @types/leaflet 1.9.13 pin only if TypeScript 6 still needs it.
 
-**Done when:** the check script passes, the screenshots match the baseline, and the nginx image serves the app with deep links (e.g. reloading `/auth/taps`) working.
+**Done when:**
+- the check script passes and the screenshots match the baseline;
+- the nginx image serves the app, and reloading a deep link such as `/auth/taps` works;
+- the Android app works against `http://<host>/api/v1/` through nginx;
+- from another machine, only ports 80 and 443 answer (checked with a port scan);
+- from inside the nginx container, `db:5432` and `redis:6379` can't be reached.
 
 ### Step 2: React 18
 
@@ -247,7 +307,7 @@ One commit per library, each with its own check-script run:
   - Bootstrap's `success` (green) and `danger` (red) colours become more prominent in Bootstrap 5.
   - Wherever the app uses them as the only signal (alerts, buttons, badges), add text or an icon, as the Taps pages do.
 
-**Done when:** the check script passes and the screenshot differences are reviewed and accepted (decision 2).
+**Done when:** the check script passes and the screenshot review finds no broken layouts, missing elements or unreadable text. Small visual differences are accepted (decision 2).
 
 ### Step 6: React 19
 
@@ -292,8 +352,8 @@ One commit per library, each with its own check-script run:
 ## Risks
 
 - **Nobody sees the screen during automated work.** The Playwright screenshots catch crashes and large layout breaks, not subtle ones. A person still has to click through each release (decision 6).
-- **Production serving changes** (decision 1). The API address moves from runtime `.env` to build time. Getting this wrong points the app at the wrong server, so test the image against the test server before switching.
-- **Bootstrap 5 changes the look:** spacing, form controls and focus outlines. A screenshot review is needed (decision 2).
+- **Production layout changes** (decision 1). Closing port 8000 breaks every client that still calls Django directly on that port, including any Android build configured with `:8000`. Check the access logs for requests on 8000 first. Test the whole setup on the test server before switching production.
+- **Bootstrap 5 changes the look:** spacing, form controls and focus outlines. Small differences are accepted (decision 2); the screenshot review is there to catch real breakage.
 - **yup 1 can accept or reject different input**, so forms behave differently. The server validates everything, so the risk is confusing messages, not bad data. Add form tests.
 - **Date picker and UTC:** react-datepicker 9 and date-fns 4 work in the browser's time zone. Keep the UTC conversion in `date-converter.ts` and test it around midnight.
 - **Tooltip:** the reactstrap 9 Tooltip could not be tested in jsdom. Check it in the browser run.
