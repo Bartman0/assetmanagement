@@ -12,6 +12,7 @@ import { deleteWaterSupplyRecordAction } from "store/modules/waterSupplyRecord/d
 import { getWaterSupplyRecordAction } from "store/modules/waterSupplyRecord/getWaterSupplyRecord";
 import { RootState } from "store/root-reducer";
 import formatDate from "utils/utilsFunction/date-converter";
+import TokenTapBadge from "core/Protected/Taps/TokenTapBadge";
 
 interface Props extends PropsFromRedux {
   setEditData: any;
@@ -121,12 +122,19 @@ const List = (props: Props) => {
                       <td>{getNumberByLanguage(index + 1)}</td>
                       <td> {item.supply_date}</td>
                       {/* <td>{item.supply_end_date}</td> */}
-                      <td> {item.total_supply || "-"}</td>
+                      <td>
+                        {" "}
+                        {item.total_supply || "-"}
+                        {item.source === "telemetry" && <TokenTapBadge />}
+                      </td>
 
                       <td className="action justify-content-center">
-                        <div role="button" onClick={() => props.setEditData(item)}>
-                          <img src={EditIconDark} alt="" className="mr-4" />
-                        </div>
+                        {/* Measured by TokenTap: not editable by hand (the server refuses it too). Deleting stays allowed. */}
+                        {item.source !== "telemetry" && (
+                          <div role="button" onClick={() => props.setEditData(item)}>
+                            <img src={EditIconDark} alt="" className="mr-4" />
+                          </div>
+                        )}
                         <div role="button" onClick={() => handleDeleteClick(item.id)}>
                           <img src={DeleteIcon} alt="" />
                         </div>

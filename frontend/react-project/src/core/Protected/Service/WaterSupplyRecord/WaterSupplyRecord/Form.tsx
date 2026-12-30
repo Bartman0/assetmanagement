@@ -16,6 +16,7 @@ import formatDate from "utils/utilsFunction/date-converter";
 import { waterSupplyRecordInitialValues, waterSupplyRecordValidationSchema } from "./schema";
 import CustomCheckBox from "components/UI/CustomCheckbox";
 import TooltipLabel from "components/UI/TooltipLabel";
+import { apiErrorMessages } from "utils/utilsFunction/api-error";
 
 
 interface Props extends PropsFromRedux {
@@ -64,7 +65,7 @@ const Form = (props: Props) => {
           
         });
       }
-      if (res.status === 201 || res.status === 200) {
+      if (res && (res.status === 201 || res.status === 200)) {
         if (res.status === 201) {
           resetForm();
           toast.success(t("home:postSuccess"));
@@ -75,9 +76,14 @@ const Form = (props: Props) => {
         }
         props.getWaterSupplyScheduleAction(props.language);
       } else {
-        const errors = Object.values(res.data)?.map((item: any) => {
-          toast.error(item[0]);
-        });
+        // e.g. {"error": ["The supply on 2026-12-29 is measured by TokenTap and can't be changed by hand."]}
+        const messages = apiErrorMessages(res?.data);
+        if (messages.length) {
+          messages.forEach((message) => toast.error(message));
+        } else if (!res?.noconnection) {
+          // No connection is already reported by the API layer.
+          toast.error(t("home:postError"));
+        }
       }
     },
   });

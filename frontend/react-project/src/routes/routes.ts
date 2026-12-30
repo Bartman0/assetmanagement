@@ -24,6 +24,7 @@ const InternalUpdateNotifications = lazy(() => import("core/Protected/Notificati
 const ManageWaterTestResult = lazy(() => import("core/Protected/Service/WaterTestResult"));
 const WaterSupplyRecord = lazy(() => import("core/Protected/Service/WaterSupplyRecord"));
 const WaterQualityTest = lazy(() => import("core/Protected/Service/ParametersTest"));
+const InternalTaps = lazy(() => import("core/Protected/Taps"));
 
 
 const appRoutes: CustomRoute[] = [
@@ -125,6 +126,12 @@ const appRoutes: CustomRoute[] = [
             {
                 path: "/auth/water-supply-record",
                 component: WaterSupplyRecord,
+                type: "authorized",
+            },
+            {
+                // TokenTap taps; ?device=<id> opens a tap's details
+                path: "/auth/taps",
+                component: InternalTaps,
                 type: "authorized",
             },
             // {

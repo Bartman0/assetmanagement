@@ -22,5 +22,6 @@
     "quality": "Water Quality Test",
     "inflationParam": "Inflation Rate(%)",
     "waterTestResult": "Water Test Result",
-    "waterSupplyRecord": "Water Supply Record"
+    "waterSupplyRecord": "Water Supply Record",
+    "taps": "Taps"
 }

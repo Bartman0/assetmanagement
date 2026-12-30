@@ -146,6 +146,7 @@
     "remarks": "Remarks",
     "wtr": "Water Test Result",
     "wsr": "Water Supply Records",
+    "measuredByTokenTap": "Measured by TokenTap",
     "totalSupply": "Total Daily Supply",
     "supplyDate": "Start Date",
     "supplystartDate": "Supply Start Date",

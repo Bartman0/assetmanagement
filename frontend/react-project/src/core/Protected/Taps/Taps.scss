@@ -1,0 +1,140 @@
+// Taps page (docs/plan-mqtt-ingestion.md, phase 7).
+// Colours: Okabe-Ito only; status also has text and an icon.
+$okabe-blue: #0072B2;
+$okabe-sky-blue: #56B4E9;
+$okabe-vermillion: #D55E00;
+
+.tap-icon {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.tap-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.tap-table {
+  .tap-row {
+    cursor: pointer;
+  }
+
+  .tap-row--selected td {
+    background: #eef3f8;
+    font-weight: 600;
+  }
+
+  // Selected row: a thick left border as well as the shade.
+  .tap-row--selected td:first-child {
+    box-shadow: inset 4px 0 0 $okabe-blue;
+  }
+
+  .tap-row__name {
+    text-align: left;
+  }
+}
+
+.tap-error {
+  border-left: 4px solid $okabe-vermillion;
+  padding-left: 0.5rem;
+}
+
+.tap-map {
+  height: 420px;
+  width: 100%;
+  border-radius: 5px;
+  z-index: 0; // keep the map under the header and modals
+}
+
+// Leaflet divIcon: no default white box.
+.tap-marker {
+  background: transparent;
+  border: none;
+}
+
+.tap-marker__pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+// Selected tap: a thick black ring, not only a colour change.
+.tap-marker__pin--selected {
+  border: 4px solid #000;
+}
+
+.tap-map__popup {
+  min-width: 8rem;
+}
+
+.tap-detail__values {
+  dt,
+  dd {
+    margin-bottom: 0.25rem;
+  }
+}
+
+.tap-detail__alerts {
+  padding-left: 1.2rem;
+}
+
+.tap-chart-legend {
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+  }
+}
+
+.tap-chart-legend__swatch {
+  display: inline-block;
+  width: 1.2rem;
+  height: 0.8rem;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.tap-chart-legend__swatch--complete {
+  background: $okabe-blue;
+}
+
+// Same hatching as the chart's decal on incomplete days.
+.tap-chart-legend__swatch--incomplete {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(0, 0, 0, 0.55) 0,
+    rgba(0, 0, 0, 0.55) 2px,
+    $okabe-sky-blue 2px,
+    $okabe-sky-blue 6px
+  );
+}
+
+.tokentap-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 1rem;
+  border: 1px solid $okabe-blue;
+  color: #000;
+  background: #fff;
+  font-size: 0.75rem;
+  white-space: nowrap;
+
+  .tap-icon {
+    color: $okabe-blue;
+  }
+}

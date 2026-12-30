@@ -25,6 +25,7 @@ import notifications from "./modules/notifications";
 import componentLogs from "./modules/componentLogs";
 import waterSupplyRecord from "./modules/waterSupplyRecord";
 import waterSupplyTest from "./modules/waterSupplyTest";
+import telemetry from "./modules/telemetry";
 
 export const appReducer = combineReducers({
     i18nextData: i18nextReducer,
@@ -49,7 +50,8 @@ export const appReducer = combineReducers({
     notifications,
     componentLogs,
     waterSupplyRecord,
-    waterSupplyTest
+    waterSupplyTest,
+    telemetry
 });
 
 export type RootState = ReturnType<typeof appReducer>;

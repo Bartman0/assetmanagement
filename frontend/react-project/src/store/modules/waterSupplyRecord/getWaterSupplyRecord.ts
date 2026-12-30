@@ -12,7 +12,8 @@ export type WaterSupplyRecordType = {
     supply_date: string;
     supply_end_date: string;
     total_supply: number;
-
+    /** "telemetry" when measured by TokenTap: shown as such, and not editable by hand. */
+    source?: "manual" | "telemetry";
 }[]
 
 const apiDetails = Object.freeze(apiList.waterSupplyRecord.getWaterSupplyRecord);

@@ -1,0 +1,68 @@
+{
+    "title": "Taps",
+    "intro": "The TokenTap taps of your scheme. Days and times are in UTC.",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "empty": "No taps for this scheme yet.",
+    "loadError": "Could not load the taps: {{message}}",
+    "loadErrorGeneric": "The server could not be reached. Try again later.",
+    "selectHint": "Select a tap in the table or on the map to see its details.",
+    "noAlerts": "None",
+    "columns": {
+        "name": "Tap",
+        "status": "Status",
+        "lastSeen": "Last seen",
+        "battery": "Battery (V)",
+        "signal": "Signal (dBm)",
+        "litresToday": "Litres today",
+        "openAlerts": "Open alerts"
+    },
+    "status": {
+        "ok": "OK",
+        "warning": "Warning",
+        "silent": "Silent",
+        "unassigned": "Not assigned",
+        "unknown": "Unknown"
+    },
+    "lastSeen": {
+        "never": "never",
+        "justNow": "just now",
+        "minutes": "{{n}} min ago",
+        "hours": "{{n}} h ago",
+        "day": "{{n}} day ago",
+        "days": "{{n}} days ago"
+    },
+    "alertKind": {
+        "low_battery": "Low battery",
+        "not_charging": "Not charging",
+        "silent": "Silent",
+        "moved": "Moved"
+    },
+    "map": {
+        "title": "Map",
+        "noPosition": "No tap has sent its position yet, and the scheme has no latitude and longitude, so there is no map.",
+        "schemeCentre": "No tap has sent its position yet. The map shows the scheme's location.",
+        "withoutPosition": "Taps without a position are only in the table: {{names}}"
+    },
+    "detail": {
+        "title": "Tap details",
+        "close": "Close",
+        "notFound": "This tap is not in your scheme's list.",
+        "latest": "Latest values",
+        "solar": "Solar panel (V)",
+        "tokensToday": "Tokens today",
+        "position": "Position",
+        "alerts": "Open alerts",
+        "alertsNone": "No open alerts",
+        "alertSince": "since {{time}}",
+        "chartTitle": "Litres per day, last 30 days (UTC)",
+        "chartEmpty": "No data in the last 30 days",
+        "chartNoData": "No data",
+        "chartIncomplete": "Data for this day is not complete",
+        "chartLegendComplete": "Litres on a complete day",
+        "chartLegendIncomplete": "Hatched, lighter bar: data for this day is not complete",
+        "chartSummary": "Litres per day over the last 30 days: {{total}} in total, at most {{max}} on one day.",
+        "litres": "Litres",
+        "dispenses": "Tokens"
+    }
+}

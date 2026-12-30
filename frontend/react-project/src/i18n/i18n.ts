@@ -10,6 +10,7 @@ import enUserapproval from './locale/userapproval/en.json';
 import enCashbook from './locale/cashbook/en.json';
 import enFinance from './locale/Finance/en.json';
 import enMaintain from './locale/maintainance/en.json';
+import enTaps from './locale/taps/en.json';
 
 
 // Nepali translation files
@@ -23,6 +24,7 @@ import enHome from './locale/Home/en.json';
 import neCashbook from './locale/cashbook/ne.json';
 import neFinance from './locale/Finance/np.json';
 import neMaintain from './locale/maintainance/nep.json';
+import neTaps from './locale/taps/ne.json';
 
 
 
@@ -43,7 +45,8 @@ const resources = {
         home: enHome,
         cashbook: enCashbook,
         finance: enFinance,
-        maintainance: enMaintain
+        maintainance: enMaintain,
+        taps: enTaps
     },
     nep: {
         common: neCommmon,
@@ -54,7 +57,8 @@ const resources = {
         home: neHome,
         cashbook: neCashbook,
         finance: neFinance,
-        maintainance: neMaintain
+        maintainance: neMaintain,
+        taps: neTaps
     }
 };
 

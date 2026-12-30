@@ -178,7 +178,17 @@ class SupplyRecordTests(TestCase):
         client.force_authenticate(Users.objects.create(username='admin-a', name='Admin', water_scheme=self.scheme,
                                                        is_administrative_staff=True))
         rows = client.get('/api/v1/config/water-supply-record/list/en/').json()
-        self.assertEqual([(r['supply_date'], r['total_supply']) for r in rows], [('2026-12-29', 3000.0), ('2026-12-30', 600.0)])
+        self.assertEqual([(r['supply_date'], r['total_supply'], r['source']) for r in rows],
+                         [('2026-12-29', 3000.0, 'telemetry'), ('2026-12-30', 600.0, 'telemetry')])
+
+    def test_source_cannot_be_set_by_a_client(self):
+        client = APIClient()
+        client.force_authenticate(Users.objects.create(username='admin-b', name='Admin', water_scheme=self.scheme,
+                                                       is_administrative_staff=True))
+        response = client.post('/api/v1/config/water-supply-record/en/create/',
+                               {'supply_date': '2026-12-01', 'total_supply': 5, 'source': 'telemetry'}, format='json')
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(WaterSupplyRecord.objects.get(supply_date='2026-12-01').source, 'manual')
 
 
 class ManualEntryTests(TestCase):

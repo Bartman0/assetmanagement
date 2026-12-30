@@ -858,7 +858,9 @@ class NotificationStoreSerializer(serializers.ModelSerializer):
 class ConfigWaterSupplyRecordSerializers(serializers.ModelSerializer):
 	class Meta:
 		model = WaterSupplyRecord
-		fields = ['id','supply_date', 'total_supply']
+		# source: 'telemetry' when measured by TokenTap; the dashboard then doesn't offer editing.
+		fields = ['id','supply_date', 'total_supply', 'source']
+		read_only_fields = ['source']
 
 	def validate(self, attrs):
 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme

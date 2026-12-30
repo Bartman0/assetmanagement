@@ -1418,6 +1418,7 @@
   {
    "body": {
     "id": 1,
+    "source": "manual",
     "supply_date": "2025-08-01",
     "total_supply": 4000.0
    },
@@ -1430,6 +1431,7 @@
   {
    "body": {
     "id": 1,
+    "source": "manual",
     "supply_date": "2025-08-01",
     "total_supply": 4000.0
    },
@@ -1442,6 +1444,7 @@
   {
    "body": {
     "id": 6,
+    "source": "manual",
     "supply_date": "2025-08-01",
     "total_supply": 4000.0
    },
@@ -1454,6 +1457,7 @@
   {
    "body": {
     "id": 6,
+    "source": "manual",
     "supply_date": "2025-08-01",
     "total_supply": 4000.0
    },
@@ -1503,46 +1507,55 @@
    "body": [
     {
      "id": 1,
+     "source": "manual",
      "supply_date": "2025-08-01",
      "total_supply": 4000.0
     },
     {
      "id": 2,
+     "source": "manual",
      "supply_date": "2025-08-02",
      "total_supply": 4100.0
     },
     {
      "id": 3,
+     "source": "manual",
      "supply_date": "2025-08-03",
      "total_supply": 4200.0
     },
     {
      "id": 4,
+     "source": "manual",
      "supply_date": "2025-08-04",
      "total_supply": 4300.0
     },
     {
      "id": 5,
+     "source": "manual",
      "supply_date": "2025-08-05",
      "total_supply": 4400.0
     },
     {
      "id": 11,
+     "source": "manual",
      "supply_date": "2025-08-10",
      "total_supply": 4200.0
     },
     {
      "id": 12,
+     "source": "manual",
      "supply_date": "2025-08-11",
      "total_supply": 12000.0
     },
     {
      "id": 13,
+     "source": "manual",
      "supply_date": "2025-08-12",
      "total_supply": 12000.0
     },
     {
      "id": 14,
+     "source": "manual",
      "supply_date": "2025-08-13",
      "total_supply": 12000.0
     }
@@ -1557,46 +1570,55 @@
    "body": [
     {
      "id": 1,
+     "source": "manual",
      "supply_date": "2025-08-01",
      "total_supply": 4000.0
     },
     {
      "id": 2,
+     "source": "manual",
      "supply_date": "2025-08-02",
      "total_supply": 4100.0
     },
     {
      "id": 3,
+     "source": "manual",
      "supply_date": "2025-08-03",
      "total_supply": 4200.0
     },
     {
      "id": 4,
+     "source": "manual",
      "supply_date": "2025-08-04",
      "total_supply": 4300.0
     },
     {
      "id": 5,
+     "source": "manual",
      "supply_date": "2025-08-05",
      "total_supply": 4400.0
     },
     {
      "id": 11,
+     "source": "manual",
      "supply_date": "2025-08-10",
      "total_supply": 4200.0
     },
     {
      "id": 12,
+     "source": "manual",
      "supply_date": "2025-08-11",
      "total_supply": 12000.0
     },
     {
      "id": 13,
+     "source": "manual",
      "supply_date": "2025-08-12",
      "total_supply": 12000.0
     },
     {
      "id": 14,
+     "source": "manual",
      "supply_date": "2025-08-13",
      "total_supply": 12000.0
     }
@@ -1611,46 +1633,55 @@
    "body": [
     {
      "id": 1,
+     "source": "manual",
      "supply_date": "2025-08-01",
      "total_supply": 4000.0
     },
     {
      "id": 2,
+     "source": "manual",
      "supply_date": "2025-08-02",
      "total_supply": 4100.0
     },
     {
      "id": 3,
+     "source": "manual",
      "supply_date": "2025-08-03",
      "total_supply": 4200.0
     },
     {
      "id": 4,
+     "source": "manual",
      "supply_date": "2025-08-04",
      "total_supply": 4300.0
     },
     {
      "id": 5,
+     "source": "manual",
      "supply_date": "2025-08-05",
      "total_supply": 4400.0
     },
     {
      "id": 11,
+     "source": "manual",
      "supply_date": "2025-08-10",
      "total_supply": 4200.0
     },
     {
      "id": 12,
+     "source": "manual",
      "supply_date": "2025-08-11",
      "total_supply": 12000.0
     },
     {
      "id": 13,
+     "source": "manual",
      "supply_date": "2025-08-12",
      "total_supply": 12000.0
     },
     {
      "id": 14,
+     "source": "manual",
      "supply_date": "2025-08-13",
      "total_supply": 12000.0
     }
@@ -1665,46 +1696,55 @@
    "body": [
     {
      "id": 1,
+     "source": "manual",
      "supply_date": "2025-08-01",
      "total_supply": 4000.0
     },
     {
      "id": 2,
+     "source": "manual",
      "supply_date": "2025-08-02",
      "total_supply": 4100.0
     },
     {
      "id": 3,
+     "source": "manual",
      "supply_date": "2025-08-03",
      "total_supply": 4200.0
     },
     {
      "id": 4,
+     "source": "manual",
      "supply_date": "2025-08-04",
      "total_supply": 4300.0
     },
     {
      "id": 5,
+     "source": "manual",
      "supply_date": "2025-08-05",
      "total_supply": 4400.0
     },
     {
      "id": 11,
+     "source": "manual",
      "supply_date": "2025-08-10",
      "total_supply": 4200.0
     },
     {
      "id": 12,
+     "source": "manual",
      "supply_date": "2025-08-11",
      "total_supply": 12000.0
     },
     {
      "id": 13,
+     "source": "manual",
      "supply_date": "2025-08-12",
      "total_supply": 12000.0
     },
     {
      "id": 14,
+     "source": "manual",
      "supply_date": "2025-08-13",
      "total_supply": 12000.0
     }
@@ -1719,46 +1759,55 @@
    "body": [
     {
      "id": 6,
+     "source": "manual",
      "supply_date": "2025-08-01",
      "total_supply": 4000.0
     },
     {
      "id": 7,
+     "source": "manual",
      "supply_date": "2025-08-02",
      "total_supply": 4100.0
     },
     {
      "id": 8,
+     "source": "manual",
      "supply_date": "2025-08-03",
      "total_supply": 4200.0
     },
     {
      "id": 9,
+     "source": "manual",
      "supply_date": "2025-08-04",
      "total_supply": 4300.0
     },
     {
      "id": 10,
+     "source": "manual",
      "supply_date": "2025-08-05",
      "total_supply": 4400.0
     },
     {
      "id": 15,
+     "source": "manual",
      "supply_date": "2025-08-10",
      "total_supply": 4200.0
     },
     {
      "id": 16,
+     "source": "manual",
      "supply_date": "2025-08-11",
      "total_supply": 12000.0
     },
     {
      "id": 17,
+     "source": "manual",
      "supply_date": "2025-08-12",
      "total_supply": 12000.0
     },
     {
      "id": 18,
+     "source": "manual",
      "supply_date": "2025-08-13",
      "total_supply": 12000.0
     }
@@ -1773,46 +1822,55 @@
    "body": [
     {
      "id": 6,
+     "source": "manual",
      "supply_date": "2025-08-01",
      "total_supply": 4000.0
     },
     {
      "id": 7,
+     "source": "manual",
      "supply_date": "2025-08-02",
      "total_supply": 4100.0
     },
     {
      "id": 8,
+     "source": "manual",
      "supply_date": "2025-08-03",
      "total_supply": 4200.0
     },
     {
      "id": 9,
+     "source": "manual",
      "supply_date": "2025-08-04",
      "total_supply": 4300.0
     },
     {
      "id": 10,
+     "source": "manual",
      "supply_date": "2025-08-05",
      "total_supply": 4400.0
     },
     {
      "id": 15,
+     "source": "manual",
      "supply_date": "2025-08-10",
      "total_supply": 4200.0
     },
     {
      "id": 16,
+     "source": "manual",
      "supply_date": "2025-08-11",
      "total_supply": 12000.0
     },
     {
      "id": 17,
+     "source": "manual",
      "supply_date": "2025-08-12",
      "total_supply": 12000.0
     },
     {
      "id": 18,
+     "source": "manual",
      "supply_date": "2025-08-13",
      "total_supply": 12000.0
     }
@@ -1827,46 +1885,55 @@
    "body": [
     {
      "id": 6,
+     "source": "manual",
      "supply_date": "2025-08-01",
      "total_supply": 4000.0
     },
     {
      "id": 7,
+     "source": "manual",
      "supply_date": "2025-08-02",
      "total_supply": 4100.0
     },
     {
      "id": 8,
+     "source": "manual",
      "supply_date": "2025-08-03",
      "total_supply": 4200.0
     },
     {
      "id": 9,
+     "source": "manual",
      "supply_date": "2025-08-04",
      "total_supply": 4300.0
     },
     {
      "id": 10,
+     "source": "manual",
      "supply_date": "2025-08-05",
      "total_supply": 4400.0
     },
     {
      "id": 15,
+     "source": "manual",
      "supply_date": "2025-08-10",
      "total_supply": 4200.0
     },
     {
      "id": 16,
+     "source": "manual",
      "supply_date": "2025-08-11",
      "total_supply": 12000.0
     },
     {
      "id": 17,
+     "source": "manual",
      "supply_date": "2025-08-12",
      "total_supply": 12000.0
     },
     {
      "id": 18,
+     "source": "manual",
      "supply_date": "2025-08-13",
      "total_supply": 12000.0
     }
@@ -1881,46 +1948,55 @@
    "body": [
     {
      "id": 6,
+     "source": "manual",
      "supply_date": "2025-08-01",
      "total_supply": 4000.0
     },
     {
      "id": 7,
+     "source": "manual",
      "supply_date": "2025-08-02",
      "total_supply": 4100.0
     },
     {
      "id": 8,
+     "source": "manual",
      "supply_date": "2025-08-03",
      "total_supply": 4200.0
     },
     {
      "id": 9,
+     "source": "manual",
      "supply_date": "2025-08-04",
      "total_supply": 4300.0
     },
     {
      "id": 10,
+     "source": "manual",
      "supply_date": "2025-08-05",
      "total_supply": 4400.0
     },
     {
      "id": 15,
+     "source": "manual",
      "supply_date": "2025-08-10",
      "total_supply": 4200.0
     },
     {
      "id": 16,
+     "source": "manual",
      "supply_date": "2025-08-11",
      "total_supply": 12000.0
     },
     {
      "id": 17,
+     "source": "manual",
      "supply_date": "2025-08-12",
      "total_supply": 12000.0
     },
     {
      "id": 18,
+     "source": "manual",
      "supply_date": "2025-08-13",
      "total_supply": 12000.0
     }
@@ -17688,6 +17764,7 @@
   {
    "body": {
     "id": 20,
+    "source": "manual",
     "supply_date": "2025-08-15",
     "total_supply": 12.5
    },
@@ -17715,6 +17792,7 @@
   {
    "body": {
     "id": 22,
+    "source": "manual",
     "supply_date": "2025-08-15",
     "total_supply": 12.5
    },

@@ -753,6 +753,27 @@ const apiDetails = {
       requestBodyType: RequestBodyType.AUTH,
     },
   },
+  // TokenTap taps (docs/plan-mqtt-ingestion.md, phases 4 and 7). Only the user's own scheme.
+  telemetry: {
+    getTapDevices: {
+      controllerName: "api/v1/telemetry/devices/",
+      actionName: "GET_TAP_DEVICES",
+      requestMethod: RequestMethod.GET,
+      requestBodyType: RequestBodyType.AUTH,
+    },
+    getTapDaily: {
+      controllerName: "api/v1/telemetry/devices/{deviceId}/daily/",
+      actionName: "GET_TAP_DAILY",
+      requestMethod: RequestMethod.GET,
+      requestBodyType: RequestBodyType.AUTH,
+    },
+    getTapAlerts: {
+      controllerName: "api/v1/telemetry/alerts/",
+      actionName: "GET_TAP_ALERTS",
+      requestMethod: RequestMethod.GET,
+      requestBodyType: RequestBodyType.AUTH,
+    },
+  },
   waterSupplyTest: {
     getWaterSupplyTest: {
       controllerName:

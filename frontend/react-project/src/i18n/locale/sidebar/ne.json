@@ -21,5 +21,6 @@
     "componentLogs": "वास्तविक मर्मतसम्भार (लगहरू)",
     "quality": "पानीको गुणस्तर परीक्षण",
     "inflationParam": "मुल्यवृद्धि दर (%) ",
-    "waterSupplyRecord": "पानी आपूर्ति विवरण"
+    "waterSupplyRecord": "पानी आपूर्ति विवरण",
+    "taps": "धाराहरू"
 }

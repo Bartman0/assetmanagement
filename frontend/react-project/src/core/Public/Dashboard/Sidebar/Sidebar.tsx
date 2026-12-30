@@ -107,6 +107,12 @@ const Sidebar = (props: Props) => {
           link: "/auth/water-supply-record",
           icon: ServiceIcon,
         },
+        {
+          name: "taps",
+          title: t("sidebar:taps"),
+          link: "/auth/taps",
+          icon: ServiceIcon,
+        },
         // {
         //   name: "waterTestResult",
         //   title: `${t("sidebar:waterTestResult")}`,
