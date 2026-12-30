@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'django_filters',
     'django_celery_beat',
     'crispy_forms',
+    'crispy_bootstrap4',
 ]
 
 REST_FRAMEWORK = {
@@ -76,6 +77,7 @@ REST_FRAMEWORK = {
      ],
 
     'DEFAULT_SCHEMA_CLASS': 'rest_framework.schemas.coreapi.AutoSchema',
+    'EXCEPTION_HANDLER': 'asset_management_system.exceptions.exception_handler',
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend',
      'rest_framework.filters.OrderingFilter',]
 }
@@ -86,7 +88,11 @@ CELERY_RESULT_BACKEND = config('REDIS_URL')
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 
+CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap4'
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
+
+# Keep integer primary keys as they are; without this, Django proposes BigAutoField migrations.
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(days=10),
@@ -134,7 +140,7 @@ WSGI_APPLICATION = 'asset_management_system.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'ENGINE': 'django.db.backends.postgresql',
         'NAME': config('DATABASE_NAME'),
         'USER': config('DATABASE_USER'),
         'PASSWORD': config('DATABASE_PASSWORD'),
@@ -182,8 +188,6 @@ TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
 
 
@@ -197,7 +201,7 @@ STATICFILES_DIRS = [
 ]
 
 
-CORS_ORIGIN_ALLOW_ALL = True
+CORS_ALLOW_ALL_ORIGINS = True
 # CORS_ORIGIN_WHITELIST = (
 #        'http://localhost:8000',
 # )

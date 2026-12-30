@@ -14,7 +14,6 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from users.models import Users
 from django.contrib.sites.shortcuts import get_current_site
-import jwt
 from django.conf import settings
 from django.utils.encoding import smart_bytes,smart_str, force_str, DjangoUnicodeDecodeError
 from django.utils.http import urlsafe_base64_decode,urlsafe_base64_encode

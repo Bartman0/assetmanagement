@@ -1104,7 +1104,7 @@ class ConfigComponentLogCreate(CreateAPIView):
 					protocol = 'https://'
 				else:
 					protocol = 'http://'
-				domain = str(request.META['HTTP_HOST'])#+'medial/'+i
+				domain = str(request.headers['host'])#+'medial/'+i
 				for i in img_list:
 					full_path = protocol+domain+"/"+'media/'+str(i.get('component_image'))
 					image_data.append(full_path)
@@ -1163,7 +1163,7 @@ class ConfigComponentLogUpdate(RetrieveUpdateAPIView):
 					else:
 						protocol = 'http://'
 
-					domain = str(request.META['HTTP_HOST'])#+'medial/'+i
+					domain = str(request.headers['host'])#+'medial/'+i
 					for i in img_list:
 						full_path = protocol+domain+"/"+'media/'+str(i.get('component_image'))
 						image_data.append(full_path)

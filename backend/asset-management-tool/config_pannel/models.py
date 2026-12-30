@@ -35,10 +35,10 @@ class WaterScheme(m.Model):
 		default=False,
 		help_text='Write the daily supply from TokenTap telemetry instead of asking the caretaker.')
 
-	def save(self,force_insert=False, force_update=False, *args, **kwargs):
+	def save(self, *args, **kwargs):
 		if not self.slug:
 			self.slug = get_unique_slug(self, 'scheme_name', 'slug')
-		super().save(force_insert, force_update,*args, **kwargs)
+		super().save(*args, **kwargs)
 
 	def __str__(self):
 		return self.scheme_name
