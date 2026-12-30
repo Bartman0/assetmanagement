@@ -1,5 +1,4 @@
 import { DeleteIcon } from "assets/images/xd";
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import FormikValidationError, {
   FormikFieldArrayValidationError,
@@ -208,27 +207,13 @@ const UseBasedForm = (props: Props) => {
                   />
                 </label>
                 <div style={{ width: "121%" }}>
-                  {props.scheme?.system_date_format === "nep" ? (
-                    <>
-                      <NepaliDatePicker
-                        value={values.apply_date}
-                        name="apply_date"
-                        onChange={(e) => {
-                          setFieldValue("apply_date", e);
-                        }}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <EnglishDatePicker
-                        name="apply_date"
-                        value={values.apply_date}
-                        handleChange={(e) => {
-                          setFieldValue("apply_date", formatDate(e));
-                        }}
-                      />
-                    </>
-                  )}
+                  <EnglishDatePicker
+                    name="apply_date"
+                    value={values.apply_date}
+                    handleChange={(e) => {
+                      setFieldValue("apply_date", formatDate(e));
+                    }}
+                  />
                 </div>
                 <FormikValidationError name="apply_date" errors={errors} touched={touched} />
               </div>

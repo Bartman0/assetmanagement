@@ -19,8 +19,10 @@ date, so record and check belong to the same day, not to every test run.
 
 How it works:
 - The data is built through the ORM with fixed dates and, because of
-  reset_sequences, fixed ids: two schemes, one in the English and one in the
-  Nepali calendar, each with an administrator and a caretaker, plus a superuser.
+  reset_sequences, fixed ids: two schemes, each with an administrator and a
+  caretaker, plus a superuser. The users of the second scheme use the API in
+  Nepali (the `nep` language segment); it is a former Nepali-calendar scheme,
+  so since docs/plan-remove-nepali-calendar.md all its dates are Gregorian too.
 - Every route is called as each role, with real JWT bearer tokens, in four
   passes: GET, POST, PUT and PATCH, DELETE. Write payloads are generated from
   the route's serializer when recording, and stored, so the check sends the
@@ -45,7 +47,6 @@ from importlib.metadata import version
 from unittest import mock
 from urllib.parse import urlencode
 
-import nepali_datetime
 from django.core.signals import got_request_exception
 from django.test import TransactionTestCase, override_settings
 from django.urls import URLResolver, get_resolver
@@ -68,16 +69,12 @@ GOLDEN = os.path.join(os.path.dirname(__file__), 'api_contract.json')
 PASSWORD = 'Contract-pass-123'
 ROLES = ['anon', 'super', 'admin_en', 'care_en', 'admin_nep', 'care_nep']
 PASSES = [('GET',), ('POST',), ('PUT', 'PATCH'), ('DELETE',)]
-START = datetime.date(2025, 7, 17)  # 2082-04-01 in Bikram Sambat
+START = datetime.date(2025, 7, 17)
 PNG = base64.b64decode(  # 1x1 pixel
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
 JWT_RE = re.compile(r'^[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}$')
 MEDIA_SUFFIX_RE = re.compile(r'(/media/\S+)_[A-Za-z0-9]{7}(\.\w+)$')  # Django's random suffix for taken names
 DATETIME_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$')
-
-
-def bs(date):
-    return str(nepali_datetime.date.from_datetime_date(date))
 
 
 # ---------- test data ----------
@@ -86,11 +83,11 @@ def build_data():
     """Fixed test data; returns {role: (user or None, scheme)}."""
     superuser = Users.objects.create_superuser('contract_super', PASSWORD, 'Contract Super', 'super@example.org')
     roles = {'anon': (None, None), 'super': (superuser, None)}
-    for code, fmt in (('en', 'en'), ('nep', 'nep')):
+    for code in ('en', 'nep'):
         scheme = WaterScheme.objects.create(
             scheme_name=f'Contract {code.upper()}', water_source='Spring', location='Lamjung',
             system_built_date=datetime.date(2015, 3, 1), daily_target=5000, tool_start_date=START,
-            period=3, system_date_format=fmt)
+            period=3)
         WaterSchemeData.objects.create(water_scheme=scheme, household_connection=120, public_connection=4,
                                        commercial_connection=6, institutional_connection=2, apply_date=START)
         MinimumUnitRange.objects.create(water_scheme=scheme, lower_unit=0, higher_unit=10)
@@ -106,14 +103,14 @@ def build_data():
                                            time_to=datetime.time(8), comment='Morning')
         for i in range(5):
             day = datetime.date(2025, 8, 1) + datetime.timedelta(days=i)
-            WaterSupplyRecord.objects.create(water_scheme=scheme, supply_date=day, supply_date_np=bs(day),
+            WaterSupplyRecord.objects.create(water_scheme=scheme, supply_date=day,
                                              total_supply=4000 + 100 * i, is_daily=True)
         ph = QualityTestParameter.objects.create(water_scheme=scheme, parameter_name='pH', unit='-',
                                                  types='Chemical', NDWQS_standard='6.5-8.5')
         turbidity = QualityTestParameter.objects.create(water_scheme=scheme, parameter_name='Turbidity', unit='NTU',
                                                         types='Physical', NDWQS_standard='5')
         test_day = datetime.date(2025, 8, 10)
-        result = WaterTestResults.objects.create(water_scheme=scheme, date=test_day, date_np=bs(test_day))
+        result = WaterTestResults.objects.create(water_scheme=scheme, date=test_day)
         WaterTestResultParamters.objects.create(test_result=result, parameter=ph, value=7.2)
         WaterTestResultParamters.objects.create(test_result=result, parameter=turbidity, value=1.5)
         OtherExpense.objects.create(category='Expenditure', water_scheme=scheme, title='Chlorine',
@@ -131,11 +128,11 @@ def build_data():
         for day, category, title, amount in ((datetime.date(2025, 8, 5), water_sales, 'August tariffs', 15000),
                                              (datetime.date(2025, 8, 20), fees, 'New connection', 3000),
                                              (datetime.date(2025, 9, 5), water_sales, 'September tariffs', 16000)):
-            Income.objects.create(category=category, date=day, date_np=bs(day), title=title, income_amount=amount,
+            Income.objects.create(category=category, date=day, title=title, income_amount=amount,
                                   water_supplied=100)
         for day, title, amount in ((datetime.date(2025, 8, 25), 'Operator salary', 8000),
                                    (datetime.date(2025, 9, 25), 'Operator salary', 8000)):
-            Expenditure.objects.create(category=salaries, date=day, date_np=bs(day), title=title, income_amount=amount)
+            Expenditure.objects.create(category=salaries, date=day, title=title, income_amount=amount)
         CashBookClosingMonth.objects.create(water_scheme=scheme, date=datetime.date(2025, 8, 31))
         intake = AssetComponentCategory.objects.create(water_scheme=scheme, name='Intake')
         pipe = Components.objects.create(category=intake, name='Intake pipe')
@@ -145,10 +142,10 @@ def build_data():
             maintenance_action='Clean the screen', maintenance_interval=3, interval_unit='Month',
             impact_of_failure='Total Loss Of Function', possibility_of_failure='Medium', resulting_risk_score=12,
             mitigation='Preventive', responsible='Caretaker', next_action=datetime.date(2025, 10, 17),
-            next_action_np=bs(datetime.date(2025, 10, 17)), apply_date=START)
+            apply_date=START)
         log_day = datetime.date(2025, 8, 15)
         ComponentInfoLog.objects.create(
-            component=info, component1=pipe, maintenance_date=log_day, maintenance_date_np=bs(log_day),
+            component=info, component1=pipe, maintenance_date=log_day,
             possible_failure='Blockage', maintenance_action='Cleaned the screen', duration=2, interval_unit='Day',
             cost_total=400, labour_cost=200, material_cost=200, replacement_cost=0, remarks='Leaves',
             log_type='Maintenance', log_status=True)
@@ -160,7 +157,7 @@ def build_data():
                                          event_at_source=Reading.EventAtSource.RECEIVED)
         LatestValue.objects.create(device=device, kind=Reading.Kind.TELEMETRY, name='bat', value=reading.value,
                                    event_at=at)
-        DailyUsage.objects.create(device=device, date=datetime.date(2025, 8, 1), date_np=bs(datetime.date(2025, 8, 1)),
+        DailyUsage.objects.create(device=device, date=datetime.date(2025, 8, 1),
                                   dispenses=40, litres=800)
         n = 1 if code == 'en' else 2
         admin = Users.objects.create(username=f'admin_{code}', name=f'Admin {code}', phone_number=f'98000000{n}1',
@@ -174,6 +171,11 @@ def build_data():
         roles[f'care_{code}'] = (care, scheme)
     roles['super'] = (superuser, roles['admin_en'][1])
     return roles
+
+
+def scheme_code(scheme):
+    """'en' or 'nep': the language the scheme's users use the API in."""
+    return scheme.scheme_name.split()[-1].lower()
 
 
 # ---------- routes ----------
@@ -226,7 +228,7 @@ def view_model(callback):
 def fill_path(route, callback, role, roles):
     user, scheme = roles[role]
     scheme = scheme or roles['admin_en'][1]
-    lang = 'nep' if scheme.system_date_format == 'nep' else 'en'
+    lang = scheme_code(scheme)
     model = view_model(callback)
     obj = scheme_objects(model, scheme).first() if model else None
     pk = str(obj.pk) if obj else '999999'
@@ -252,10 +254,9 @@ def query_variants(callback, role, roles):
     """Query strings the clients send to this view, besides the plain call: [dict]."""
     cls = getattr(callback, 'cls', None) or getattr(callback, 'view_class', None)
     scheme = roles[role][1] or roles['admin_en'][1]
-    nep = scheme.system_date_format == 'nep'
     d1, d2 = datetime.date(2025, 8, 1), datetime.date(2025, 9, 30)
-    date_from, date_to = (bs(d1), bs(d2)) if nep else (str(d1), str(d2))
-    year, month = (2082, 4) if nep else (2025, 8)
+    date_from, date_to = str(d1), str(d2)
+    year, month = 2025, 8
     interval = YearsInterval.objects.filter(scheme=scheme).order_by('pk').first()
     test_parameter = QualityTestParameter.objects.filter(water_scheme=scheme).order_by('pk').first()
     tariff = [{'tariff_type': 'fixed'}, {'tariff_type': 'use'}]
@@ -274,7 +275,7 @@ def query_variants(callback, role, roles):
         'IncomeExpenditureReport': this_year, 'MaintenanceCostReport': this_year,
         'IncomeListView': month_list, 'ExpenseListView': month_list,
         'MonthIncomeTotal': [{'year': year, 'month': month}], 'MonthExpenditureTotal': [{'year': year, 'month': month}],
-        'CashBookImageView': [{'date': bs(datetime.date(2025, 8, 31)) if nep else '2025-08-31'}],
+        'CashBookImageView': [{'date': '2025-08-31'}],
         'ComponentInfoListView': [{'year': interval.pk}, {'type': 'not-schedule', 'year': interval.pk},
                                   {'mitigation': 'Preventive'}, {'ordering': 'maintenance_cost'},
                                   {'ordering': 'resulting_risk_score'}, {'ordering': 'next_action'}],
@@ -289,10 +290,9 @@ def client_flows(roles):
     flows = []
     for code in ('en', 'nep'):
         care, scheme = roles[f'care_{code}']
-        nep = code == 'nep'
 
         def day(d):
-            return bs(d) if nep else str(d)
+            return str(d)
         ph = QualityTestParameter.objects.filter(water_scheme=scheme, parameter_name='pH').get()
         sales = IncomeCategory.objects.get(water_scheme=scheme, name='Water Sales')
         salaries = ExpenseCategory.objects.get(water_scheme=scheme, name='Salaries')
@@ -390,10 +390,10 @@ def sample(field, name, user, scheme):
     if isinstance(field, (s.DictField, s.JSONField)):
         return {}
     if isinstance(field, s.CharField):
-        if name.endswith('_np') or name in ('date', 'supply_date', 'maintenance_date'):
-            return bs(datetime.date(2025, 8, 15)) if name.endswith('_np') else '2025-08-15'
+        if name in ('date', 'supply_date', 'maintenance_date'):
+            return '2025-08-15'
         if 'username' in name:
-            return f'new_{scheme.system_date_format}_{name}'
+            return f'new_{scheme_code(scheme)}_{name}'
         if 'phone' in name:
             return '9800000009'
         if 'password' in name:
@@ -482,7 +482,7 @@ def describe(response, exceptions, today):
 def stack():
     """The versions that decide what the API returns, stored with the snapshot."""
     return {'python': platform.python_version(),
-            **{name: version(name) for name in ('Django', 'djangorestframework', 'nepali-datetime')}}
+            **{name: version(name) for name in ('Django', 'djangorestframework')}}
 
 
 class ApiContractTest(TransactionTestCase):

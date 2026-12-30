@@ -79,7 +79,9 @@ interface CashbookService {
     @DELETE("expenditure/delete/{id}/")
     suspend fun deleteExpenditure(@Path("id") id:String) : Void
 
-    @GET("income-expense/closed-month/nep/")
+    // Fixed "en": the dates are only compared, never shown, and "en" returns them as
+    // Gregorian 'yyyy-MM-dd' in ASCII digits.
+    @GET("income-expense/closed-month/en/")
     suspend fun getClosedMonths():List<ClosedCashbookResponse>
 
     @Multipart

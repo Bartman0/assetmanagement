@@ -19,7 +19,6 @@ firebase-admin==7.8.0
 psycopg[binary]==3.3.11
 Pillow==13.0.0
 humanize==4.17.0
-nepali-datetime==1.0.8.5
 python-decouple==3.8
 paho-mqtt==2.2.0
 python-dateutil==2.9.0.post0

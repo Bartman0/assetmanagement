@@ -1,7 +1,7 @@
 import { DeleteIcon, EditIconDark, CameraIcon } from "assets/images/xd";
 import GeneralModal from "components/UI/GeneralModal";
 import Slider from "components/UI/Slider";
-import { getMonthByLanguageAndScheme } from "i18n/i18n";
+import { getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
@@ -131,7 +131,7 @@ const CashbookExpenditureTable = (props: Props) => {
             <tbody>
               {expenditureData?.map((income, index) => (
                 <tr key={index}> {/* onClick={toggle} include infront of key={index}*/}
-                  <td>{language === "en" ? income.date : income.date_np}</td>
+                  <td>{getNumberByLanguage(income.date)}</td>
                   <td>{income.title}</td>
                   {sortAplabetically(expenditureCategories, "name")?.map(
                     (incomeCategory, index) => {
@@ -206,10 +206,7 @@ const CashbookExpenditureTable = (props: Props) => {
                     <tr role="button" onClick={() => setModal(true)}>
                       <td>
                         <img src={CameraIcon} alt="" /> &nbsp;&nbsp; Paper Cashbook Image -{" "}
-                        {getMonthByLanguageAndScheme(
-                          props.activeDate?.split("-")[1],
-                          props.schemeDetails?.system_date_format
-                        )}
+                        {getMonthName(props.activeDate?.split("-")[1], language)}
                       </td>
                     </tr>
                   </>

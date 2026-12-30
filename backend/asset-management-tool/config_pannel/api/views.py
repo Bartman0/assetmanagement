@@ -42,10 +42,7 @@ from users.models import Users
 from rest_framework.views import APIView
 from django.forms.models import model_to_dict
 import datetime
-import nepali_datetime
 from django.http import Http404
-from asset_management_system.utils import *
-from .utils import get_month_range
 
 class CreateWaterSchemeView(CreateAPIView):
     """
@@ -53,9 +50,9 @@ class CreateWaterSchemeView(CreateAPIView):
     "scheme_name": "asdf",
     "location": "asdf",
     "water_source": [{"name":"asdf"},{"name":"asfdasf"}],
-    "system_built_date": "2078-01-12 00:00:00",
-    "system_operation_from": "2078-01-12 00:00:00",
-    "system_operation_to": "2078-01-12 00:00:00"
+    "system_built_date": "2021-04-25 00:00:00",
+    "system_operation_from": "2021-04-25 00:00:00",
+    "system_operation_to": "2021-04-25 00:00:00"
     }
     """
     permission_classes = [IsAuthenticated,IsSuperuser]
@@ -68,9 +65,9 @@ class UpdateWaterSchemeView(RetrieveUpdateAPIView):
     "scheme_name": "asdf",
     "location": "asdf",
     "water_source": [{"name":"asdf"},{"name":"asfdasf"}],
-    "system_built_date": "2078-01-12 00:00:00",
-    "system_operation_from": "2078-01-12 00:00:00",
-    "system_operation_to": "2078-01-12 00:00:00"
+    "system_built_date": "2021-04-25 00:00:00",
+    "system_operation_from": "2021-04-25 00:00:00",
+    "system_operation_to": "2021-04-25 00:00:00"
     }
     """
     permission_classes = [IsAuthenticated,(IsSchemeAdministrator|IsSuperuser)]
@@ -379,7 +376,6 @@ class GetWaterSupplyRecordView(APIView):
     Get record by date or date range of  water supply  by care taker.
     query parameter date_from and date_to
     /api/v1/water-supply-record/en/get/?date_from=2021-08-05
-    /api/v1/water-supply-record/nep/get/?date_from=2078-08-05
 
     """
     permission_classes = [IsAuthenticated]
@@ -389,19 +385,11 @@ class GetWaterSupplyRecordView(APIView):
     def get_object(self):
         date_from = self.request.GET.get('date_from', None)
         date_to = self.request.GET.get('date_to', None)
-        date_from = datetime.strptime(date_from, '%Y-%m-%d').date()
+        date_from = datetime.datetime.strptime(date_from, '%Y-%m-%d').date()
         if date_to:
             date_to = datetime.datetime.strptime(date_to, '%Y-%m-%d').date()
 
         user = get_object_or_404(Users, id = self.request.user.id)
-        if user.water_scheme.system_date_format == 'nep':
-            date_list = str(date_from).split('-')
-            date_nep =  nepali_datetime.date(int(date_list[0]), int(date_list[1]), int(date_list[2]))
-            date_from = date_nep.to_datetime_date()
-            if date_to:
-                date_list = str(date_to).split('-')
-                date_nep =  nepali_datetime.date(int(date_list[0]), int(date_list[1]), int(date_list[2]))
-                date_to = date_nep.to_datetime_date()
         if date_to and date_from:
             data = WaterSupplyRecord.objects.filter(water_scheme = user.water_scheme, supply_date__lte = date_to, supply_date__gte = date_from).distinct('total_supply','is_daily')
             if len(data) == 1 or 0:
@@ -423,7 +411,6 @@ class GetWaterResultsView(APIView):
     Get record by date or date range of  water results  by care taker.
     query parameter date_from and date_to
     /api/v1/water-results/en/get/?date_from=2021-08-05
-    /api/v1/water-results/nep/get/?date_from=2078-08-05
     """
     permission_classes = [IsAuthenticated]
     serializer_class=GetWaterTestResultsSerializers
@@ -436,14 +423,6 @@ class GetWaterResultsView(APIView):
         if date_to:
             date_to = datetime.datetime.strptime(date_to, '%Y-%m-%d').date()
         user = get_object_or_404(Users, id = self.request.user.id)
-        if user.water_scheme.system_date_format == 'nep':
-            date_list = str(date_from).split('-')
-            date_nep =  nepali_datetime.date(int(date_list[0]), int(date_list[1]), int(date_list[2]))
-            date_from = date_nep.to_datetime_date()
-            if date_to:
-                date_list = str(date_to).split('-')
-                date_nep =  nepali_datetime.date(int(date_list[0]), int(date_list[1]), int(date_list[2]))
-                date_to = date_nep.to_datetime_date()
 
         if date_to and date_from:
             # data = WaterTestResults.objects.filter(water_scheme = user.water_scheme, date__lte = date_to, date__gte = date_from)
@@ -584,7 +563,7 @@ class WaterSupplyReport(APIView):
     Report for water supply record
     for this year, query param used -----> ?this_year=id
     for all time no query param needed
-    for this month, query param used ----> ?year=2078&this_month=3
+    for this month, query param used ----> ?year=2026&this_month=3
     for this week, query param used -----------> ?this_week=true&date_from=2021-1-1&todate_t0=2021-01-7
 
     """
@@ -604,9 +583,6 @@ class WaterSupplyReport(APIView):
             start_date = this_year[0]['start_date']
             this_year_interval = year_interval.filter(start_date__lte = start_date, end_date__gte = start_date).get()
         
-        if scheme.system_date_format == 'nep':
-            if this_month:  
-                this_month = get_month_range(int(month_year),int(this_month))
         data = []
         data_list = []
         if this_year:
@@ -614,62 +590,28 @@ class WaterSupplyReport(APIView):
             actual_water_supply = []
             last_date_added = 0
             first_date_added = 0
-            if scheme.system_date_format == 'en':
-                supply = list(WaterSupplyRecord.objects.filter(water_scheme = scheme,supply_date__gt=this_year_interval.start_date,supply_date__lt=this_year_interval.end_date
-                ).values('supply_date__year','supply_date__month').annotate(total_supply_avg =(Round(Avg('total_supply'))), total_supply = (Round(Sum('total_supply'))), data_count = Count('id')))
-                water_sold = Income.objects.filter(category__water_scheme = scheme, category__name__in = ['Water Sales','water sales'],date__gte = this_year_interval.start_date, date__lte=this_year_interval.end_date).aggregate(Sum('water_supplied'))
-                if supply:
-                    first_date_added = int(supply[0].get('supply_date__month'))
-                    last_date_added = int(supply[-1].get('supply_date__month'))
-                if water_sold:
-                    water_sold = water_sold.get('water_supplied__sum')
-                    if water_sold is None:
-                        water_sold = 0
-                else:
+            supply = list(WaterSupplyRecord.objects.filter(water_scheme = scheme,supply_date__gt=this_year_interval.start_date,supply_date__lt=this_year_interval.end_date
+            ).values('supply_date__year','supply_date__month').annotate(total_supply_avg =(Round(Avg('total_supply'))), total_supply = (Round(Sum('total_supply'))), data_count = Count('id')))
+            water_sold = Income.objects.filter(category__water_scheme = scheme, category__name__in = ['Water Sales','water sales'],date__gte = this_year_interval.start_date, date__lte=this_year_interval.end_date).aggregate(Sum('water_supplied'))
+            if supply:
+                first_date_added = int(supply[0].get('supply_date__month'))
+                last_date_added = int(supply[-1].get('supply_date__month'))
+            if water_sold:
+                water_sold = water_sold.get('water_supplied__sum')
+                if water_sold is None:
                     water_sold = 0
-
-                water_sales.append(round(water_sold, 0))
-                for n in supply:
-                    total_supply__avg = n.get('total_supply_avg')
-                    if total_supply__avg is None:
-                        total_supply__avg = 0
-                    total_supply__sum = n.get('total_supply')
-                    if total_supply__sum is None:
-                        total_supply__sum=0
-                    actual_water_supply.append(total_supply__sum)
-                                
             else:
-                from itertools import groupby
-                supply_list = list(WaterSupplyRecord.objects.filter(water_scheme = scheme,supply_date__gte=this_year_interval.start_date,supply_date__lte=this_year_interval.end_date
-                ).order_by('supply_date__year', 'supply_date__month').values('supply_date_np','total_supply'))#.annotate(total_supply_avg = Avg('total_supply'), total_supply = Sum('total_supply'), data_count = Count('id')))
-                supply_list.sort(key=lambda x:x['supply_date_np'][:7])
-                supply = []
-                if supply_list:
-                    first_date_added = int(supply_list[0].get('supply_date_np')[5:7])
-                    last_date_added = int(supply_list[-1].get('supply_date_np')[5:7])
-                for k,v in groupby(supply_list, key=lambda x:x['supply_date_np'][:7]):
-                    total_supply=0
-                    count = 0
-                    for j in list(v):
-                        total_supply+=j.get('total_supply')
-                        count +=1
-                    try:
-                        total_supply_avg = round(total_supply/count,0)
-                    except:
-                        total_supply_avg=0
-                    supply.append({'supply_date__year':k[0:4],'supply_date__month':k[5:7],'total_supply':total_supply,'total_supply_avg':total_supply_avg,'data_count':count})
-                
-                    # non_revenue income
-                    water_sold = Income.objects.filter(category__water_scheme = scheme, category__name__in = ['Water Sales','water sales'],date__gte = this_year_interval.start_date, date__lte=this_year_interval.end_date).aggregate(Sum('water_supplied'))
-                    if water_sold:
-                        water_sold = water_sold.get('water_supplied__sum')
-                        if water_sold is None:
-                            water_sold = 0
-                    else:
-                        water_sold = 0
+                water_sold = 0
 
-                    water_sales.append(round(water_sold, 0))
-                    actual_water_supply.append(total_supply)
+            water_sales.append(round(water_sold, 0))
+            for n in supply:
+                total_supply__avg = n.get('total_supply_avg')
+                if total_supply__avg is None:
+                    total_supply__avg = 0
+                total_supply__sum = n.get('total_supply')
+                if total_supply__sum is None:
+                    total_supply__sum=0
+                actual_water_supply.append(total_supply__sum)
 
 
             
@@ -747,72 +689,42 @@ class WaterSupplyReport(APIView):
         elif this_month:
             water_sales = []
             actual_water_supply = []
-            if scheme.system_date_format == 'en':
-                supply = WaterSupplyRecord.objects.filter(water_scheme = scheme,supply_date__month = this_month,supply_date__year= month_year
-                    ).values('supply_date').annotate(daily_avg = Round(Avg('total_supply')), total_supply = Round(Sum('total_supply')))
-                
-                water_sold = Income.objects.filter(category__water_scheme = scheme, category__name__in = ['Water Sales','water sales'],date__month = this_month, date__year= month_year).aggregate(Sum('water_supplied'))
-                if water_sold:
-                    water_sold = water_sold.get('water_supplied__sum')
-                    if water_sold is None:
-                        water_sold = 0
-                else:
+            supply = WaterSupplyRecord.objects.filter(water_scheme = scheme,supply_date__month = this_month,supply_date__year= month_year
+                ).values('supply_date').annotate(daily_avg = Round(Avg('total_supply')), total_supply = Round(Sum('total_supply')))
+            
+            water_sold = Income.objects.filter(category__water_scheme = scheme, category__name__in = ['Water Sales','water sales'],date__month = this_month, date__year= month_year).aggregate(Sum('water_supplied'))
+            if water_sold:
+                water_sold = water_sold.get('water_supplied__sum')
+                if water_sold is None:
                     water_sold = 0
-
-                # for k in range(1,len(supply)+1):
-                #     if k<=water_len:
-                #         for d in water_sold:
-                #             if water_sold:
-                #                 water_sold = d.get('water_supply')
-                #                 if water_sold is None:
-                #                     water_sold = 0
-                #             else:
-                #                 water_sold = 0
-                #     else:
-                #         water_sold = 0
-                #     water_sales.append(round(water_sold, 0))
-
-                water_sales.append(round(water_sold, 0))
-                if supply:
-                    for n in supply:
-                        total_supply__avg = n.get('daily_avg')
-                        if not total_supply__avg:
-                            total_supply__avg = 0
-                        total_supply__sum = n.get('total_supply')
-                        if not total_supply__sum:
-                            total_supply__sum=0
-                        actual_water_supply.append(total_supply__sum)
-                else:
-                    actual_water_supply=[0]
-               
             else:
-                from itertools import groupby
-                supply_list = list(WaterSupplyRecord.objects.filter(water_scheme = scheme,supply_date__gte=this_month.get('month_start'),supply_date__lte=this_month.get('month_end')
-                ).order_by('supply_date',).values('supply_date_np','total_supply'))#.annotate(total_supply_avg = Avg('total_supply'), total_supply = Sum('total_supply'), data_count = Count('id')))
-                supply_list.sort(key=lambda x:x['supply_date_np'][:10])
-                supply = []
-                for k,v in groupby(supply_list, key=lambda x:x['supply_date_np'][:10]):
-                    total_supply=0
-                    count = 0
-                   
-                    for j in list(v):
-                        total_supply+=j.get('total_supply')
-                        count +=1
-                    try:
-                        daily_avg = round(total_supply/count,0)
-                    except:
-                        daily_avg=0
-                    supply.append({'supply_date':k[0:10],'total_supply':total_supply,'daily_avg':daily_avg,})
-                    water_sold = Income.objects.filter(category__water_scheme = scheme, category__name__in = ['Water Sales','water sales'],date__gte = this_month.get('month_start'), date__lte=this_month.get('month_end')).aggregate(Sum('water_supplied'))
-                    if water_sold:
-                        water_sold = water_sold.get('water_supplied__sum')
-                        if water_sold is None:
-                            water_sold = 0
-                    else:
-                        water_sold = 0
+                water_sold = 0
 
-                    water_sales.append(round(water_sold, 0))
-                    actual_water_supply.append(total_supply)
+            # for k in range(1,len(supply)+1):
+            #     if k<=water_len:
+            #         for d in water_sold:
+            #             if water_sold:
+            #                 water_sold = d.get('water_supply')
+            #                 if water_sold is None:
+            #                     water_sold = 0
+            #             else:
+            #                 water_sold = 0
+            #     else:
+            #         water_sold = 0
+            #     water_sales.append(round(water_sold, 0))
+
+            water_sales.append(round(water_sold, 0))
+            if supply:
+                for n in supply:
+                    total_supply__avg = n.get('daily_avg')
+                    if not total_supply__avg:
+                        total_supply__avg = 0
+                    total_supply__sum = n.get('total_supply')
+                    if not total_supply__sum:
+                        total_supply__sum=0
+                    actual_water_supply.append(total_supply__sum)
+            else:
+                actual_water_supply=[0]
 
             total_sum = 0
             counter = 1
@@ -873,9 +785,6 @@ class WaterSupplyReport(APIView):
             if not _from:
                 return Response({'error':'date_from query param is required.'}, status=status.HTTP_403_FORBIDDEN)
 
-            if scheme.system_date_format == 'nep':
-                _from = nep_to_eng_full_date(_from)
-                _to = nep_to_eng_full_date(_to)
             
             
             supply = WaterSupplyRecord.objects.filter(water_scheme = scheme,supply_date__gte=_from,supply_date__lt=_to
@@ -900,9 +809,6 @@ class WaterSupplyReport(APIView):
                     actual_water_supply.append(total_supply__sum)
             else:
                 actual_water_supply=[0]
-            if scheme.system_date_format == 'nep':
-                for i in supply:
-                    i['supply_date'] = convert_to_nepali_full_date(i['supply_date'])
 
             total_sum = 0
             counter = 1
@@ -959,9 +865,6 @@ class WaterSupplyReport(APIView):
             for i in year_interval:
                 start_date = i.start_date
                 end_date =i.end_date
-                if scheme.system_date_format == 'nep':
-                    start_date = str(nepali_datetime.date.from_datetime_date(start_date))
-                    end_date = str(nepali_datetime.date.from_datetime_date(end_date))
 
                 
                 data =WaterSupplyRecord.objects.filter(water_scheme = scheme,supply_date__gte=i.start_date, supply_date__lte =i.end_date
@@ -1028,83 +931,40 @@ class WaterTestResultReport(APIView):
         this_year = request.GET.get('this_year',None)
         parameter_count = QualityTestParameter.objects.filter(water_scheme=scheme).values("parameter_name").distinct().count()
         if this_year:
-            this_year = datetime.today()
+            this_year = datetime.datetime.today()
             year_interval = year_interval.filter(start_date__lte = this_year, end_date__gte = this_year)
             from finance.api.utils import get_month_range_in_list
             
             for i in year_interval:
-                months = get_month_range_in_list(i, scheme.system_date_format)
+                months = get_month_range_in_list(i)
                 data_list = []
                 for month in months:
                     datas = {}
                     datas['month']=month.get('month')
                     datas['year']=month.get('year')
 
-                    if scheme.system_date_format == 'en':
-                        item = WaterTestResultParamters.objects.filter(test_result__water_scheme=scheme,
-                        test_result__date__year=month.get('year'),
-                            test_result__date__month=month.get('month'),
-                        )
-                        data_count = item.count()
-                        if parameter_count>0:
-                            avg_count = data_count/parameter_count
-                            if avg_count<=0:
-                                avg_count = 1
-                        else:
+                    item = WaterTestResultParamters.objects.filter(test_result__water_scheme=scheme,
+                    test_result__date__year=month.get('year'),
+                        test_result__date__month=month.get('month'),
+                    )
+                    data_count = item.count()
+                    if parameter_count>0:
+                        avg_count = data_count/parameter_count
+                        if avg_count<=0:
                             avg_count = 1
-                        data = item.values('parameter__parameter_name', 'parameter__types').annotate(total_value = Round(Sum('value')/avg_count))
-
-                        datas['data']=data
-                        datas['data_count']=data_count
-                        data_list.append(datas)
                     else:
-                        from itertools import groupby
-                        result_list = list(WaterTestResultParamters.objects.filter(test_result__water_scheme=scheme, test_result__date__gte=month.get('month_start'),test_result__date__lte=month.get('month_end')).order_by('test_result__date__year', 'test_result__date__month').values('test_result__date_np', 'parameter__parameter_name','parameter__types','value'))
-                        result_list.sort(key=lambda x:x['test_result__date_np'][:7])
-                        datas = {}
-                        datas['month']=month.get('month')
-                        datas['year']=month.get('year')
-                        data_count_  = len(result_list)
-                        data = []   
-                        data_count = []
-                        for k,v in groupby(result_list,key=lambda x:(x['test_result__date_np'][:7], x['parameter__parameter_name'],x['parameter__types'])):
-                            v=list(v)
-                            value = 0
-                            for j in v:
-                                if j.get('value'): 
-                                    value +=j.get('value')
-                                else:
-                                    value+=0
-                            if parameter_count>0:
-                                avg_count = data_count_/parameter_count
-                                if avg_count<=0:
-                                    avg_count = 1
-                            else:
-                                avg_count = 0
-                            data.append({
-                                "parameter__parameter_name": k[1],
-                                "parameter__types": k[2],
-                                "total_value": round(value/avg_count, 0)
-                            },)
+                        avg_count = 1
+                    data = item.values('parameter__parameter_name', 'parameter__types').annotate(total_value = Round(Sum('value')/avg_count))
 
-                            # if k[0][0:4] in [x.get('test_result__date__year') for x in data_count] and k[0][5:7] in [x.get('test_result__date__month') for x in data_count]:
-                            #     for count_val in data_count:
-                            #         if count_val.get('test_result__date__year') == k[0][0:4] and count_val.get('test_result__date__month') == k[0][5:7]:
-                            #             count_val['data_count'] = count_val['data_count'] + len(v)
-                            # else:
-                            #     data_count.append({'test_result__date__year':k[0][0:4],'test_result__date__month':k[0][5:7],'data_count':len(v)})
-                        datas['data']=data
-                        datas['data_count']=len(data)
-                        data_list.append(datas)
+                    datas['data']=data
+                    datas['data_count']=data_count
+                    data_list.append(datas)
         else:
             data_list = []
             for i in year_interval:
                 start_date = i.start_date
                 end_date =i.end_date
                 
-                if scheme.system_date_format == 'nep':
-                    start_date = str(nepali_datetime.date.from_datetime_date(start_date))
-                    end_date = str(nepali_datetime.date.from_datetime_date(end_date))
                 items = WaterTestResultParamters.objects.filter(test_result__water_scheme=scheme,
                 test_result__date__gte=i.start_date,
                 test_result__date__lte=i.end_date,
@@ -1189,11 +1049,6 @@ class ConfigWaterSupplyRecordListView(ListAPIView):
         date_from = self.request.GET.get('date_from',None)
         date_to = self.request.GET.get('date_to',None)
 
-        if user.water_scheme.system_date_format == 'nep':
-            if date_from:
-                date_from =  nep_to_eng_full_date(date_from)
-            if date_to:
-                date_to = nep_to_eng_full_date(date_to)
 
         if date_from and date_to:
             return WaterSupplyRecord.objects.filter(supply_date__gte = date_from, supply_date__lte = date_to,water_scheme = user.water_scheme).order_by('supply_date')
@@ -1247,11 +1102,6 @@ class ConfigGetWaterResultsList(ListAPIView):
         date_from = self.request.GET.get('date_from',None)
         date_to = self.request.GET.get('date_to',None)
 
-        if user.water_scheme.system_date_format == 'nep':
-            if date_from:
-                date_from =  nep_to_eng_full_date(date_from)
-            if date_to:
-                date_to = nep_to_eng_full_date(date_to)
 
         if date_from and date_to:
             return WaterTestResults.objects.filter(date__gte = date_from, date__lte = date_to,water_scheme = user.water_scheme)

@@ -50,7 +50,6 @@ object Extras {
     const val timber = "com.jakewharton.timber:timber:${Versions.timber}"
     const val circleIv = "de.hdodenhof:circleimageview:${Versions.circleImageView}"
      const val materialDesign = "com.google.android.material:material:${Versions.material}"
-    const val nepaliDatePicker = "com.github.xyznaveen:pal:${Versions.nepaliDatePicker}"
 }
 
 object Hilt {

@@ -1,9 +1,8 @@
 """Read API for TokenTap telemetry, under /api/v1/telemetry/.
 
 Every endpoint shows only the logged-in user's scheme, the same way
-NotificationStoreList does. Dates in query parameters are YYYY-MM-DD in the
-scheme's own calendar: Bikram Sambat for schemes with system_date_format "nep",
-like the rest of the API. Days are the scheme's local days.
+NotificationStoreList does. Dates in query parameters are Gregorian,
+YYYY-MM-DD, and days are UTC days (docs/plan-remove-nepali-calendar.md).
 """
 import datetime
 import uuid
@@ -19,7 +18,6 @@ from rest_framework.generics import ListAPIView
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 
-from asset_management_system.utils import nep_to_eng_full_date
 from users.models import Users
 
 from ..models import Alert, DailyUsage, Device, LatestValue, Reading
@@ -34,7 +32,7 @@ RECENT_ALERT_DAYS = 30
 def _date_param(name):
     return OpenApiParameter(
         name, OpenApiTypes.STR, OpenApiParameter.QUERY,
-        description="YYYY-MM-DD, in Bikram Sambat for schemes that use the Nepali calendar.")
+        description="YYYY-MM-DD (a UTC day).")
 
 
 class SchemeScoped(ListAPIView):
@@ -57,12 +55,13 @@ class SchemeScoped(ListAPIView):
             raise Http404
         return get_object_or_404(Device, device_id=self.kwargs['device_id'], water_scheme=scheme)
 
-    def local_today(self):
-        return timezone.localtime(timezone.now(), self.scheme().timezone).date()
+    def today(self):
+        """Today's date in UTC."""
+        return timezone.now().astimezone(datetime.timezone.utc).date()
 
     def date_range(self, default_days):
         """date_from and date_to as Gregorian dates; by default the last `default_days` days up to today."""
-        date_to = self._parse_date('date_to') or self.local_today()
+        date_to = self._parse_date('date_to') or self.today()
         date_from = self._parse_date('date_from') or date_to - datetime.timedelta(days=default_days - 1)
         if date_from > date_to:
             raise ValidationError({'date_from': 'must not be after date_to'})
@@ -73,14 +72,13 @@ class SchemeScoped(ListAPIView):
         if not text:
             return None
         try:
-            if self.scheme().system_date_format == 'nep':
-                return nep_to_eng_full_date(text)
             return datetime.date.fromisoformat(text)
         except (ValueError, IndexError, OverflowError):
             raise ValidationError({name: f'not a valid date: {text!r}; use YYYY-MM-DD'})
 
-    def local_day_start(self, date):
-        return timezone.make_aware(datetime.datetime.combine(date, datetime.time.min), self.scheme().timezone)
+    def day_start(self, date):
+        """Midnight UTC at the start of `date`."""
+        return datetime.datetime.combine(date, datetime.time.min, tzinfo=datetime.timezone.utc)
 
 
 @extend_schema_view(get=extend_schema(
@@ -94,7 +92,7 @@ class DeviceListView(SchemeScoped):
         scheme = self.scheme()
         if scheme is None:
             return Device.objects.none()
-        today = self.local_today()
+        today = self.today()
         return (Device.objects
                 .filter(water_scheme=scheme, is_active=True)
                 .prefetch_related(
@@ -111,7 +109,7 @@ class DeviceListView(SchemeScoped):
 
 @extend_schema_view(get=extend_schema(
     tags=[TAG], summary='Daily volume of one tap',
-    description=f'One row per local day. Without dates: the last {DAILY_DEFAULT_DAYS} days.',
+    description=f'One row per UTC day. Without dates: the last {DAILY_DEFAULT_DAYS} days.',
     parameters=[_date_param('date_from'), _date_param('date_to')]))
 class DailyUsageListView(SchemeScoped):
     serializer_class = DailyUsageSerializer
@@ -144,8 +142,8 @@ class ReadingListView(SchemeScoped):
         date_from, date_to = self.date_range(READINGS_DEFAULT_DAYS)
         readings = Reading.objects.filter(
             device=device,
-            event_at__gte=self.local_day_start(date_from),
-            event_at__lt=self.local_day_start(date_to + datetime.timedelta(days=1)))
+            event_at__gte=self.day_start(date_from),
+            event_at__lt=self.day_start(date_to + datetime.timedelta(days=1)))
         name = self.request.query_params.get('name')
         if name:
             readings = readings.filter(name=name)

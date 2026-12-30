@@ -8,7 +8,6 @@ from rest_framework.views import APIView
 from rest_framework import generics, status, views
 from rest_framework.decorators import action
 import datetime
-import nepali_datetime
 from rest_framework.response import Response
 from ..models import Income,Expenditure
 from rest_framework.permissions import IsAuthenticated
@@ -155,23 +154,12 @@ class IncomeListView(ListAPIView):
 			week_start = datetime.datetime.strptime(str(start), '%Y-%m-%d').date()
 			week_end = datetime.datetime.strptime(str(end), '%Y-%m-%d').date()
 
-		if scheme.system_date_format == 'en':
-			month = int(self.request.GET.get('month', datetime.date.today().month))
-			year = int(self.request.GET.get('year', datetime.date.today().year))
-			if week:
-				return Income.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'),date__gte=week_start, date__lt = week_end).order_by('date')
-			return Income.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__month = month, date__year = year).order_by('date')
+		month = int(self.request.GET.get('month', datetime.date.today().month))
+		year = int(self.request.GET.get('year', datetime.date.today().year))
+		if week:
+			return Income.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'),date__gte=week_start, date__lt = week_end).order_by('date')
+		return Income.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__month = month, date__year = year).order_by('date')
 
-		if scheme.system_date_format == 'nep':
-			date_nep = nepali_datetime.date.today()
-			month = int(self.request.GET.get('month', date_nep.month))
-			year = int(self.request.GET.get('year', date_nep.year))
-			month_range = get_month_range(year,month)
-			if week:
-				week_start = nepali_datetime.date(int(week_start.year),int(week_start.month),int(week_start.day)).to_datetime_date()
-				week_end = nepali_datetime.date(week_end.year,week_end.month,week_end.day).to_datetime_date()
-				return Income.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__gte=week_start, date__lt = week_end).order_by('date')
-			return Income.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__gte = month_range.get('month_start'), date__lte=month_range.get('month_end')).order_by('date')
 
 class IncomeAllListdView(ListAPIView):
 	"""
@@ -185,11 +173,6 @@ class IncomeAllListdView(ListAPIView):
 		date_from = self.request.GET.get('date_from',None)
 		date_to = self.request.GET.get('date_to', None)
 
-		if scheme.system_date_format == 'nep':
-			if date_from:
-				date_from = convert_nep_date_to_english(date_from)
-			if date_to:
-				date_to = convert_nep_date_to_english(date_to)
 		if date_from and date_to:
 			return Income.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__gte=date_from, date__lte = date_to).order_by('date')
 		elif date_from and not date_to:
@@ -209,11 +192,6 @@ class ExpenseAllListdView(ListAPIView):
 		date_from = self.request.GET.get('date_from',None)
 		date_to = self.request.GET.get('date_to', None)
 
-		if scheme.system_date_format == 'nep':
-			if date_from:
-				date_from = convert_nep_date_to_english(date_from)
-			if date_to:
-				date_to = convert_nep_date_to_english(date_to)
 		if date_from and date_to:
 			return Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__gte=date_from, date__lte = date_to).order_by('date')
 		elif date_from and not date_to:
@@ -236,37 +214,22 @@ class MonthIncomeTotal(APIView):
 	def get(self,request, *args, **kwargs):
 		scheme = get_object_or_404(WaterScheme, slug = self.kwargs.get('water_scheme_slug'))
 		lang = self.kwargs.get('lang')
-		if scheme.system_date_format == 'en':
-			month = int(self.request.GET.get('month', datetime.date.today().month))
-			year = int(self.request.GET.get('year', datetime.date.today().year))
-			prev_year_month = get_prev_year_month(year,month)
+		month = int(self.request.GET.get('month', datetime.date.today().month))
+		year = int(self.request.GET.get('year', datetime.date.today().year))
+		prev_year_month = get_prev_year_month(year,month)
 
-			previous_month_income = Income.objects.filter(category__water_scheme = scheme,
-				date__month = prev_year_month.get('prev_month'),
-				date__year = prev_year_month.get('prev_year')).values('category__name').annotate(total_income_amount = Round(Sum('income_amount')))
+		previous_month_income = Income.objects.filter(category__water_scheme = scheme,
+			date__month = prev_year_month.get('prev_month'),
+			date__year = prev_year_month.get('prev_year')).values('category__name').annotate(total_income_amount = Round(Sum('income_amount')))
 
-			present_month_income = Income.objects.filter(category__water_scheme = scheme,
-				date__month = month,
-				date__year = year).values('category__name').annotate(total_income_amount = Round(Sum('income_amount')))
+		present_month_income = Income.objects.filter(category__water_scheme = scheme,
+			date__month = month,
+			date__year = year).values('category__name').annotate(total_income_amount = Round(Sum('income_amount')))
 
-		if scheme.system_date_format == 'nep':
-			date_nep = nepali_datetime.date.today()
-			month = int(self.request.GET.get('month', date_nep.month))
-			year = int(self.request.GET.get('year', date_nep.year))
-			present_year_month_range = get_month_range(year, month)
-			prev_year_month_range_np = get_prev_year_month_np(year,month)
-
-			previous_month_income = Income.objects.filter(category__water_scheme = scheme,
-				date__gte = prev_year_month_range_np.get('month_start'),
-				date__lte = prev_year_month_range_np.get('month_end')).values('category__name').annotate(total_income_amount = Round((Sum('income_amount'))))
-
-			present_month_income = Income.objects.filter(category__water_scheme = scheme,
-				date__gte = present_year_month_range.get('month_start'),
-				date__lte = present_year_month_range.get('month_end')).values('category__name').annotate(total_income_amount = Round(Sum('income_amount')))
 
 		previous_month = []
 		for i in previous_month_income:
-			income_category = default_income_category(scheme,i.get('category__name'))
+			income_category = default_income_category(lang,i.get('category__name'))
 			if lang == 'nep':
 				previous_month.append({'income_category_name':income_category,'total_income_amount':english_to_nepali_converter(round(i.get('total_income_amount')))})
 			else:
@@ -274,7 +237,7 @@ class MonthIncomeTotal(APIView):
 
 		present_month = []
 		for i in present_month_income:
-			income_category = default_income_category(scheme,i.get('category__name'))
+			income_category = default_income_category(lang,i.get('category__name'))
 			if lang == 'nep':
 				present_month.append({'income_category_name':income_category,'total_income_amount':english_to_nepali_converter(round(i.get('total_income_amount')))})
 			else:
@@ -356,33 +319,16 @@ class CloseIncomeExpenseView(APIView):
 		serializers.is_valid(raise_exception=True)
 
 		user = get_object_or_404(Users, id = self.request.user.id)
-		if user.water_scheme.system_date_format == 'nep':
-			date_list = str(date_date).split('-')
-			date_np =  nepali_datetime.date(int(date_list[0]), int(date_list[1]), int(date_list[2]))
-			date_en = date_np.to_datetime_date()
-			month_range = get_month_range(int(date_list[0]), int(date_list[1]))
+		if Income.objects.filter(date__year=date_date.year, date__month = date_date.month, closed_date__year=date_date.year, closed_date__month = date_date.month).exists():
+			return Response({'error':'Transaction for this month has been already closed or your input is invalid.'}, status=status.HTTP_403_FORBIDDEN)
 
-			if Income.objects.filter(date__gte=month_range.get('month_start'), date__lte = month_range.get('month_end'), closed_date__gte=month_range.get('month_start'), closed_date__lte = month_range.get('month_end')).exists():
-				return Response({'error':'Transaction for this month has been already closed or your input is invalid.'}, status=status.HTTP_403_FORBIDDEN)
-
-			date  = CashBookClosingMonth.objects.create(water_scheme = user.water_scheme, date = date_en)
-			try:
-				if self.request.data.getlist('image'):
-					for i in self.request.data.getlist('image'):
-						CashBookImage.objects.create(closing_date=date,image=i)
-			except:
-				pass
-		else:
-			if Income.objects.filter(date__year=date_date.year, date__month = date_date.month, closed_date__year=date_date.year, closed_date__month = date_date.month).exists():
-				return Response({'error':'Transaction for this month has been already closed or your input is invalid.'}, status=status.HTTP_403_FORBIDDEN)
-
-			date  = CashBookClosingMonth.objects.create(water_scheme = user.water_scheme, date = serializers.data.get('date'))
-			try:
-				if self.request.data.getlist('image'):
-					for i in self.request.data.getlist('image'):
-						CashBookImage.objects.create(closing_date=date,image=i)
-			except:
-				pass
+		date  = CashBookClosingMonth.objects.create(water_scheme = user.water_scheme, date = serializers.data.get('date'))
+		try:
+			if self.request.data.getlist('image'):
+				for i in self.request.data.getlist('image'):
+					CashBookImage.objects.create(closing_date=date,image=i)
+		except:
+			pass
 		return Response({'data':serializers.data}, status=status.HTTP_200_OK)
 
 class ExpenseListView(ListAPIView):
@@ -412,23 +358,12 @@ class ExpenseListView(ListAPIView):
 			week_start = datetime.datetime.strptime(str(start), '%Y-%m-%d').date()
 			week_end = datetime.datetime.strptime(str(end), '%Y-%m-%d').date()
 
-		if scheme.system_date_format == 'en':
-			month = int(self.request.GET.get('month', datetime.date.today().month))
-			year = int(self.request.GET.get('year', datetime.date.today().year))
-			if week:
-				return Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'),date__gte=week_start, date__lt = week_end).order_by('date')
-			return Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__month = month, date__year = year).order_by('date')
+		month = int(self.request.GET.get('month', datetime.date.today().month))
+		year = int(self.request.GET.get('year', datetime.date.today().year))
+		if week:
+			return Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'),date__gte=week_start, date__lt = week_end).order_by('date')
+		return Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__month = month, date__year = year).order_by('date')
 
-		if scheme.system_date_format == 'nep':
-			date_nep = nepali_datetime.date.today()
-			month = int(self.request.GET.get('month', date_nep.month))
-			year = int(self.request.GET.get('year', date_nep.year))
-			month_range = get_month_range(year,month)
-			if week:
-				week_start = nepali_datetime.date(int(week_start.year),int(week_start.month),int(week_start.day)).to_datetime_date()
-				week_end = nepali_datetime.date(week_end.year,week_end.month,week_end.day).to_datetime_date()
-				return Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__gte=week_start, date__lt = week_end).order_by('date')
-			return Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__gte = month_range.get('month_start'), date__lte=month_range.get('month_end')).order_by('date')
 
 class MonthExpenditureTotal(APIView):
 	"""
@@ -442,60 +377,33 @@ class MonthExpenditureTotal(APIView):
 	def get(self,request, *args, **kwargs):
 		scheme = get_object_or_404(WaterScheme, slug = self.kwargs.get('water_scheme_slug'))
 		lang = self.kwargs.get('lang')
-		if scheme.system_date_format == 'en':
-			month = int(self.request.GET.get('month', datetime.date.today().month))
-			year = int(self.request.GET.get('year', datetime.date.today().year))
-			date_from = self.request.GET.get('date_from', None)
-			date_to = self.request.GET.get('date_to', None)
-			if date_from or date_to:
-				if date_from and date_to:
-					total =  Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__gte=date_from, date__lte = date_to).aggregate(total_expense=Sum('income_amount'))
-				elif date_from and not date_to:
-					total =  Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date=date_from).aggregate(total_expense=Sum('income_amount'))
-				else:
-					total =  Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug')).aggregate(total_expense=Sum('income_amount'))
-				return Response(total, status=status.HTTP_200_OK)
+		month = int(self.request.GET.get('month', datetime.date.today().month))
+		year = int(self.request.GET.get('year', datetime.date.today().year))
+		date_from = self.request.GET.get('date_from', None)
+		date_to = self.request.GET.get('date_to', None)
+		if date_from or date_to:
+			if date_from and date_to:
+				total =  Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__gte=date_from, date__lte = date_to).aggregate(total_expense=Sum('income_amount'))
+			elif date_from and not date_to:
+				total =  Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date=date_from).aggregate(total_expense=Sum('income_amount'))
 			else:
-				prev_year_month = get_prev_year_month(year,month)
-
-				previous_month_income = Expenditure.objects.filter(category__water_scheme = scheme,
-					date__month = prev_year_month.get('prev_month'),
-					date__year = prev_year_month.get('prev_year')).values('category__name').annotate(total_expense_amount = Sum('income_amount'))
-
-				present_month_income = Expenditure.objects.filter(category__water_scheme = scheme,
-					date__month = month,
-					date__year = year).values('category__name').annotate(total_expense_amount = Sum('income_amount'))
-
-		if scheme.system_date_format == 'nep':
-			date_nep = nepali_datetime.date.today()
-			month = int(self.request.GET.get('month', date_nep.month))
-			year = int(self.request.GET.get('year', date_nep.year))
-
-			date_from = self.request.GET.get('date_from', None)
-			date_to = self.request.GET.get('date_to', None)
-			if date_from or date_to:
-				if date_from and date_to:
-					total =  Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date__gte=date_from, date__lte = date_to).aggregate(total_expense=Sum('income_amount'))
-				elif date_from and not date_to:
-					total =  Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug'), date=date_from).aggregate(total_expense=Sum('income_amount'))
-				else:
-					total =  Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug')).aggregate(total_expense=Sum('income_amount'))
-				return Response(total, status=status.HTTP_200_OK)
-
-			present_year_month_range = get_month_range(year, month)
-			prev_year_month_range_np = get_prev_year_month_np(year,month)
+				total =  Expenditure.objects.filter(category__water_scheme__slug = self.kwargs.get('water_scheme_slug')).aggregate(total_expense=Sum('income_amount'))
+			return Response(total, status=status.HTTP_200_OK)
+		else:
+			prev_year_month = get_prev_year_month(year,month)
 
 			previous_month_income = Expenditure.objects.filter(category__water_scheme = scheme,
-				date__gte = prev_year_month_range_np.get('month_start'),
-				date__lte = prev_year_month_range_np.get('month_end')).values('category__name').annotate(total_expense_amount = Sum('income_amount'))
+				date__month = prev_year_month.get('prev_month'),
+				date__year = prev_year_month.get('prev_year')).values('category__name').annotate(total_expense_amount = Sum('income_amount'))
 
 			present_month_income = Expenditure.objects.filter(category__water_scheme = scheme,
-				date__gte = present_year_month_range.get('month_start'),
-				date__lte = present_year_month_range.get('month_end')).values('category__name').annotate(total_expense_amount = Sum('income_amount'))
+				date__month = month,
+				date__year = year).values('category__name').annotate(total_expense_amount = Sum('income_amount'))
+
 
 		previous_month = []
 		for i in previous_month_income:
-			expense_category = default_expense_category(scheme,i.get('category__name'))
+			expense_category = default_expense_category(lang,i.get('category__name'))
 			if lang == 'nep':
 				previous_month.append({'expense_category_name':expense_category,'total_expense_amount':english_to_nepali_converter(i.get('total_expense_amount'))})
 			else:
@@ -503,7 +411,7 @@ class MonthExpenditureTotal(APIView):
 
 		present_month = []
 		for i in present_month_income:
-			expense_category = default_expense_category(scheme,i.get('category__name'))
+			expense_category = default_expense_category(lang,i.get('category__name'))
 			if lang == 'nep':
 				present_month.append({'expense_category_name':expense_category,'total_expense_amount':english_to_nepali_converter(i.get('total_expense_amount'))})
 			else:
@@ -581,134 +489,57 @@ class IncomeExpenditureReport(APIView):
 			year_interval = year_interval.filter(start_date__lte = this_year, end_date__gte = this_year)
 
 			for i in year_interval:
-				if scheme.system_date_format == 'en':
-					income = list(Income.objects.filter(category__water_scheme = scheme, date__gte = i.start_date, date__lte = i.end_date).order_by('date__year', 'date__month').values('date__year', 'date__month').annotate(total_amount = Round(Sum('income_amount'))))
-					expense = list(Expenditure.objects.filter(category__water_scheme = scheme,date__gte = i.start_date, date__lte = i.end_date).order_by('date__year', 'date__month').values('date__year', 'date__month').annotate(total_amount = Round(Sum('income_amount'))))
-					income_year_month = []
-					for inc in income:
-						year=inc.get('date__year')
-						month=inc.get('date__month')
-						income_year_month.append({'year':year,'month':month})
-					expense_year_month = []
-					for enc in expense:
-						year=enc.get('date__year')
-						month=enc.get('date__month')
-						expense_year_month.append({'year':year,'month':month})
-					
-					not_in_expense = [{'date__year':i.get('year'), 'date__month':i.get('month'),'total_amount':0} for i in income_year_month if i not in expense_year_month]
-					not_in_income = [{'date__year':i.get('year'), 'date__month':i.get('month'),'total_amount':0} for i in expense_year_month if i not in income_year_month]
-					
-					expense +=not_in_expense
-					income +=not_in_income
-					
-					from operator import itemgetter
-					income = sorted(income, key=itemgetter('date__year', 'date__month'))
-					expense = sorted(expense, key=itemgetter('date__year', 'date__month'))
-					
-					each_year_income_list = []
-					for i in income:
-						each_year_income_list.append(i.get('total_amount'))
-					
-					each_year_expense_list = []
-					for i in expense:
-						each_year_expense_list.append(i.get('total_amount'))
-					
-					difference_income_expense = []
-					zip_object = zip(each_year_income_list, each_year_expense_list)
+				income = list(Income.objects.filter(category__water_scheme = scheme, date__gte = i.start_date, date__lte = i.end_date).order_by('date__year', 'date__month').values('date__year', 'date__month').annotate(total_amount = Round(Sum('income_amount'))))
+				expense = list(Expenditure.objects.filter(category__water_scheme = scheme,date__gte = i.start_date, date__lte = i.end_date).order_by('date__year', 'date__month').values('date__year', 'date__month').annotate(total_amount = Round(Sum('income_amount'))))
+				income_year_month = []
+				for inc in income:
+					year=inc.get('date__year')
+					month=inc.get('date__month')
+					income_year_month.append({'year':year,'month':month})
+				expense_year_month = []
+				for enc in expense:
+					year=enc.get('date__year')
+					month=enc.get('date__month')
+					expense_year_month.append({'year':year,'month':month})
+				
+				not_in_expense = [{'date__year':i.get('year'), 'date__month':i.get('month'),'total_amount':0} for i in income_year_month if i not in expense_year_month]
+				not_in_income = [{'date__year':i.get('year'), 'date__month':i.get('month'),'total_amount':0} for i in expense_year_month if i not in income_year_month]
+				
+				expense +=not_in_expense
+				income +=not_in_income
+				
+				from operator import itemgetter
+				income = sorted(income, key=itemgetter('date__year', 'date__month'))
+				expense = sorted(expense, key=itemgetter('date__year', 'date__month'))
+				
+				each_year_income_list = []
+				for i in income:
+					each_year_income_list.append(i.get('total_amount'))
+				
+				each_year_expense_list = []
+				for i in expense:
+					each_year_expense_list.append(i.get('total_amount'))
+				
+				difference_income_expense = []
+				zip_object = zip(each_year_income_list, each_year_expense_list)
 
-					for list1_i, list2_i in zip_object:
-						difference_income_expense.append(list1_i-list2_i)
-					if difference_income_expense:
-						cf=[difference_income_expense[0]]
-						for i in range(1,len(difference_income_expense)):
-							value=cf[i-1]+difference_income_expense[i]
-							cf.append(value)
-
-					actual_cf = []
-					count = 0
-					for i in income:
-						data = {}
-						data['date__year'] = i.get('date__year')
-						data['date__month'] = i.get('date__month')
-						data['cf'] = cf[count]
-						actual_cf.append(data)
-						count += 1
-				else:
-					from itertools import groupby
-					income_list = list(Income.objects.filter(category__water_scheme = scheme, date__gte = i.start_date, date__lte = i.end_date).order_by('date__year', 'date__month').values('date_np', 'income_amount'))
-					income_list.sort(key=lambda x:x['date_np'][:7])
-					income = []
-					for k,v in groupby(income_list, key=lambda x:x['date_np'][:7]):
-						total_amount = 0
-						for j in list(v):
-							total_amount += j.get('income_amount')
-						income.append({'date__year':k[0:4],'date__month':k[5:7],'total_amount':round(total_amount,0)})
-					expense_list = list(Expenditure.objects.filter(category__water_scheme = scheme, date__gte = i.start_date, date__lte = i.end_date).order_by('date__year', 'date__month').values('date_np', 'income_amount'))
-					expense_list.sort(key=lambda x:x['date_np'][:7])
-					expense = []
-					for k,v in groupby(expense_list,key=lambda x:x['date_np'][:7]):
-						total_amount = 0
-						for i in list(v):
-							total_amount += i.get('income_amount')
-						expense.append({'date__year':k[0:4],'date__month':k[5:7],'total_amount':round(total_amount,0)})
-
-					income_year_month = []
-					for inc in income:
-						year=inc.get('date__year')
-						month=inc.get('date__month')
-						income_year_month.append({'year':year,'month':month})
-					expense_year_month = []
-					for enc in expense:
-						year=enc.get('date__year')
-						month=enc.get('date__month')
-						expense_year_month.append({'year':year,'month':month})
-					
-					not_in_expense = [{'date__year':i.get('year'), 'date__month':i.get('month'),'total_amount':0} for i in income_year_month if i not in expense_year_month]
-					not_in_income = [{'date__year':i.get('year'), 'date__month':i.get('month'),'total_amount':0} for i in expense_year_month if i not in income_year_month]
-					
-					expense +=not_in_expense
-					income +=not_in_income
-					
-					from operator import itemgetter
-					income = sorted(income, key=itemgetter('date__year', 'date__month'))
-					expense = sorted(expense, key=itemgetter('date__year', 'date__month'))
-					
-					each_year_income_list = []
-					for i in income:
-						amount = i.get('total_amount')
-						if not amount:
-							amount = 0
-						each_year_income_list.append(amount)
-					
-					each_year_expense_list = []
-					for i in expense:
-						amount = i.get('total_amount')
-						if not amount:
-							amount = 0
-						each_year_expense_list.append(amount)
-					
-					difference_income_expense = []
-					zip_object = zip(each_year_income_list, each_year_expense_list)
-
-					for list1_i, list2_i in zip_object:
-						difference_income_expense.append(list1_i-list2_i)
-					try:
-						cf=[difference_income_expense[0]]
-					except:
-						cf=0
+				for list1_i, list2_i in zip_object:
+					difference_income_expense.append(list1_i-list2_i)
+				if difference_income_expense:
+					cf=[difference_income_expense[0]]
 					for i in range(1,len(difference_income_expense)):
 						value=cf[i-1]+difference_income_expense[i]
 						cf.append(value)
 
-					actual_cf = []
-					count = 0
-					for i in income:
-						data = {}
-						data['date__year'] = i.get('date__year')
-						data['date__month'] = i.get('date__month')
-						data['cf'] = cf[count]
-						actual_cf.append(data)
-						count += 1
+				actual_cf = []
+				count = 0
+				for i in income:
+					data = {}
+					data['date__year'] = i.get('date__year')
+					data['date__month'] = i.get('date__month')
+					data['cf'] = cf[count]
+					actual_cf.append(data)
+					count += 1
 		else:
 			income = []
 			expense = []
@@ -717,10 +548,6 @@ class IncomeExpenditureReport(APIView):
 			for i in year_interval:
 				start_date = i.start_date
 				end_date =i.end_date
-				if scheme.system_date_format == 'nep':
-					start_date = start_date+timedelta(days=1)
-					start_date = str(nepali_datetime.date.from_datetime_date(start_date))
-					end_date = str(nepali_datetime.date.from_datetime_date(end_date))
 
 				total_amount = Income.objects.filter(category__water_scheme = scheme, date__gte = i.start_date, date__lte = i.end_date).aggregate(Sum('income_amount')).get('income_amount__sum')
 				if total_amount is None:
@@ -749,9 +576,6 @@ class IncomeExpenditureReport(APIView):
 			for i in year_interval:
 				start_date = i.start_date
 				end_date =i.end_date
-				if scheme.system_date_format == 'nep':
-					start_date = str(nepali_datetime.date.from_datetime_date(start_date))
-					end_date = str(nepali_datetime.date.from_datetime_date(end_date))
 				data = {}
 				data['date_from'] = start_date
 				data['date_to'] = end_date
@@ -870,7 +694,7 @@ class ExpectedIncomeExpenseCumulativeCashReport(APIView):
 		if this_year:
 			this_year = datetime.datetime.today()
 			year_interval = year_interval.filter(start_date__lte = this_year, end_date__gte = this_year).get()
-			months = get_month_range_in_list(year_interval, scheme.system_date_format)
+			months = get_month_range_in_list(year_interval)
 			inflation_rate = OtherExpenseInflationRate.objects.filter(water_scheme=scheme).last()
 			#other expense of month
 			# other_expense = OtherExpense.objects.filter(Q(water_scheme = scheme)& Q(apply_date__gte=year_interval.start_date) & Q(apply_date__lte=year_interval.end_date) & Q(apply_for_specific_date=False) & Q(category='Expenditure')).aggregate(Sum('yearly_expense'))
@@ -942,205 +766,74 @@ class ExpectedIncomeExpenseCumulativeCashReport(APIView):
 			mc = 0
 			# apply_dates = set()
 			for month in months:
-				if scheme.system_date_format == 'nep':
-					month_start = month.get('month_start')
-					month_end = month.get('month_end')
+				maintenance_cost = ComponentInfo.get_maintenance_cost(scheme,month,month,year_interval)
 
-					# try:
-					# 	prev = sorted(list(apply_dates))[:-1]
-					# except:
-					# 	prev = 0
-					
-					maintenance_cost = ComponentInfo.get_maintenance_cost(scheme,month_start,month_end,year_interval)
-					# for ds in apply_date:
-					# 	apply_dates.add(ds)
-					# monthly_other_expense = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__gte=year_interval.start_date) & Q(apply_date__lte=year_interval.end_date) & Q(apply_for_specific_date=True) & Q(category='Expenditure')).values('apply_date','yearly_expense') 
-					# monthly_other_expense = soyy | soyn | sony | sonn
-
-					# for data in monthly_other_expense:
-					# 	apply_date = get_equivalent_date(data.get('apply_date'), year_interval)
-					# 	data['apply_date'] = apply_date
+				# for ds in apply_date:
+				# 	apply_dates.add(ds)
 				
+				# monthly_other_expense = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__month=month.get('month')) & Q(apply_for_specific_date=True) & Q(category='Expenditure')).aggregate(Sum('yearly_expense'))
+				# monthly_other_expense = monthly_other_expense.get('yearly_expense__sum')
+				# if not monthly_other_expense:
+				# 	monthly_other_expense = 0
+				
+				# monthly_one_time_cost_exp = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__month=month.get('month')) & Q(one_time_cost=True) & Q(category='Expenditure')).aggregate(Sum('yearly_expense'))
+				# monthly_one_time_cost_exp = monthly_one_time_cost_exp.get('yearly_expense__sum')
+				# if not monthly_one_time_cost_exp:
+				# 	monthly_one_time_cost_exp = 0
 
-					# monthly_other_expense_list = []
-					# for data in monthly_other_expense:
-					# 	monthly_other_expense_list.append({'apply_date':data.get('apply_date'),'yearly_expense':data.get('yearly_expense')})
-					
+				# monthly_other_income = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__year=month.get('year'))& Q(apply_date__month=month.get('month')) & Q(apply_for_specific_date=True) & Q(category='Income')).aggregate(Sum('yearly_expense'))
+				# monthly_other_income = monthly_other_income.get('yearly_expense__sum')
+				# if not monthly_other_income:
+				# 	monthly_other_income = 0
 
-					# monthly_other_expense = 0
-					# for expense in monthly_other_expense_list:
-					# 	if expense.get('apply_date') >= month_start and expense.get('apply_date') <= month_end:
-					# 		monthly_other_expense += expense.get('yearly_expense')
-					
-					#one time cost
-					# monthly_one_time_cost = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__lte=year_interval.end_date) & Q(one_time_cost=True) & Q(category='Expenditure')).values('apply_date','yearly_expense')
-					# for data in monthly_one_time_cost:
-					# 	apply_date = get_equivalent_date(data.get('apply_date'), year_interval)
-					# 	data['apply_date'] = apply_date
-					
-					# monthly_one_time_cost_list = []
-					# for data in monthly_one_time_cost:
-					# 	monthly_one_time_cost_list.append({'apply_date':data.get('apply_date'),'yearly_expense':data.get('yearly_expense')})
-					
-					# monthly_one_time_cost_exp = 0
-					# for expense in monthly_one_time_cost_list:
-					# 	if expense.get('apply_date') >= month_start and expense.get('apply_date') <= month_end:
-					# 		monthly_one_time_cost_exp += expense.get('yearly_expense')
+				# monthly_one_time_cost_inc = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__month=month.get('month')) & Q(one_time_cost=True) & Q(category='Income')).aggregate(Sum('yearly_expense'))
+				# monthly_one_time_cost_inc = monthly_one_time_cost_inc.get('yearly_expense__sum')
+				# if not monthly_one_time_cost_inc:
+				# 	monthly_one_time_cost_inc = 0	
 
-					#for other income calculation
-					# monthly_other_income = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__gte=year_interval.start_date) & Q(apply_date__lte=year_interval.end_date) & Q(apply_for_specific_date=True) & Q(category='Income')).values('apply_date','yearly_expense')
-					# for data in monthly_other_income:
-					# 	apply_date = get_equivalent_date(data.get('apply_date'), year_interval)
-					# 	data['apply_date'] = apply_date
-					
-					# monthly_other_income_list = []
-					# for data in monthly_other_income:
-					# 	monthly_other_income_list.append({'apply_date':data.get('apply_date'),'yearly_income':data.get('yearly_expense')})
-					
-					# monthly_other_income = 0
-					# for income in monthly_other_income_list:
-					# 	if income.get('apply_date') >= month_start and income.get('apply_date') <= month_end:
-					# 		monthly_other_income += income.get('yearly_income')
-					
-					# =================================
-					# #soyn -> specific date one time, yes no
-					# soyn_start_date = year_interval.start_date.replace(year = year_interval.start_date.year+year_interval.year_num-1)
-					# soyn_end_date = year_interval.end_date.replace(year = year_interval.end_date.year+year_interval.year_num-1)
-					soyn = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(category='Income') & Q(apply_for_specific_date = True) & Q(one_time_cost = False)).values('apply_date','yearly_expense')
-					soyn_month_income = 0
-					for i in soyn:
-						soyn_month_start = month_start.replace(year = i.get('apply_date').year)
-						soyn_mont_end = month_end.replace(year = i.get('apply_date').year)
-						if i.get('apply_date') >= soyn_month_start and i.get('apply_date') < soyn_mont_end:
-							soyn_month_income += i.get('yearly_expense')
+				"""Income Calculation for english date"""
+				soyn_income = OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__month=month.get('month')) & Q(category='Income') & Q(apply_for_specific_date = True) & Q(one_time_cost = False)).values('apply_date','yearly_expense')
+				soyn_month_income = 0
+				for data in soyn_income:#monthly_other_income:
+					soyn_month_income+= data.get('yearly_expense')
+				soyy_income =  OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__year=month.get('year')) & Q(apply_date__month=month.get('month')) & Q(category='Income') & Q(apply_for_specific_date = True) & Q(one_time_cost = True)).values('apply_date', 'yearly_expense')
+				soyy_month_income = 0
+				for data in soyy_income:#monthly_other_income:
+					soyy_month_income += data.get('yearly_expense')
+				monthly_one_time_cost_inc = soyn_month_income+soyy_month_income
+				total_monthly_income = other_income+monthly_one_time_cost_inc
 
-					soyy = OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__lte=month_end) & Q(apply_date__gte=month_start) & Q(category='Income') & Q(apply_for_specific_date = True) & Q(one_time_cost = True)).values('apply_date', 'yearly_expense')
-					soyy_month_income = 0
-					for data in soyy:#monthly_other_income:
-						soyy_month_income += data.get('yearly_expense')
+				"""Expenses calculation for english date"""
+				soyn_expense = OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__month=month.get('month')) & Q(category='Expenditure') & Q(apply_for_specific_date = True) & Q(one_time_cost = False)).values('apply_date','yearly_expense')
+				soyn_month_expense = 0
+				for data in soyn_expense:#monthly_other_income:
+					soyn_month_expense += data.get('yearly_expense')
+
+				# soyy_expense =  OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__lte=month_end) & Q(apply_date__gte=month_start) & Q(category='Expenditure') & Q(apply_for_specific_date = True) & Q(one_time_cost = True)).values('apply_date', 'yearly_expense')
+				soyy_expense =  OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__year=month.get('year')) & Q(apply_date__month=month.get('month'))  & Q(category='Expenditure') & Q(apply_for_specific_date = True) & Q(one_time_cost = True)).values('apply_date', 'yearly_expense')
+				soyy_month_expense = 0
+				for data in soyy_expense:#monthly_other_income:
+					soyy_month_expense += data.get('yearly_expense')
 					
-					soyn_expense = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(category='Expenditure') & Q(apply_for_specific_date = True) & Q(one_time_cost = False)).values('apply_date','yearly_expense')
-					soyn_month_expense = 0
-					for i in soyn_expense:
-						soyn_month_start = month_start.replace(year = i.get('apply_date').year)
-						soyn_mont_end = month_end.replace(year = i.get('apply_date').year)
-						if i.get('apply_date') >= soyn_month_start and i.get('apply_date') < soyn_mont_end:
-							soyn_month_expense += i.get('yearly_expense')
-					soyy_expense =  OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__lte=month_end) & Q(apply_date__gte=month_start) & Q(category='Expenditure') & Q(apply_for_specific_date = True) & Q(one_time_cost = True)).values('apply_date', 'yearly_expense')
-					soyy_month_expense = 0
-					for data in soyy_expense:#monthly_other_income:
-						soyy_month_expense += data.get('yearly_expense')
-
-					monthly_one_time_cost_exp = soyn_month_expense+soyy_month_expense+other_expense
-					# #one time cost income
-					# monthly_one_time_cost_inc = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__lte=year_interval.end_date) & Q(one_time_cost=True) & Q(category='Income')).values('apply_date','yearly_expense')
-					# for data in monthly_one_time_cost_inc:
-
-						# apply_date = get_equivalent_date(data.get('apply_date'), year_interval)
-						# data['apply_date'] = apply_date
-
-					# monthly_one_time_cost_inc_list = []
-					# for data in monthly_one_time_cost_inc:
-					# 	monthly_one_time_cost_inc_list.append({'apply_date':data.get('apply_date'),'yearly_income':data.get('yearly_expense')})
-					
-					# monthly_one_time_cost_inc = 0
-					# for income in monthly_one_time_cost_inc_list:
-					# 	if income.get('apply_date') >= month_start and income.get('apply_date') <= month_end:
-					# 		monthly_one_time_cost_inc += income.get('yearly_income')
-					total_monthly_income =  other_income+soyn_month_income+soyy_month_income
-					tariffs = WaterTeriff.objects.filter(Q(water_scheme=scheme) &
+				monthly_one_time_cost_exp = soyn_month_expense+soyy_month_expense+other_expense  #monthly_other_income + other_income + monthly_one_time_cost_inc
+				"""tarriffs data"""
+				date = datetime.date(month.get('year'),month.get('month'),1)
+				tariffs = WaterTeriff.objects.filter(Q(water_scheme=scheme) &
+						Q( 
 							Q(
-								Q(
-									Q(apply_date__lte = month.get('month_start')) #&
-									#Q(apply_upto__gte = month.get('month_start'))
-								) |
-								Q(
-									Q(apply_date__lte = month.get('month_start')) & Q(apply_upto = None)
-								)
+								Q(apply_date__lte = date) #&
+								# Q(apply_upto__gte = date)
+							) |
+							Q(
+								Q(apply_date__lte = date) & Q(apply_upto = None)
 							)
-						).last()
-					scheme_data = scheme.water_scheme_data.filter(Q(
-						Q(Q(apply_date__lte = month.get('month_start'))) #&
-						# Q(Q(apply_upto__gte = month.get('month_start')))
-						) |
-						Q(Q(apply_date__lte = month.get('month_start')) & Q(apply_upto = None))).last()
-					
-				else:
-					# month_start = month.get('month_start')
-					# month_end = month.get('month_end')
-					# try:
-					# 	prev = sorted(list(apply_dates))[:-1]
-					# except:
-					# 	prev = 0
-					
-					maintenance_cost = ComponentInfo.get_maintenance_cost(scheme,month,month,year_interval)
-
-					# for ds in apply_date:
-					# 	apply_dates.add(ds)
-					
-					# monthly_other_expense = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__month=month.get('month')) & Q(apply_for_specific_date=True) & Q(category='Expenditure')).aggregate(Sum('yearly_expense'))
-					# monthly_other_expense = monthly_other_expense.get('yearly_expense__sum')
-					# if not monthly_other_expense:
-					# 	monthly_other_expense = 0
-					
-					# monthly_one_time_cost_exp = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__month=month.get('month')) & Q(one_time_cost=True) & Q(category='Expenditure')).aggregate(Sum('yearly_expense'))
-					# monthly_one_time_cost_exp = monthly_one_time_cost_exp.get('yearly_expense__sum')
-					# if not monthly_one_time_cost_exp:
-					# 	monthly_one_time_cost_exp = 0
-
-					# monthly_other_income = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__year=month.get('year'))& Q(apply_date__month=month.get('month')) & Q(apply_for_specific_date=True) & Q(category='Income')).aggregate(Sum('yearly_expense'))
-					# monthly_other_income = monthly_other_income.get('yearly_expense__sum')
-					# if not monthly_other_income:
-					# 	monthly_other_income = 0
-
-					# monthly_one_time_cost_inc = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__month=month.get('month')) & Q(one_time_cost=True) & Q(category='Income')).aggregate(Sum('yearly_expense'))
-					# monthly_one_time_cost_inc = monthly_one_time_cost_inc.get('yearly_expense__sum')
-					# if not monthly_one_time_cost_inc:
-					# 	monthly_one_time_cost_inc = 0	
-
-					"""Income Calculation for english date"""
-					soyn_income = OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__month=month.get('month')) & Q(category='Income') & Q(apply_for_specific_date = True) & Q(one_time_cost = False)).values('apply_date','yearly_expense')
-					soyn_month_income = 0
-					for data in soyn_income:#monthly_other_income:
-						soyn_month_income+= data.get('yearly_expense')
-					soyy_income =  OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__year=month.get('year')) & Q(apply_date__month=month.get('month')) & Q(category='Income') & Q(apply_for_specific_date = True) & Q(one_time_cost = True)).values('apply_date', 'yearly_expense')
-					soyy_month_income = 0
-					for data in soyy_income:#monthly_other_income:
-						soyy_month_income += data.get('yearly_expense')
-					monthly_one_time_cost_inc = soyn_month_income+soyy_month_income
-					total_monthly_income = other_income+monthly_one_time_cost_inc
-
-					"""Expenses calculation for english date"""
-					soyn_expense = OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__month=month.get('month')) & Q(category='Expenditure') & Q(apply_for_specific_date = True) & Q(one_time_cost = False)).values('apply_date','yearly_expense')
-					soyn_month_expense = 0
-					for data in soyn_expense:#monthly_other_income:
-						soyn_month_expense += data.get('yearly_expense')
-
-					# soyy_expense =  OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__lte=month_end) & Q(apply_date__gte=month_start) & Q(category='Expenditure') & Q(apply_for_specific_date = True) & Q(one_time_cost = True)).values('apply_date', 'yearly_expense')
-					soyy_expense =  OtherExpense.objects.filter(Q(water_scheme = scheme) &  Q(apply_date__year=month.get('year')) & Q(apply_date__month=month.get('month'))  & Q(category='Expenditure') & Q(apply_for_specific_date = True) & Q(one_time_cost = True)).values('apply_date', 'yearly_expense')
-					soyy_month_expense = 0
-					for data in soyy_expense:#monthly_other_income:
-						soyy_month_expense += data.get('yearly_expense')
-						
-					monthly_one_time_cost_exp = soyn_month_expense+soyy_month_expense+other_expense  #monthly_other_income + other_income + monthly_one_time_cost_inc
-					"""tarriffs data"""
-					date = datetime.date(month.get('year'),month.get('month'),1)
-					tariffs = WaterTeriff.objects.filter(Q(water_scheme=scheme) &
-							Q( 
-								Q(
-									Q(apply_date__lte = date) #&
-									# Q(apply_upto__gte = date)
-								) |
-								Q(
-									Q(apply_date__lte = date) & Q(apply_upto = None)
-								)
-							)
-						).last()
-					scheme_data = scheme.water_scheme_data.filter(Q(
-					Q(Q(apply_date__lte = date)) #&
-					# Q(Q(apply_upto__gte = date))
-					) |
-					Q(Q(apply_date__lte= date) & Q(apply_upto = None))).last()
+						)
+					).last()
+				scheme_data = scheme.water_scheme_data.filter(Q(
+				Q(Q(apply_date__lte = date)) #&
+				# Q(Q(apply_upto__gte = date))
+				) |
+				Q(Q(apply_date__lte= date) & Q(apply_upto = None))).last()
 				try:
 					household_connection = scheme_data.household_connection
 					institutional_connection = scheme_data.institutional_connection
@@ -1219,10 +912,6 @@ class ExpectedIncomeExpenseCumulativeCashReport(APIView):
 			for i in year_interval:
 				start_date = i.start_date
 				end_date =i.end_date
-				if scheme.system_date_format == 'nep':
-					start_date = start_date+timedelta(days=1)
-					start_date = str(nepali_datetime.date.from_datetime_date(start_date))
-					end_date = str(nepali_datetime.date.from_datetime_date(end_date))
 
 				#soyy-> specific date one time, yes yes
 				soyy = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__gte=i.start_date) & Q(apply_date__lte=i.end_date) & Q(category='Income') & Q(apply_for_specific_date = True) & Q(one_time_cost = True))
@@ -1250,45 +939,26 @@ class ExpectedIncomeExpenseCumulativeCashReport(APIView):
 				# 	one_time_cost = 0
 
 
-				months = get_month_range_in_list(i, scheme.system_date_format)
+				months = get_month_range_in_list(i)
 				year_total_income = other_income #+ one_time_cost
 				for month in months:
-					if scheme.system_date_format == 'nep':
-						tariffs = WaterTeriff.objects.filter(Q(water_scheme=scheme) &
+					date = datetime.date(month.get('year'),month.get('month'),1)
+					tariffs=WaterTeriff.objects.filter(Q(water_scheme=scheme) &
+						Q(
 							Q(
-								Q(
-									Q(apply_date__lte = month.get('month_start')) #&
-									# Q(apply_upto__gte = month.get('month_start')
-									# )
-								) |
-								Q(
-									Q(apply_date__lte = month.get('month_start')) & Q(apply_upto = None)
-								)
-							)
-						).last()
-						scheme_data = scheme.water_scheme_data.filter(Q(
-						Q(Q(apply_date__lte = month.get('month_start'))) #&
-						# Q(Q(apply_upto__gte = month.get('month_start')))
-						) |
-						Q(Q(apply_date__lte = month.get('month_start')) & Q(apply_upto = None))).last()
-					else:
-						date = datetime.date(month.get('year'),month.get('month'),1)
-						tariffs=WaterTeriff.objects.filter(Q(water_scheme=scheme) &
+								Q(apply_date__lte = date) #&
+								# Q(apply_upto__gte = date)
+							) |
 							Q(
-								Q(
-									Q(apply_date__lte = date) #&
-									# Q(apply_upto__gte = date)
-								) |
-								Q(
-									Q(apply_date__lte = date) & Q(apply_upto = None)
-								)
+								Q(apply_date__lte = date) & Q(apply_upto = None)
 							)
-						).last()
-						scheme_data = scheme.water_scheme_data.filter(Q(
-						Q(Q(apply_date__lte = date))# &
-						# Q(Q(apply_upto__gte = date))
-						) |
-						Q(Q(apply_date__lte = date) & Q(apply_upto = None))).last()
+						)
+					).last()
+					scheme_data = scheme.water_scheme_data.filter(Q(
+					Q(Q(apply_date__lte = date))# &
+					# Q(Q(apply_upto__gte = date))
+					) |
+					Q(Q(apply_date__lte = date) & Q(apply_upto = None))).last()
 					
 					try:
 						household_connection = scheme_data.household_connection
@@ -1390,9 +1060,6 @@ class ExpectedIncomeExpenseCumulativeCashReport(APIView):
 				start_date = year.start_date
 				end_date =year.end_date
 
-				if scheme.system_date_format == 'nep':
-					start_date = str(nepali_datetime.date.from_datetime_date(start_date))
-					end_date = str(nepali_datetime.date.from_datetime_date(end_date))
 
 				total_cost =0
 				for costs in expected_data_list:
@@ -1476,10 +1143,6 @@ class CashBookImageView(ListAPIView):
 		scheme = get_object_or_404(WaterScheme, slug = self.kwargs.get('water_scheme_slug'))
 		date = self.request.GET.get('date')
 		if date:
-			if scheme.system_date_format == 'nep':
-				date_list = str(date).split('-')
-				month_range = get_month_range(int(date_list[0]), int(date_list[1]))
-				return CashBookImage.objects.filter(closing_date__water_scheme = scheme, closing_date__date__gte =month_range.get('month_start'), closing_date__date__lte = month_range.get('month_end'))
 			date = datetime.datetime.strptime(str(date), '%Y-%m-%d').date()
 			return CashBookImage.objects.filter(closing_date__water_scheme = scheme, closing_date__date__year =date.year, closing_date__date__month = date.month)
 		return None
@@ -1772,7 +1435,7 @@ class TariffListWithExpectedIncome(APIView):
 
 			# this_year = datetime.datetime.today()
 			# year_interval = year_interval.filter(start_date__lte = this_year, end_date__gte = this_year).get()
-			# months = get_month_range_in_list(year_interval, scheme.system_date_format)
+			# months = get_month_range_in_list(year_interval)
 					
 			# #other income of month
 			# other_income = OtherExpense.objects.filter(Q(water_scheme = scheme) & Q(apply_date__gte=year_interval.start_date) & Q(apply_date__lte=year_interval.end_date) & Q(apply_for_specific_date=False) & Q(category='Income')).aggregate(Sum('yearly_expense'))
@@ -1934,11 +1597,6 @@ class ExpenditureTotalDateRange(APIView):
 		date_from = self.request.GET.get('date_from', None)
 		date_to = self.request.GET.get('date_to', None)
 
-		if scheme.system_date_format == 'nep':
-			if date_from:
-				date_from = convert_nep_date_to_english(date_from)
-			if date_to:
-				date_to = convert_nep_date_to_english(date_to)
 
 		if date_from or date_to:
 			if date_from and date_to:
@@ -1978,11 +1636,6 @@ class IncomeTotalDateRange(APIView):
 		date_from = self.request.GET.get('date_from', None)
 		date_to = self.request.GET.get('date_to', None)
 		total_list = []
-		if scheme.system_date_format == 'nep':
-			if date_from:
-				date_from = convert_nep_date_to_english(date_from)
-			if date_to:
-				date_to = convert_nep_date_to_english(date_to)
 
 		if date_from or date_to:
 			if date_from and date_to:

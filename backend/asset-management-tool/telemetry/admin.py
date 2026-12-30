@@ -99,7 +99,7 @@ class ReadingAdmin(ReadOnlyMixin, admin.ModelAdmin):
 
 @admin.register(DailyUsage)
 class DailyUsageAdmin(ReadOnlyMixin, admin.ModelAdmin):
-    list_display = ['date', 'date_np', 'device', 'dispenses', 'litres', 'complete']
+    list_display = ['date', 'device', 'dispenses', 'litres', 'complete']
     list_filter = ['complete', 'device__water_scheme']
     list_select_related = ['device']
     date_hierarchy = 'date'

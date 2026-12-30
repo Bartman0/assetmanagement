@@ -10,7 +10,6 @@ import initialState from "../../helper/default-state";
 export type IncomeType = {
     category: { id: number, name: string }
     date: string
-    date_np: string
     id: number
     income_amount: number
     title: string

@@ -97,7 +97,6 @@ dependencies {
     implementation(Extras.materialDesign)
     implementation(Extras.timber)
     implementation(Extras.circleIv)
-    implementation(Extras.nepaliDatePicker)
     implementation(Network.retrofit)
     implementation(Network.gsonConverter)
     implementation(Network.loggingInterceptor)

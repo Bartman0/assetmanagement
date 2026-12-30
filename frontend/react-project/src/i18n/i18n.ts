@@ -26,8 +26,8 @@ import neMaintain from './locale/maintainance/nep.json';
 
 
 
-import { ENG_NEP_NUMBERS, ENG_MONTHS_IN_ENG, ENG_MONTHS_IN_NEP, NEP_MONTHS_IN_NEP, NEP_MONTHS_IN_ENG, NEP_ENG_NUMBERS } from "constants/constants";
-import { ADToBS, BSToAD } from "components/React/Datepicker/Datepickerutils";
+import { ENG_NEP_NUMBERS, ENG_MONTHS_IN_ENG, ENG_MONTHS_IN_NEP, NEP_ENG_NUMBERS } from "constants/constants";
+import { getTodayUTC } from "utils/utilsFunction/date-converter";
 
 
 export const i18nLanguages = ["en", "nep"];
@@ -202,77 +202,47 @@ export const getEnglishNumberFromNepali = (number) => {
 }
 
 
-export const getMonthByLanguageAndScheme = (month: number | string, language: string) => {
-    if (month) {
-        const reqMonth = +month < 10 ? month?.toString()?.replace("0", "") : +month
-
-        if (language === "nep") {
-            if (i18n.language === "nep") {
-                return NEP_MONTHS_IN_NEP[+reqMonth - 1]
-            } else {
-                return NEP_MONTHS_IN_ENG[+reqMonth - 1]
-            }
-        } else {
-            if (i18n.language === "nep") {
-                return ENG_MONTHS_IN_NEP[+reqMonth - 1]
-            } else {
-                return ENG_MONTHS_IN_ENG[+reqMonth - 1]
-            }
-        }
+/**
+ * Name of a Gregorian month (1-12) in the given UI language:
+ * Nepali text for "nep", English otherwise. Returns "" for an invalid month.
+ * @param month month number 1-12, as a number or a string such as "04"
+ * @param language UI language, e.g. i18n.language
+ */
+export const getMonthName = (month: number | string | undefined, language: string): string => {
+    const monthIndex = Number(month) - 1;
+    if (!month || isNaN(monthIndex) || monthIndex < 0 || monthIndex > 11) {
+        return "";
     }
+    return language === "nep" ? ENG_MONTHS_IN_NEP[monthIndex] : ENG_MONTHS_IN_ENG[monthIndex];
 }
 
 
+/**
+ * Gregorian month numbers (1-12) of the year interval that contains today (UTC),
+ * starting with the month the interval starts in.
+ * @param intervals year intervals with Gregorian start_date and end_date (YYYY-MM-DD)
+ */
+export const getFiscalYearData = (intervals: any) => {
+    const today = getTodayUTC();
 
-export const getFiscalYearData = (intervals: any, language: string) => {
-    console.log(intervals, language, "{}{}{}{}{}}}{}");
+    const currentFiscalyear = (intervals || []).find(
+        (item) => item?.start_date && item?.end_date && item.start_date <= today && today < item.end_date
+    );
 
+    const startMonth = Number(currentFiscalyear?.start_date?.split("-")[1]);
 
-    if (language === "nep") {
-        const currentDate = new Date()
-
-        let currentFiscalyear: any = null
-
-        intervals.forEach(item => {
-            if (new Date(BSToAD(item.end_date)).getTime() > new Date(currentDate).getTime() && new Date(BSToAD(item.start_date)).getTime() < new Date(currentDate).getTime()) {
-                currentFiscalyear = item
-            }
-        })
-        const startMonth = currentFiscalyear?.start_date?.split("-")[1]
-
-        const fiscalYearMonth: any = []
-
-        for (let i = startMonth; i <= 12; i++) {
-            fiscalYearMonth.push(i < 10 ? +i?.toString()?.replace("0", "") : i)
-        }
-        for (let i = 1; i < startMonth; i++) {
-            fiscalYearMonth.push(i < 10 ? +i?.toString()?.replace("0", "") : i)
-        }
-        return fiscalYearMonth
-
-    } else {
-        const currentDate = new Date()
-
-        let currentFiscalyear: any = null
-
-        intervals.forEach(item => {
-            if (new Date(item.end_date).getTime() > currentDate.getTime() && new Date(item.start_date).getTime() < currentDate.getTime()) {
-                currentFiscalyear = item
-            }
-        })
-
-        const startMonth = currentFiscalyear?.start_date?.split("-")[1]
-
-        const fiscalYearMonth: any = []
-
-        for (let i = startMonth; i <= 12; i++) {
-            fiscalYearMonth.push(i < 10 ? +i?.toString()?.replace("0", "") : i)
-        }
-        for (let i = 1; i < startMonth; i++) {
-            fiscalYearMonth.push(i < 10 ? +i?.toString()?.replace("0", "") : i)
-        }
-        return fiscalYearMonth
+    const fiscalYearMonth: number[] = [];
+    if (!startMonth) {
+        return fiscalYearMonth;
     }
+
+    for (let i = startMonth; i <= 12; i++) {
+        fiscalYearMonth.push(i);
+    }
+    for (let i = 1; i < startMonth; i++) {
+        fiscalYearMonth.push(i);
+    }
+    return fiscalYearMonth
 }
 
 

@@ -41,7 +41,6 @@ data class Cashbook(
     val title: String,
     val amount: String,
     val waterSupplied: String?,
-    val dateNep: String?,
     val date: String,
     val isWeek: Boolean,
     val remarks: String?,
@@ -116,7 +115,6 @@ data class AddCashbookResponse(
     @SerializedName("id") val id: String,
     @SerializedName("category") val category: String,
     @SerializedName("date") val date: String,
-    @SerializedName("date_np") val dateNep: String,
     @SerializedName("title") val title: String,
     @SerializedName("income_amount") val amount: String,
     @SerializedName("remarks") val remarks: String?,
@@ -124,7 +122,6 @@ data class AddCashbookResponse(
 )
 
 data class ClosedCashbookResponse(
-    @SerializedName("date_np") val dateNp: String,
     @SerializedName("date") val date: String
 )
 
@@ -134,8 +131,7 @@ data class CashbookResponse(
     @SerializedName("date") val date: String,
     @SerializedName("title") val title: String,
     @SerializedName("income_amount") val incomeAmount: String,
-    @SerializedName("water_supplied") val waterSupplied: String,
-    @SerializedName("date_np") val dateNep: String
+    @SerializedName("water_supplied") val waterSupplied: String
 )
 
 data class CashbookCategoryRes(
@@ -144,7 +140,8 @@ data class CashbookCategoryRes(
 
 )
 
-data class ClosedCashbook(val dateEn: String, val date: String)
+/** A closed cashbook month; [date] is a Gregorian 'yyyy-MM-dd' date in that month. */
+data class ClosedCashbook(val date: String)
 
 data class CloseCashbookResponse(
     @SerializedName("message") val message: String

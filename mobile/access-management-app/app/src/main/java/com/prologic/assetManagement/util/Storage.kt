@@ -38,17 +38,8 @@ class Storage(context: Context) {
             LANGUAGE.valueOf(it)
         }?:LANGUAGE.ENGLISH
     }
-    fun getSysLocale(): LANGUAGE {
-        val language:String? = preferences.getString("sys_locale",null)
-       return language?.let {
-            LANGUAGE.valueOf(it)
-        }?:LANGUAGE.ENGLISH
-    }
 
     fun setPreferredLocale(language: LANGUAGE) {
         preferences.edit().putString("preferred_locale", language.name).apply()
-    }
-    fun setSysLocale(language: LANGUAGE) {
-        preferences.edit().putString("sys_locale", language.name).apply()
     }
 }

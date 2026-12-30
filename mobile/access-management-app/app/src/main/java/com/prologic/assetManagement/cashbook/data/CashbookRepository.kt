@@ -28,7 +28,6 @@ import com.prologic.assetManagement.cashbook.data.remote.RemoteCashbookSource
 import com.prologic.assetManagement.network.ResponseWrapper
 import com.prologic.assetManagement.util.getCurrentWeekRange
 
-import com.prologic.assetManagement.util.getWeekFormatDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
@@ -317,7 +316,7 @@ class CashbookRepository @Inject constructor(
         val response = remoteCashbookSource.getClosedMonths()
         return when (response) {
             is ResponseWrapper.Success -> {
-                list.addAll(response.value.map { ClosedCashbook(it.dateNp, it.date) })
+                list.addAll(response.value.map { ClosedCashbook(it.date) })
                 list
             }
             else -> list

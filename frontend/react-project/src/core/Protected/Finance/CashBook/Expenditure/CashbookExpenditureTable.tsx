@@ -13,6 +13,7 @@ import { getExpenditureAction } from "store/modules/expenditure/getExpenditure";
 import { getExpenditureCategoryAction } from "store/modules/expenditure/getExpenditureCategory";
 import { getPreviousExpenditureTotalAction } from "store/modules/expenditure/getPreviousExpenditureTotal";
 import { RootState } from "store/root-reducer";
+import { getNumberByLanguage } from "i18n/i18n";
 import { getDefaultDate } from "utils/utilsFunction/date-converter";
 import { sortAplabetically } from "utils/utilsFunction/sorting";
 import ExpenseForm from "./ExpenseForm";
@@ -57,18 +58,18 @@ const CashbookExpenditureTable = (props: Props) => {
           language,
           schemeSlug,
           props.activeDate?.split("-")[0] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[0],
+            getDefaultDate()?.split("-")[0],
           props.activeDate?.split("-")[1] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[1]
+            getDefaultDate()?.split("-")[1]
         );
         getExpenditureCategoryAction(schemeSlug);
         getPreviousExpenditureTotalAction(
           language,
           schemeSlug,
           props.activeDate?.split("-")[0] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[0],
+            getDefaultDate()?.split("-")[0],
           props.activeDate?.split("-")[1] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[1]
+            getDefaultDate()?.split("-")[1]
         );
       }
     }
@@ -152,7 +153,7 @@ const CashbookExpenditureTable = (props: Props) => {
 
               {expenditureData?.map((income, index) => (
                 <tr key={index}>
-                  <td>{language === "en" ? income.date : income.date_np}</td>
+                  <td>{getNumberByLanguage(income.date)}</td>
                   <td>{income.title}</td>
                   {sortAplabetically(expenditureCategories, "name")?.map(
                     (incomeCategory, index) => {
@@ -217,11 +218,7 @@ const CashbookExpenditureTable = (props: Props) => {
                   <tr role="button" onClick={() => setCategoriesModal(true)}>
                     <td>
                       <img src={CameraIcon} alt="" /> &nbsp;&nbsp; Paper Cashbook Image -{" "}
-                      {getMonthByLanguageAndScheme(
-                        "" + 9,
-                        // getDefaultDate(schemeDetails?.system_date_format)?.split("-")[1],
-                        props.schemeDetails?.system_date_format
-                      )}
+                      {getMonthName("" + 9, language)}
                     </td>
                   </tr>
                 </>

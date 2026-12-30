@@ -91,10 +91,10 @@ class CashbookHomeFragment : Fragment() {
 
 
                 Timber.d("the selected month is:" + viewmodel.selectedMonth.value?.month)
-                val items = viewmodel.closedBooks.filter { closedBooks ->
-                    val dateEnMonth = closedBooks.dateEn.substring(5, 7)
-                    Timber.d("the dateEn is:" + dateEnMonth)
-                    dateEnMonth.equals(it.month)
+                // Closed dates are Gregorian 'yyyy-MM-dd'; match on year and month.
+                val selectedYearMonth = it.year + "-" + it.month
+                val items = viewmodel.closedBooks.filter { closedBook ->
+                    closedBook.date.take(7) == selectedYearMonth
                 }
                 if (items.size > 0) {
                     binding.btnClose.hide()

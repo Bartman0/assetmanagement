@@ -16,7 +16,7 @@ NOW = timezone.make_aware(datetime.datetime(2026, 12, 1, 6, 0))
 def make_scheme(name='Scheme A'):
     return WaterScheme.objects.create(
         scheme_name=name, location='Test', tool_start_date=datetime.date(2026, 1, 1),
-        period=1, system_date_format='en')
+        period=1)
 
 
 def make_device(scheme=None, label='', **fields):
@@ -98,9 +98,9 @@ class LatestValueAndDailyUsageTests(TestCase):
 
     def test_one_daily_usage_per_device_and_date(self):
         day = datetime.date(2026, 12, 1)
-        DailyUsage.objects.create(device=self.device, date=day, date_np='2083-08-15', dispenses=5, litres=100)
+        DailyUsage.objects.create(device=self.device, date=day, dispenses=5, litres=100)
         with self.assertRaises(IntegrityError):
-            DailyUsage.objects.create(device=self.device, date=day, date_np='2083-08-15')
+            DailyUsage.objects.create(device=self.device, date=day)
 
 
 class AlertTests(TestCase):

@@ -13,7 +13,6 @@ export interface AllIncomeType {
     title: string;
     income_amount: number;
     water_supplied: number;
-    date_np: string;
 }
 
 interface Category {

@@ -1,6 +1,6 @@
 import GeneralChart from "components/UI/Charts/General";
 import CustomCheckBox from "components/UI/CustomCheckbox";
-import { getFiscalYearData, getMonthByLanguageAndScheme, getNumberByLanguage } from "i18n/i18n";
+import { getFiscalYearData, getMonthName, getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps, useSelector } from "react-redux";
@@ -47,7 +47,7 @@ interface Props extends PropsFromRedux {
 const BarChartThisYear = (props: Props) => {
   const { selected, setSelected } = props;
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [chartData, setChartData] = useState<ChartDataType>();
 
@@ -102,10 +102,7 @@ const BarChartThisYear = (props: Props) => {
 
   useEffect(() => {
     if (props.maintainanceCost && props.intervalData) {
-      const fiscalYearArray = getFiscalYearData(
-        props.intervalData,
-        props.schemeDetails?.system_date_format
-      );
+      const fiscalYearArray = getFiscalYearData(props.intervalData);
 
       const sortAndMapArray = (
         array: MaintainanceCostSingleType[],
@@ -130,7 +127,7 @@ const BarChartThisYear = (props: Props) => {
 
       const chartData = {
         years: fiscalYearArray?.map((item) => {
-          return getMonthByLanguageAndScheme(item, props.schemeDetails?.system_date_format);
+          return getMonthName(item, i18n.language);
         }),
         actual_unsegregated: sortAndMapArray(
           props.maintainanceCost.actual_cost,
@@ -193,7 +190,7 @@ const BarChartThisYear = (props: Props) => {
 
       setChartData(chartData);
     }
-  }, [props.language, props.maintainanceCost, props.intervalData]);
+  }, [props.language, props.maintainanceCost, props.intervalData, i18n.language]);
 
   const handleSelect = (name: string) => {
     if (selected?.includes(name)) {

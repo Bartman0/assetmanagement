@@ -119,11 +119,11 @@ class LatestValue(models.Model):
 
 
 class DailyUsage(models.Model):
-    """Dispenses and litres per device per scheme-local day."""
+    """Dispenses and litres per device per UTC day."""
 
     device = models.ForeignKey(Device, on_delete=models.CASCADE, related_name='daily_usage')
-    date = models.DateField(help_text="Local date in the scheme's time zone.")
-    date_np = models.CharField(max_length=13, help_text='The same date in the Nepali calendar.')
+    date = models.DateField(help_text='The UTC day.')
+    date_np = models.CharField(max_length=13, null=True, blank=True)  # no longer written; dropped in step 4
     counter_start = models.BigIntegerField(null=True, blank=True)
     counter_end = models.BigIntegerField(null=True, blank=True)
     dispenses = models.PositiveIntegerField(default=0)

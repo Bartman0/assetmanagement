@@ -1,4 +1,3 @@
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import FormikValidationError from "components/React/FormikValidationError/FormikValidationError";
 import toast from "components/React/ToastNotifier/ToastNotifier";
@@ -55,7 +54,6 @@ const GeneralInfo = (props: Props) => {
       let response;
       const requestData = {
         ...values,
-        system_date_format: values?.system_date_format?.value,
       };
       if (props.notificationDetails && props.notificationDetails.length > 0) {
         response = await props.updateNotificationsAction(
@@ -103,27 +101,13 @@ const GeneralInfo = (props: Props) => {
                       {t("home:initialDate")}:
                     </label>
 
-                    {props.schemeDetails && props.schemeDetails.system_date_format === "nep" ? (
-                      <>
-                        <NepaliDatePicker
-                          value={values.initial_date}
-                          name="initial_date"
-                          onChange={(e) => {
-                            setFieldValue("initial_date", e);
-                          }}
-                        />
-                      </>
-                    ) : (
-                      <>
-                        <EnglishDatePicker
-                          name="initial_date"
-                          value={values.initial_date}
-                          handleChange={(e) => {
-                            setFieldValue("initial_date", formatDate(e));
-                          }}
-                        />
-                      </>
-                    )}
+                    <EnglishDatePicker
+                      name="initial_date"
+                      value={values.initial_date}
+                      handleChange={(e) => {
+                        setFieldValue("initial_date", formatDate(e));
+                      }}
+                    />
                     <FormikValidationError name="initial_date" errors={errors} touched={touched} />
                   </div>
                 </div>

@@ -183,6 +183,8 @@ All `.py` files compile under Python 3.14 with warnings turned into errors, so t
 
 ### Nepali calendar
 
+> **Superseded** by docs/plan-remove-nepali-calendar.md: the Nepali calendar and nepali-datetime were removed, and migration `config_pannel.0065` is now a no-op. What follows describes the upgrade as it was done.
+
 - **What changed.** nepali-datetime 1.0.7 had outdated calendar data. On 369 days between 1990 and 2040 it gives a Bikram Sambat date one day off from the official calendar, which 1.0.8.5 follows. For example, 1 Shrawan 2082 is 17 July 2025, not 16 July. Most of those days fall in 2024–2027. The ranges that are still to come are **14 January to 12 February 2027**, and 16 December 2030 to 14 January 2031.
 - **The clients use the old calendar.** The React frontend (`src/components/React/Datepicker/Dateconverter.ts`) and the Android app (the `ghadi` date picker, `com.github.xyznaveen:pal` at commit `807b67c758`) carry their own tables. Both agree with 1.0.7 on all 369 days. Both convert a picked date to Bikram Sambat text before sending it, and the server converted it back with the same tables. So the Gregorian dates in the database are the days users picked.
 - **The data migration** (`config_pannel.0065`) therefore keeps the Gregorian dates as they are. It rewrites only the Nepali text stored next to them (`supply_date_np`, `date_np`, `next_action_np`, `maintenance_date_np`) on those 369 days, so it matches what the server now shows. A row is rewritten only if its text is the 1.0.7 date, in any spelling: the Android app sends `2082-4-1`. Anything else is left alone, and the counts are printed. The migration needs nepali-datetime 1.0.8.5 or later in both directions.
@@ -313,7 +315,7 @@ On a test server with a copy of the production database, after its PostgreSQL 18
 
 ### Step 6: rollback (if needed)
 
-First, **with the new image**, reverse the Nepali text: `docker compose run --rm web python manage.py migrate config_pannel 0064`. That needs nepali-datetime 1.0.8.5, which the old image doesn't have. Then redeploy the previous images. The database stays compatible:
+First, **with the new image**, migrate back: `docker compose run --rm web python manage.py migrate config_pannel 0064` (since the Nepali calendar was removed, 0065 is a no-op; rolling back past the removal also needs its migrations reversed, see docs/plan-remove-nepali-calendar.md). Then redeploy the previous images. The database stays compatible:
 - the four `django_celery_beat` migrations change nothing in the tables;
 - Django 3.1 can check the rehashed passwords;
 - our own tables didn't change.

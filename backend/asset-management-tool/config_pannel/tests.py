@@ -27,11 +27,11 @@ class CreateWaterSupplyRecordTests(TestCase):
 	def make_scheme(name):
 		return WaterScheme.objects.create(
 			scheme_name=name, location='Test', tool_start_date=datetime.date(2026, 1, 1),
-			period=1, system_date_format='en')
+			period=1)
 
 	def make_record(self, scheme, date, total_supply):
 		return WaterSupplyRecord.objects.create(
-			water_scheme=scheme, supply_date=date, supply_date_np='2083-08-15',
+			water_scheme=scheme, supply_date=date,
 			total_supply=total_supply, is_daily=True)
 
 	def post(self, **data):
@@ -96,7 +96,7 @@ class TelemetryFieldTests(TestCase):
 	def test_supply_record_source_defaults_to_manual(self):
 		scheme = CreateWaterSupplyRecordTests.make_scheme('Scheme A')
 		record = WaterSupplyRecord.objects.create(
-			water_scheme=scheme, supply_date=datetime.date(2026, 12, 1), supply_date_np='2083-08-15', total_supply=1)
+			water_scheme=scheme, supply_date=datetime.date(2026, 12, 1), total_supply=1)
 		self.assertEqual(record.source, WaterSupplyRecord.Source.MANUAL)
 
 	def test_one_supply_record_per_scheme_and_day(self):
@@ -105,7 +105,7 @@ class TelemetryFieldTests(TestCase):
 		scheme = CreateWaterSupplyRecordTests.make_scheme('Scheme A')
 		other = CreateWaterSupplyRecordTests.make_scheme('Scheme B')
 		day = datetime.date(2026, 12, 1)
-		fields = dict(supply_date=day, supply_date_np='2083-08-15', total_supply=1)
+		fields = dict(supply_date=day, total_supply=1)
 		WaterSupplyRecord.objects.create(water_scheme=scheme, is_daily=True, **fields)
 		WaterSupplyRecord.objects.create(water_scheme=other, is_daily=True, **fields)
 		with self.assertRaises(IntegrityError):
@@ -116,7 +116,7 @@ class TelemetryFieldTests(TestCase):
 
 		form = WaterSchemeForm(data={
 			'scheme_name': 'Scheme C', 'location': 'Test', 'tool_start_date': '2026-01-01', 'period': 1,
-			'system_date_format': 'en', 'daily_target': 0, 'currency': 'Rs', 'timezone': 'Asia/Kathmandu'})
+			'daily_target': 0, 'currency': 'Rs', 'timezone': 'Asia/Kathmandu'})
 		self.assertTrue(form.is_valid(), form.errors)
 		self.assertEqual(str(form.save().timezone), 'Asia/Kathmandu')
 
@@ -164,8 +164,8 @@ class SupplyRecordConstraintMigrationTests(MigrationTestCase):
 		Record = apps.get_model('config_pannel', 'WaterSupplyRecord')
 		scheme = Scheme.objects.create(
 			scheme_name='Scheme A', slug='scheme-a', location='Test',
-			tool_start_date=datetime.date(2026, 1, 1), period=1, system_date_format='en')
-		fields = dict(water_scheme=scheme, supply_date=datetime.date(2026, 12, 1), supply_date_np='2083-08-15')
+			tool_start_date=datetime.date(2026, 1, 1), period=1)
+		fields = dict(water_scheme=scheme, supply_date=datetime.date(2026, 12, 1))
 		keep = Record.objects.create(total_supply=1, is_daily=True, **fields)
 		extra = Record.objects.create(total_supply=2, is_daily=False, **fields)
 
@@ -175,38 +175,3 @@ class SupplyRecordConstraintMigrationTests(MigrationTestCase):
 		extra.delete()
 		self.migrate(self.after)
 		self.assertTrue(Record.objects.filter(pk=keep.pk).exists())
-
-
-class NepaliTextMigrationTests(MigrationTestCase):
-	"""Migration 0065 rewrites stored Nepali text from the 1.0.7 calendar to the current one."""
-
-	before = [('config_pannel', '0064_supply_record_one_per_scheme_day')]
-	after = [('config_pannel', '0065_nepali_text_for_new_calendar')]
-
-	def test_rewrites_only_old_calendar_text_and_reverses(self):
-		apps = self.migrate(self.before)
-		Scheme = apps.get_model('config_pannel', 'WaterScheme')
-		Record = apps.get_model('config_pannel', 'WaterSupplyRecord')
-		scheme = Scheme.objects.create(
-			scheme_name='Scheme N', slug='scheme-n', location='Test',
-			tool_start_date=datetime.date(2025, 1, 1), period=1, system_date_format='nep')
-
-		def record(day, text):
-			return Record.objects.create(water_scheme=scheme, supply_date=day, supply_date_np=text,
-										 total_supply=1, is_daily=True).pk
-
-		shifted = record(datetime.date(2025, 7, 16), '2082-4-1')       # 1.0.7 text, as the Android app spells it
-		month_end = record(datetime.date(2025, 8, 16), '2082-04-32')   # a date the new calendar does not have
-		by_hand = record(datetime.date(2025, 7, 17), 'not a date')     # unexpected text: left alone
-		unaffected = record(datetime.date(2025, 9, 1), '2082-5-16')    # both calendars agree on this day
-
-		def texts():
-			return dict(Record.objects.values_list('pk', 'supply_date_np'))
-
-		self.migrate(self.after)
-		self.assertEqual(texts(), {shifted: '2082-03-32', month_end: '2082-04-31',
-								   by_hand: 'not a date', unaffected: '2082-5-16'})
-
-		self.migrate(self.before)
-		self.assertEqual(texts(), {shifted: '2082-04-01', month_end: '2082-04-32',
-								   by_hand: 'not a date', unaffected: '2082-5-16'})

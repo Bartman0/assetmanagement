@@ -10,6 +10,7 @@ import { getWaterSchemeDetailsAction } from "store/modules/waterScheme/waterSche
 import { getWaterSupplyScheduleAction } from "store/modules/waterSupplySchedule/getWaterSupplySchedule";
 import { getWaterTarrifsAction } from "store/modules/waterTarrifs/getWaterTarrifs";
 import { RootState } from "store/root-reducer";
+import formatDate from "utils/utilsFunction/date-converter";
 import IncomeExpend from "./IncomeExpend";
 import Maintainance from "./Maintainance";
 import Tariff from "./Tariff";
@@ -213,9 +214,7 @@ const HomeMain = (props: Iprops) => {
                 <h6>{t("home:builtDate")}: </h6>
                 <span>
                   <p>
-                    {getNumberByLanguage(
-                      new Date(props.waterSchemeDetails?.system_built_date)?.toLocaleDateString()
-                    )}
+                    {getNumberByLanguage(formatDate(props.waterSchemeDetails?.system_built_date))}
                   </p>
                 </span>
               </div>

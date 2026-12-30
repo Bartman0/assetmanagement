@@ -49,8 +49,7 @@ data class LoginResponse(
     @SerializedName("water_scheme_slug") val waterSchemeSlug: String,
     @SerializedName("name") val name: String,
     @SerializedName("phone_number") val number: String,
-    @SerializedName("user_lang") val userLang:String,
-    @SerializedName("system_date_format") val sysDateFormat:String
+    @SerializedName("user_lang") val userLang:String
 
 )
 data class YearIntervalResponse(

@@ -16,9 +16,6 @@ export { DAYS_OPTIONS }
 export const ENG_MONTHS_IN_ENG = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 export const ENG_MONTHS_IN_NEP = ["जनवरी", "फेब्रुअरी", "मार्च", "अप्रिल", "मे", "जुन", "जुलाई", "अगस्त", "सेप्टेम्बर", "अक्टोबर", "नोवेम्बर ", "डिसेम्बर"]
 
-export const NEP_MONTHS_IN_NEP = ["बैशाख", "जेठ", "असार", "श्रावण", "भदौ", "आश्विन", "कार्तिक", "मंसिर", "पुष", "माघ", "फागुन", "चैत्र"]
-export const NEP_MONTHS_IN_ENG = ["Baisakh", "Jestha", "Ashar", "Shrawan", "Bhadra", "Ashoj", "Kartik", "Mangshir", "Poush", "Magh", "Falgun", "Chaitra"]
-
 export const ENG_NEP_NUMBERS = {
     "1": "१",
     "2": "२",
@@ -29,7 +26,7 @@ export const ENG_NEP_NUMBERS = {
     "7": "७",
     "8": "८",
     "9": "९",
-    "0": "o",
+    "0": "०",
     "-": "-",
     "_": "_",
     ",": ",",
@@ -61,11 +58,6 @@ export const NEP_ENG_NUMBERS = {
     
 }
 
-
-export const SYSTEM_DATE_FORMAT_OPTIONS = [
-    { label: 'NEP', value: "nep" },
-    { label: 'EN', value: "en" },
-]
 
 export const EXPENSE_CATTEGORY = [
     { label: 'Income', value: "Income" },

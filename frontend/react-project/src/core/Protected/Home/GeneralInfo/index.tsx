@@ -1,13 +1,10 @@
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import FormikValidationError from "components/React/FormikValidationError/FormikValidationError";
-import { default as StyledSelect } from "components/React/StyledSelect/CreatableSelect";
 import toast from "components/React/ToastNotifier/ToastNotifier";
 import Button from "components/UI/Forms/Buttons";
 import { GeneralCard } from "components/UI/GeneralCard";
 import GeneralModal from "components/UI/GeneralModal";
 import TooltipLabel from "components/UI/TooltipLabel";
-import { SYSTEM_DATE_FORMAT_OPTIONS } from "constants/constants";
 import { useFormik } from "formik";
 import { getNumberByLanguage } from "i18n/i18n";
 import React, { useState } from "react";
@@ -32,6 +29,7 @@ const GeneralInfo = (props: Props) => {
     useState<typeof generalInfoInitialValues>(generalInfoInitialValues);
 
   const userDetails = useSelector((state: RootState) => state.userDetails);
+  const language = useSelector((state: RootState) => state.i18nextData.languageType);
 
   const waterSchemeDetails = useSelector(
     (state: RootState) => state.waterSchemeData.waterSchemeDetailsData.data
@@ -41,7 +39,6 @@ const GeneralInfo = (props: Props) => {
     values,
     errors,
     touched,
-    setFieldTouched,
     setFieldValue,
     handleChange,
     handleBlur,
@@ -53,7 +50,6 @@ const GeneralInfo = (props: Props) => {
     onSubmit: async (values: any) => {
       const requestData = {
         ...values,
-        system_date_format: values?.system_date_format?.value,
       };
 
       for (const key in requestData) {
@@ -65,7 +61,7 @@ const GeneralInfo = (props: Props) => {
       }
 
       let res: any = await props.updateWaterSchemeDetailsAction(
-        waterSchemeDetails?.system_date_format,
+        language,
         waterSchemeDetails?.slug,
         requestData
       );
@@ -101,11 +97,7 @@ const GeneralInfo = (props: Props) => {
         water_source: waterSchemeDetails?.water_source,
         daily_target: "" + waterSchemeDetails?.daily_target,
         period: "" + waterSchemeDetails?.period || "",
-        system_date_format:
-          SYSTEM_DATE_FORMAT_OPTIONS?.find(
-            (item) => item.value === waterSchemeDetails?.system_date_format
-          ) || (null as any),
-        tool_start_date: waterSchemeDetails?.tool_start_date,
+        tool_start_date: formatDate(waterSchemeDetails?.tool_start_date),
       });
     }
   }, [waterSchemeDetails]);
@@ -145,9 +137,7 @@ keeping or in any financial projection.`}
           /> */}
         </h6>
         <p className="desc">
-          {getNumberByLanguage(
-            new Date(waterSchemeDetails?.system_built_date)?.toLocaleDateString()
-          )}
+          {getNumberByLanguage(formatDate(waterSchemeDetails?.system_built_date))}
         </p>
       </div>
 
@@ -285,31 +275,6 @@ keeping or in any financial projection.`}
             <div className="col-lg-4">
               <div className="form-group ">
                 <label htmlFor="" className="mr-1">
-                  {t("home:systemDateFormat")}{" "}
-                  <TooltipLabel
-                    id={"systemDateFormat"}
-                    text={t("home:sdf")}
-                  />
-                  :
-                </label>
-
-                <StyledSelect
-                  name="system_date_format"
-                  value={values?.system_date_format}
-                  options={SYSTEM_DATE_FORMAT_OPTIONS}
-                  onChange={({ name, value }) => {
-                    setFieldValue(name, value);
-                  }}
-                  onBlur={() => {
-                    setFieldTouched("system_date_format", true);
-                  }}
-                />
-                <FormikValidationError name="location" errors={errors} touched={touched} />
-              </div>
-            </div>
-            <div className="col-lg-4">
-              <div className="form-group ">
-                <label htmlFor="" className="mr-1">
                   {t("home:systemBuiltDate")}{" "}
                   <TooltipLabel
                     id={"sbdate"}
@@ -318,27 +283,13 @@ keeping or in any financial projection.`}
                   :
                 </label>
 
-                {values.system_date_format?.value === "nep" ? (
-                  <>
-                    <NepaliDatePicker
-                      value={values.system_built_date}
-                      name="system_built_date"
-                      onChange={(e) => {
-                        setFieldValue("system_built_date", e);
-                      }}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <EnglishDatePicker
+                <EnglishDatePicker
                       name="system_built_date"
                       value={values.system_built_date}
                       handleChange={(e) => {
                         setFieldValue("system_built_date", formatDate(e));
                       }}
                     />
-                  </>
-                )}
                 <FormikValidationError name="system_built_date" errors={errors} touched={touched} />
               </div>
             </div>
@@ -389,27 +340,13 @@ keeping or in any financial projection.`}
                   :
                 </label>
 
-                {values.system_date_format?.value === "nep" ? (
-                  <>
-                    <NepaliDatePicker
-                      value={values.tool_start_date}
-                      name="tool_start_date"
-                      onChange={(e) => {
-                        setFieldValue("tool_start_date", e);
-                      }}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <EnglishDatePicker
+                <EnglishDatePicker
                       name="tool_start_date"
                       value={values.tool_start_date}
                       handleChange={(e) => {
                         setFieldValue("tool_start_date", formatDate(e));
                       }}
                     />
-                  </>
-                )}
                 <FormikValidationError name="location" errors={errors} touched={touched} />
               </div>
             </div>

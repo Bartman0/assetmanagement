@@ -48,7 +48,6 @@ object Versions {
     const val material = "1.5.0-alpha01"
      const val dataStoreVersion = "1.0.0"
     const val lifecycle = "2.4.0-alpha03"
-    const val nepaliDatePicker = "807b67c758"
 
     const val room = "2.4.0-alpha04"
 

@@ -1,7 +1,6 @@
 import re
 from django.utils.text import slugify
 import datetime
-import nepali_datetime
 import calendar
 
 def get_unique_slug(model_instance, slugable_field_name, slug_field_name):
@@ -62,17 +61,4 @@ def get_week_day():
     start_week = date - datetime.timedelta(date.weekday())
     end_week = start_week + datetime.timedelta(7)
     return {'start':start_week,'end':end_week}
-
-def nep_to_eng_full_date(nep_full_date):
-    '''Takes input as nepali date(B.S) and conver to english date(A.D)'''
-    date_list = nep_full_date.split('-')
-    full_eng_date = nepali_datetime.date(int(date_list[0]), int(date_list[1]), int(date_list[2])).to_datetime_date()
-    return full_eng_date
-
-from datetime import datetime
-
-def convert_to_nepali_full_date(date_en):
-    date = datetime.strptime(str(date_en), '%Y-%m-%d').date()
-    date = str(nepali_datetime.date.from_datetime_date(date))
-    return date
 

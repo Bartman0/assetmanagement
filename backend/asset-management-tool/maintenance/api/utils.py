@@ -1,6 +1,5 @@
 import datetime
 import calendar
-import nepali_datetime
 
 def str_to_datetime(date):
     '''Return date by converting str date'''
@@ -37,41 +36,15 @@ def add_year(startDate, num_year):
 	endDate = startDate.replace(startDate.year + num_year)
 	return endDate
 
-def add_nep_month(nep_date, interval):
-    import nepali_datetime
-    date_list = str(nep_date).split('-')
-    month = int(interval) + int(date_list[1])
-    if month > 12:
-        month = 12
-    date_nep =  nepali_datetime.date(int(date_list[0]), month, int(date_list[2]))
-    return date_nep
-
-
-def add_nep_year(nep_date, interval):
-    import nepali_datetime
-    date_list = str(nep_date).split('-')
-    year = int(date_list[0]) + int(interval)
-    date_nep =  nepali_datetime.date(year,int(date_list[1]),int(date_list[2]))
-    return date_nep
-
-
-def add_month_to_date(date,month, date_format):
-    from datetime import datetime, timedelta
+def add_month_to_date(date, month):
     from dateutil.relativedelta import relativedelta
-    date_after_month = date + relativedelta(months=month)
-    if date_format == 'nep':
-        return nepali_datetime.date.from_datetime_date(date_after_month)
-    return date_after_month
+    return date + relativedelta(months=month)
 
-def add_days_to_date(date,days,date_format):
+def add_days_to_date(date, days):
     from datetime import datetime, timedelta
-    from dateutil.relativedelta import relativedelta
 
     date = datetime.strptime(str(date), "%Y-%m-%d")
-    date_days = date + timedelta(days=days)
-    if date_format == 'nep':
-        return nepali_datetime.date.from_datetime_date(date_days.date())
-    return date_days.date()
+    return (date + timedelta(days=days)).date()
 
 
 from io import BytesIO

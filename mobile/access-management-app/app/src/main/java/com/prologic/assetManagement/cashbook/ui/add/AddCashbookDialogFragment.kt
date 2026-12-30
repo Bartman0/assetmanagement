@@ -53,10 +53,6 @@ import com.prologic.assetManagement.cashbook.data.CashbookType
 import com.prologic.assetManagement.network.ResponseWrapper
 import com.prologic.assetManagement.util.*
 import dagger.hilt.android.AndroidEntryPoint
-import np.com.naveenniraula.ghadi.Pal
-import np.com.naveenniraula.ghadi.data.GhadiResult
-import np.com.naveenniraula.ghadi.listeners.DatePickCompleteListener
-import np.com.naveenniraula.ghadi.ui.CalendarDialogFragment
 import timber.log.Timber
 import java.util.*
 import android.widget.TextView

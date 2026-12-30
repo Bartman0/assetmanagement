@@ -1,6 +1,6 @@
 import GeneralChart from "components/UI/Charts/General";
 import CustomCheckBox from "components/UI/CustomCheckbox";
-import { getFiscalYearData, getMonthByLanguageAndScheme, getNumberByLanguage } from "i18n/i18n";
+import { getFiscalYearData, getMonthName, getNumberByLanguage } from "i18n/i18n";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
@@ -42,7 +42,7 @@ interface Props extends PropsFromRedux {
 const LineChartThisYear = (props: Props) => {
   const { selected, setSelected } = props;
   
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [chartData, setChartData] = useState<ChartDataType>();
   
   const [seriesData, setSeriesData] = useState<SeriesConfig[]>();
@@ -92,12 +92,9 @@ const LineChartThisYear = (props: Props) => {
   
   useEffect(() => {
     if (props.schemeDetails && props.intervalData) {
-      const fiscalYearArray = getFiscalYearData(
-        props.intervalData,
-        props.schemeDetails?.system_date_format
-      );
+      const fiscalYearArray = getFiscalYearData(props.intervalData);
 
-      const filterBasedOnkey = (array: any, monthKey: string, key: string, value: string) => {
+      const filterBasedOnkey = (array: any, monthKey: string, key: string, value: string): any[] => {
         return fiscalYearArray?.map((item) => {
           const findValue =
             array &&
@@ -114,7 +111,7 @@ const LineChartThisYear = (props: Props) => {
           
           const newData: ChartDataType = {
             years: fiscalYearArray?.map((item) => {
-              return getMonthByLanguageAndScheme(item, props.schemeDetails?.system_date_format);
+              return getMonthName(item, i18n.language);
             }),
             
         actual_cf: filterBasedOnkey(
@@ -148,6 +145,7 @@ const LineChartThisYear = (props: Props) => {
     props.expenseCF,
     props.schemeDetails,
     props.intervalData,
+    i18n.language,
   ]);
 
   const handleSelect = (name: string) => {

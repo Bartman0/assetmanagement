@@ -1,6 +1,6 @@
 import os
 from celery import Celery
-import nepali_datetime
+from asset_management_system.utils import english_to_nepali_converter
 import datetime
 from django.db.models import Q
 
@@ -54,7 +54,7 @@ def income_notify(self):
                     if last_income:
                         dt = datetime.date(last_income.created_at.year,last_income.created_at.month,last_income.created_at.day)
                         message = 'Your Last income was added in '+ str(dt)#str(humanize.naturalday(last_income.created_at)) + '.'
-                        message_np = 'पछिल्लो समय तपाईंले राख्नु भएको आय मिति '+ str(nepali_datetime.date.from_datetime_date(dt))
+                        message_np = 'पछिल्लो समय तपाईंले राख्नु भएको आय मिति '+ english_to_nepali_converter(str(dt))
                     else:
                         message = 'You have not added any income record.'
                         message_np = 'तपाईंले पछिल्लो आय थप्नु भएको छैन'
@@ -96,7 +96,7 @@ def expense_notify(self):
                     if last_expense:
                         dt = datetime.date(last_expense.created_at.year,last_expense.created_at.month,last_expense.created_at.day)
                         message = 'Your Last expenditure was added in '+ str(dt)#str(humanize.naturalday(last_income.created_at)) + '.'
-                        message_np = 'पछिल्लो समय तपाईंले राख्नु भएको खर्च मिति'+ str(nepali_datetime.date.from_datetime_date(dt))
+                        message_np = 'पछिल्लो समय तपाईंले राख्नु भएको खर्च मिति'+ english_to_nepali_converter(str(dt))
                     else:
                         message = 'You have not added any expenditure record.'
                         message_np = 'तपाईंले पछिल्लो खर्च थप्नु भएको छैन'
@@ -136,7 +136,7 @@ def supply_record_notify(self):
                     if data:
                         dt = datetime.date(data.created_at.year,data.created_at.month,data.created_at.day)
                         message = 'Your Last water supply record was added in '+ str(dt)#str(humanize.naturalday(last_income.created_at)) + '.'
-                        message_np = 'पछिल्लो समय तपाईंले राख्नु भएको पानी वितरण मिति'+ str(nepali_datetime.date.from_datetime_date(dt))
+                        message_np = 'पछिल्लो समय तपाईंले राख्नु भएको पानी वितरण मिति'+ english_to_nepali_converter(str(dt))
                     else:
                         message = 'You have not added any water supply record.'
                         message_np = 'तपाईंले कुनै पनि पानी आपूर्ति रेकर्ड थप्नु भएको छैन'
@@ -176,7 +176,7 @@ def test_result_notify(self):
                     if data:
                         dt = datetime.date(data.created_at.year,data.created_at.month,data.created_at.day)
                         message = 'Your Last water supply record was added in '+ str(dt)#str(humanize.naturalday(last_income.created_at)) + '.'
-                        message_np = 'पछिल्लो समय तपाईंले राख्नु भएको पानी परीक्षण परिणाम मिति'+ str(nepali_datetime.date.from_datetime_date(dt))
+                        message_np = 'पछिल्लो समय तपाईंले राख्नु भएको पानी परीक्षण परिणाम मिति'+ english_to_nepali_converter(str(dt))
                     else:
                         message = 'You have not added any water supply record.'
                         message_np = 'तपाईंले कुनै पनि पानी परीक्षण परिणाम थप्नु भएको छैन'
@@ -219,7 +219,7 @@ def alert_caretaker_for_maintenance_log_creation(self):
                 if total_logs >=1:
                     for logs in range(total_logs):
                         data = {}
-                        next_action = str(add_month_to_date(str_to_datetime(next_add_action), maintenance_interval, 'en'))
+                        next_action = str(add_month_to_date(str_to_datetime(next_add_action), maintenance_interval))
                         next_add_action=next_action.to_datetime_date()
                         data['next_action'] = next_action
                         # data['next_action'] = str(add_months(next_action,next_action_month_interval))
@@ -240,7 +240,7 @@ def alert_caretaker_for_maintenance_log_creation(self):
                 if total_logs >=1:
                     for logs in range(total_logs):
                         data = {}
-                        next_action = str(add_days_to_date(str_to_datetime(next_add_action),maintenance_interval,'en'))
+                        next_action = str(add_days_to_date(str_to_datetime(next_add_action),maintenance_interval))
                         next_add_action=next_action.to_datetime_date()
                         data['next_action'] = next_action
                         # data['next_action'] = str(add_months(next_action,next_action_month_interval))
@@ -270,7 +270,7 @@ def alert_caretaker_for_maintenance_log_creation(self):
                 a = tod - previous
                 b= tod + after
                 tod_dt = datetime.date(tod.created_at.year,tod.created_at.month,tod.created_at.day)
-                tod_np=str(nepali_datetime.date.from_datetime_date(tod_dt))
+                tod_np=english_to_nepali_converter(str(tod_dt))
                 
                 title = 'Reminder to add Next Maintenance record'
                 title_np = 'अर्को मर्मतसम्भार'

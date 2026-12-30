@@ -1,6 +1,6 @@
 import GeneralChart from "components/UI/Charts/General";
 import CustomCheckBox from "components/UI/CustomCheckbox";
-import { getFiscalYearData, getMonthByLanguageAndScheme } from "i18n/i18n";
+import { getFiscalYearData, getMonthName } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
@@ -39,7 +39,7 @@ interface Props extends PropsFromRedux {
 }
 
 const LineChart = (props: Props) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [chartData, setChartData] = useState<ChartDataType>();
 
   const [seriesData, setSeriesData] = useState<SeriesConfig[]>();
@@ -52,14 +52,11 @@ const LineChart = (props: Props) => {
 
   useEffect(() => {
     if (props.intervalData && props.waterSupplyData) {
-      const fiscalYearArray = getFiscalYearData(
-        props.intervalData,
-        props.schemeDetails?.system_date_format
-      );
+      const fiscalYearArray = getFiscalYearData(props.intervalData);
 
       const newData: ChartDataType = {
         xAxis: fiscalYearArray?.map((item) => {
-          return getMonthByLanguageAndScheme(item, props.schemeDetails?.system_date_format);
+          return getMonthName(item, i18n.language);
         }),
         
         total_supply_avg: fiscalYearArray?.map((item) => {
@@ -110,7 +107,7 @@ const LineChart = (props: Props) => {
 
       setChartData(newData);
     }
-  }, [props.waterSupplyData, props.schemeDetails, props.intervalData]);
+  }, [props.waterSupplyData, props.schemeDetails, props.intervalData, i18n.language]);
 
   const handleSelect = (name: string) => {
     if (selected?.includes(name)) {

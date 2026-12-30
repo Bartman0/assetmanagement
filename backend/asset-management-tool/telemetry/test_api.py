@@ -1,7 +1,6 @@
 import datetime
 import uuid
 
-import nepali_datetime
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
@@ -23,8 +22,8 @@ def make_user(scheme, username):
     return Users.objects.create(username=username, name=username, water_scheme=scheme)
 
 
-def local_today(scheme):
-    return timezone.localtime(timezone.now(), scheme.timezone).date()
+def utc_today():
+    return timezone.now().astimezone(UTC).date()
 
 
 def add_reading(device, name, value, event_at):
@@ -109,8 +108,8 @@ class DeviceListTests(ApiTestCase):
         for name, value in (('bat', 3.91), ('solar', 4.2), ('rssi', -85), ('lat', 27.6), ('lon', 85.5)):
             add_latest(self.tap_a, name, value)
         add_latest(self.tap_a, 'tach', 1234)
-        DailyUsage.objects.create(device=self.tap_a, date=local_today(self.scheme_a), date_np='x', dispenses=12, litres=240)
-        DailyUsage.objects.create(device=self.tap_a, date=local_today(self.scheme_a) - D, date_np='x', dispenses=99, litres=1980)
+        DailyUsage.objects.create(device=self.tap_a, date=utc_today(), dispenses=12, litres=240)
+        DailyUsage.objects.create(device=self.tap_a, date=utc_today() - D, dispenses=99, litres=1980)
 
         [tap] = self.ok('/devices/')
         self.assertEqual(tap['name'], 'Tap at school')
@@ -171,10 +170,10 @@ class DeviceListTests(ApiTestCase):
 class DailyUsageTests(ApiTestCase):
     def setUp(self):
         super().setUp()
-        self.today = local_today(self.scheme_a)
+        self.today = utc_today()
         for days_ago in range(40):
             date = self.today - days_ago * D
-            DailyUsage.objects.create(device=self.tap_a, date=date, date_np=f'np-{days_ago}', dispenses=days_ago,
+            DailyUsage.objects.create(device=self.tap_a, date=date, dispenses=days_ago,
                                       litres=days_ago * 20, complete=True)
         self.path = f'/devices/{self.tap_a.device_id}/daily/'
 
@@ -182,17 +181,10 @@ class DailyUsageTests(ApiTestCase):
         rows = self.ok(self.path)
         self.assertEqual(len(rows), 30)
         self.assertEqual((rows[0]['date'], rows[-1]['date']), (str(self.today - 29 * D), str(self.today)))
-        self.assertEqual(set(rows[0]), {'date', 'date_np', 'dispenses', 'litres', 'complete', 'counter_start', 'counter_end'})
+        self.assertEqual(set(rows[0]), {'date', 'dispenses', 'litres', 'complete', 'counter_start', 'counter_end'})
 
     def test_date_range(self):
         rows = self.ok(self.path, date_from=str(self.today - 3 * D), date_to=str(self.today - 2 * D))
-        self.assertEqual([r['dispenses'] for r in rows], [3, 2])
-
-    def test_nepali_dates_for_nep_schemes(self):
-        WaterScheme.objects.filter(pk=self.scheme_a.pk).update(system_date_format='nep')
-        date_from = nepali_datetime.date.from_datetime_date(self.today - 3 * D)
-        date_to = nepali_datetime.date.from_datetime_date(self.today - 2 * D)
-        rows = self.ok(self.path, date_from=str(date_from), date_to=str(date_to))
         self.assertEqual([r['dispenses'] for r in rows], [3, 2])
 
     def test_bad_dates_are_rejected(self):
@@ -218,15 +210,15 @@ class ReadingTests(ApiTestCase):
                          {'event_at', 'kind', 'name', 'value', 'value_text', 'event_at_source', 'delayed'})
         self.assertEqual(self.ok(self.path)['count'], 3)
 
-    def test_days_are_the_schemes_local_days(self):
-        # Asia/Kathmandu is UTC+5:45: 2026-12-28 18:15 UTC is 2026-12-29 00:00 local.
-        inside = [datetime.datetime(2026, 12, 28, 18, 15, tzinfo=UTC), datetime.datetime(2026, 12, 29, 18, 14, tzinfo=UTC)]
-        outside = [datetime.datetime(2026, 12, 28, 18, 14, tzinfo=UTC), datetime.datetime(2026, 12, 29, 18, 15, tzinfo=UTC)]
+    def test_days_are_utc_days(self):
+        # Also for a scheme in Asia/Kathmandu (UTC+5:45): the scheme's time zone plays no part.
+        inside = [datetime.datetime(2026, 12, 29, 0, 0, tzinfo=UTC), datetime.datetime(2026, 12, 29, 23, 59, tzinfo=UTC)]
+        outside = [datetime.datetime(2026, 12, 28, 23, 59, tzinfo=UTC), datetime.datetime(2026, 12, 30, 0, 0, tzinfo=UTC)]
         for at in inside + outside:
             add_reading(self.tap_a, 'bat', 3.9, at)
         page = self.ok(self.path, date_from='2026-12-29', date_to='2026-12-29')
         self.assertEqual([r['event_at'] for r in page['results']],
-                         ['2026-12-28T18:15:00Z', '2026-12-29T18:14:00Z'])
+                         ['2026-12-29T00:00:00Z', '2026-12-29T23:59:00Z'])
 
     def test_default_is_the_last_7_days(self):
         add_reading(self.tap_a, 'bat', 3.9, self.now - 3 * D)

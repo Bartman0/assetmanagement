@@ -43,9 +43,6 @@ import com.prologic.assetManagement.network.ResponseWrapper
 import com.prologic.assetManagement.service.data.SupplyBelt
 import com.prologic.assetManagement.util.*
 import dagger.hilt.android.AndroidEntryPoint
-import np.com.naveenniraula.ghadi.Pal
-import np.com.naveenniraula.ghadi.data.GhadiResult
-import np.com.naveenniraula.ghadi.listeners.DatePickCompleteListener
 import java.util.*
 
 

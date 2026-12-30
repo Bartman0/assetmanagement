@@ -1,5 +1,5 @@
 import GeneralChart from "components/UI/Charts/General";
-import { getFiscalYearData, getMonthByLanguageAndScheme, getNumberByLanguage } from "i18n/i18n";
+import { getFiscalYearData, getMonthName, getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { connect, ConnectedProps } from "react-redux";
 import { RootState } from "store/root-reducer";
@@ -10,7 +10,7 @@ interface Props extends PropsFromRedux {}
 
 const IncomeExpendGraphThisYear = (props: Props) => {
   const { incomeExpenseData } = props;
-  const { t } = useTranslation(["home"]);
+  const { t, i18n } = useTranslation(["home"]);
 
   const [months, setMonths] = useState<(string | number)[]>([]);
   const [income, setIncome] = useState<(string | number)[]>([]);
@@ -18,13 +18,10 @@ const IncomeExpendGraphThisYear = (props: Props) => {
 
   useEffect(() => {
     if (incomeExpenseData && props.intervalData) {
-      const fiscalYearArray = getFiscalYearData(
-        props.intervalData,
-        props.schemeDetails?.system_date_format
-      );
+      const fiscalYearArray = getFiscalYearData(props.intervalData);
 
       const yearArray = fiscalYearArray?.map((item) => {
-        return getMonthByLanguageAndScheme(item, props.schemeDetails?.system_date_format);
+        return getMonthName(item, i18n.language);
       });
 
       const incomeArray = fiscalYearArray?.map((item) => {
@@ -51,7 +48,7 @@ const IncomeExpendGraphThisYear = (props: Props) => {
       setIncome(incomeArray || []);
       setExpense(expenseArray || []);
     }
-  }, [incomeExpenseData, props.intervalData]);
+  }, [incomeExpenseData, props.intervalData, i18n.language]);
 
   return (
     <>

@@ -10,7 +10,6 @@ import { updateOtherExpensesAction } from "store/modules/otherExpenses/updateOth
 import { getOtherExpensesAction } from "store/modules/otherExpenses/getOtherExpenses";
 import * as Yup from "yup";
 import { useTranslation } from "react-i18next";
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
 import formatDate from "utils/utilsFunction/date-converter";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import StyledSelect from "components/React/StyledSelect/StyledSelect";
@@ -123,29 +122,14 @@ const OtherExpenseForm = (props: Props) => {
               <TooltipLabel id={"apd"} text={t("home:appdate")} />:
             </label>
 
-            {props.scheme?.system_date_format === "nep" ? (
-              <>
-                <NepaliDatePicker
-                  value={values.apply_date}
-                  name="apply_date"
-                  id="neDate"
-                  onChange={(e) => {
-                    setFieldValue("apply_date", e);
-                  }}
-                />
-              </>
-            ) : (
-              <>
-                <EnglishDatePicker
-                  name="apply_date"
-                  value={values.apply_date}
-                  id= "enDate"
-                  handleChange={(e) => {
-                    setFieldValue("apply_date", formatDate(e));
-                  }}
-                />
-              </>
-            )}
+            <EnglishDatePicker
+              name="apply_date"
+              value={values.apply_date}
+              id= "enDate"
+              handleChange={(e) => {
+                setFieldValue("apply_date", formatDate(e));
+              }}
+            />
             <FormikValidationError name="date" errors={errors} touched={touched} />
           </div>
         </div>

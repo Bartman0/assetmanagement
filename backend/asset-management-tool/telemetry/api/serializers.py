@@ -23,7 +23,7 @@ class DeviceSerializer(serializers.Serializer):
     lat = serializers.SerializerMethodField()
     lon = serializers.SerializerMethodField()
     dispenses_today = serializers.SerializerMethodField(
-        help_text="Tokens dispensed so far today in the scheme's time zone; null until the daily rollup has run.")
+        help_text="Tokens dispensed so far today (UTC day); null until the daily rollup has run.")
     litres_today = serializers.SerializerMethodField(help_text='Litres so far today; null until the daily rollup has run.')
 
     def get_name(self, device):
@@ -69,7 +69,7 @@ class DeviceSerializer(serializers.Serializer):
 class DailyUsageSerializer(serializers.ModelSerializer):
     class Meta:
         model = DailyUsage
-        fields = ['date', 'date_np', 'dispenses', 'litres', 'complete', 'counter_start', 'counter_end']
+        fields = ['date', 'dispenses', 'litres', 'complete', 'counter_start', 'counter_end']
 
 
 class ReadingSerializer(serializers.ModelSerializer):

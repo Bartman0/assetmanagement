@@ -23,17 +23,13 @@
 
 package com.prologic.assetManagement.cashbook.data
 
-import com.prologic.assetManagement.AssetManagementApp
-import com.prologic.assetManagement.auth.data.LANGUAGE
-import com.prologic.assetManagement.util.getServerDateFormat
-import java.util.*
 
 fun CashbookCategoryRes.toCashbookCategory() = CashbookCategory(
     id, name
 )
 
 fun getEmptyCashbook(id:String,cashbookType: CashbookType, date: String) = Cashbook(
-    id, "", "---------", "------", "", "", date, true, null, cashbookType,
+    id, "", "---------", "------", "", date, true, null, cashbookType,
     CashbookCategory("-1", "---")
 
 )
@@ -41,8 +37,8 @@ fun getEmptyCashbook(id:String,cashbookType: CashbookType, date: String) = Cashb
 fun CashbookResponse.toCashbook(cashbookType: CashbookType, isWeek: Boolean) = Cashbook(
     id, date, title,
     incomeAmount,
-    waterSupplied, dateNep,
-    if (AssetManagementApp.sysLanguage == LANGUAGE.ENGLISH) date else dateNep,
+    waterSupplied,
+    date,
     isWeek,
     null,
     cashbookType,
@@ -60,8 +56,7 @@ fun AddCashbookResponse.toCashbook(
     title,
     amount,
     waterSupplied,
-    dateNep,
-    if (AssetManagementApp.sysLanguage == LANGUAGE.ENGLISH) date else dateNep,
+    date,
     isWeek ?: false,
     null,
     cashbookType,

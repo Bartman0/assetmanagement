@@ -168,10 +168,7 @@ class LoginFragment : Fragment() {
                 when (it) {
                     is ResponseWrapper.Success -> {
                         val preferredLang = LocaleUtil.getLanguageFromLangCode(it.value.loginResponse.userLang)
-                        val sysLang = LocaleUtil.getLanguageFromLangCode(it.value.loginResponse.sysDateFormat)
                         storage.setPreferredLocale(preferredLang)
-                        storage.setSysLocale(sysLang)
-                        AssetManagementApp.sysLanguage = sysLang
                         AssetManagementApp.userPreference = preferredLang
 
 

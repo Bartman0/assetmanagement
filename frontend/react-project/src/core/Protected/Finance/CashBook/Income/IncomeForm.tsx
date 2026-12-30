@@ -1,4 +1,3 @@
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import FormikValidationError from "components/React/FormikValidationError/FormikValidationError";
 import StyledSelect from "components/React/StyledSelect/StyledSelect";
@@ -132,9 +131,9 @@ const IncomeForm = (props: Props) => {
           props.language,
           props.schemeSlug,
           props.activeDate?.split("-")[0] ||
-            getDefaultDate(props.scheme?.system_date_format)?.split("-")[0],
+            getDefaultDate()?.split("-")[0],
           props.activeDate?.split("-")[1] ||
-            getDefaultDate(props.scheme?.system_date_format)?.split("-")[1]
+            getDefaultDate()?.split("-")[1]
         );
       } else {
         const errors = Object.values(res.data)?.map((item: any) => {
@@ -182,27 +181,13 @@ const IncomeForm = (props: Props) => {
                 {t("finance:date")} :
               </label>
 
-              {props.scheme?.system_date_format === "nep" ? (
-                <>
-                  <NepaliDatePicker
-                    value={values.date}
-                    name="date"
-                    onChange={(e) => {
-                      setFieldValue("date", e);
-                    }}
-                  />
-                </>
-              ) : (
-                <>
-                  <EnglishDatePicker
-                    name="date"
-                    value={values.date}
-                    handleChange={(e) => {
-                      setFieldValue("date", formatDate(e));
-                    }}
-                  />
-                </>
-              )}
+              <EnglishDatePicker
+                name="date"
+                value={values.date}
+                handleChange={(e) => {
+                  setFieldValue("date", formatDate(e));
+                }}
+              />
               <FormikValidationError name="date" errors={errors} touched={touched} />
             </div>
           </div>

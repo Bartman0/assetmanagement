@@ -73,7 +73,7 @@ class ComponentInfo(m.Model):
 	mitigation = m.CharField(max_length=50, choices=Mitigation.choices)
 	responsible = m.CharField(max_length=50)
 	next_action = m.DateField(blank=True, null=True)
-	next_action_np = m.CharField(max_length=13, blank=True, null=True)
+	next_action_np = m.CharField(max_length=13, blank=True, null=True)  # no longer written; dropped in step 4
 	componant_picture = m.ImageField(upload_to = generate_path, null=True, blank=True)
 	apply_date = m.DateField()
 	created_at = m.DateTimeField(auto_now_add=True)
@@ -93,14 +93,13 @@ class ComponentInfo(m.Model):
 	def get_maintenance_cost(cls,scheme,start_month, end_month,year_interval):
 		count = 0
 		import datetime
-		from maintenance.api.utils import str_to_datetime, add_nep_month,add_months, add_month_to_date, add_days_to_date
+		from maintenance.api.utils import str_to_datetime, add_months, add_month_to_date, add_days_to_date
 		from maintenance.api.views import get_factors_of, get_factor_of_year
 		from django.db.models import Q
-		from finance.api.utils import get_equivalent_date
 		factors = get_factors_of(year_interval.year_num)
 		this_year = datetime.datetime.today()
 		expected_data_list = []
-		component1 = ComponentInfo.objects.filter(component__category__water_scheme = scheme,apply_date__lte = year_interval.end_date, interval_unit = 'Day').values('next_action','apply_date','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers','next_action_np','is_cost_seggregated')
+		component1 = ComponentInfo.objects.filter(component__category__water_scheme = scheme,apply_date__lte = year_interval.end_date, interval_unit = 'Day').values('next_action','apply_date','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers','is_cost_seggregated')
 		for comp in component1:
 			apply_date = comp.get("apply_date")
 			if apply_date.year == this_year.year:
@@ -109,12 +108,10 @@ class ComponentInfo(m.Model):
 				interval = 365
 			data = {}
 			next_action = comp.get('apply_date')
-			next_action_np = str(nepali_datetime.date.from_datetime_date(str_to_datetime(next_action)))
 			maintenance_interval = comp.get('maintenance_interval')
 			total_logs = int(interval/maintenance_interval)
 			# next_action_month_interval = int(round(12/total_logs,0))
 			data['next_action'] = str(next_action)
-			data['next_action_np']=next_action_np#comp.get('next_action_np')
 			data['maintenance_cost'] = comp.get('maintenance_cost')
 			data['labour_cost'] = comp.get('labour_cost')
 			data['replacement_cost'] =comp.get('replacement_cost')
@@ -130,16 +127,9 @@ class ComponentInfo(m.Model):
 				next_add_action = next_action
 				for logs in range(total_logs):
 					data = {}
-					if scheme.system_date_format == 'nep':
-						date_np = add_days_to_date(str(next_add_action),maintenance_interval,'nep')
-						next_add_action=date_np.to_datetime_date()
-						data['next_action_np'] = str(date_np)
-						data['next_action'] = date_np.to_datetime_date()
-					else:
-						next_action = add_days_to_date(str_to_datetime(next_add_action),maintenance_interval,'en')
-						next_add_action=next_action
-						data['next_action'] = str(next_action)
-						data['next_action_np']= str(nepali_datetime.date.from_datetime_date(str_to_datetime(next_action)))
+					next_action = add_days_to_date(str_to_datetime(next_add_action),maintenance_interval)
+					next_add_action=next_action
+					data['next_action'] = str(next_action)
 					# expected_data_list.append(data)
 					
 					data['maintenance_cost'] = comp.get('maintenance_cost')
@@ -151,7 +141,7 @@ class ComponentInfo(m.Model):
 					data['is_cost_seggregated'] = comp.get('is_cost_seggregated')
 					expected_data_list.append(data)
 		
-		component2 = ComponentInfo.objects.filter(component__category__water_scheme = scheme,apply_date__lte = year_interval.end_date, interval_unit = 'Month').values('next_action','apply_date','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers','next_action_np','is_cost_seggregated')
+		component2 = ComponentInfo.objects.filter(component__category__water_scheme = scheme,apply_date__lte = year_interval.end_date, interval_unit = 'Month').values('next_action','apply_date','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers','is_cost_seggregated')
 		for comp in component2:
 			apply_date = comp.get('apply_date')
 			if apply_date.year == this_year.year:
@@ -160,11 +150,9 @@ class ComponentInfo(m.Model):
 				interval=12
 			data = {}
 			next_action = comp.get('apply_date')
-			next_action_np = str(nepali_datetime.date.from_datetime_date(str_to_datetime(next_action)))
 			maintenance_interval = comp.get('maintenance_interval')
 			total_logs = int(interval/maintenance_interval)
 			data['next_action'] = str(next_action)
-			data['next_action_np']=next_action_np#comp.get('next_action_np')
 			data['maintenance_cost'] = comp.get('maintenance_cost')
 			data['labour_cost'] = comp.get('labour_cost')
 			data['replacement_cost'] =comp.get('replacement_cost')
@@ -179,16 +167,9 @@ class ComponentInfo(m.Model):
 				next_add_action = next_action
 				for logs in range(total_logs):
 					data = {}
-					if scheme.system_date_format == 'nep':
-						date_np = add_month_to_date(str_to_datetime(next_add_action),maintenance_interval, 'nep')
-						next_add_action=date_np.to_datetime_date()
-						data['next_action_np'] = str(date_np)
-						data['next_action'] = date_np.to_datetime_date()
-					else:
-						next_action = add_month_to_date(str_to_datetime(next_add_action), maintenance_interval, 'en')
-						next_add_action=next_action
-						data['next_action'] = str(next_action)
-						data['next_action_np']= str(nepali_datetime.date.from_datetime_date(str_to_datetime(next_action)))
+					next_action = add_month_to_date(str_to_datetime(next_add_action), maintenance_interval)
+					next_add_action=next_action
+					data['next_action'] = str(next_action)
 					# expected_data_list.append(data)
 								
 					data['maintenance_cost'] = comp.get('maintenance_cost')
@@ -208,7 +189,6 @@ class ComponentInfo(m.Model):
 				data = {}
 				next_action = str(comp2.get('next_action'))
 				data['next_action'] = next_action
-				data['next_action_np']=comp2.get('next_action_np') #str(nepali_datetime.date.from_datetime_date(str_to_datetime(next_action)))
 				data['maintenance_cost'] = comp2.get('maintenance_cost')
 				data['labour_cost'] = comp2.get('labour_cost')
 				data['replacement_cost'] =comp2.get('replacement_cost')
@@ -218,91 +198,44 @@ class ComponentInfo(m.Model):
 				data['is_cost_seggregated'] = comp2.get('is_cost_seggregated')
 				expected_data_list.append(data)
 				
-		if scheme.system_date_format == 'nep':
-			for data in expected_data_list:
-				next_action = get_equivalent_date(data.get('next_action'), year_interval)
-				data['next_action'] = next_action
-			total1 = 0
-			for data in expected_data_list:
-				if data.get('next_action') >= start_month and data.get('next_action') <= end_month:
-
-					if not data.get('is_cost_seggregated'):
-						if data.get('maintenance_cost'):
-							total1 += data.get('maintenance_cost') * data.get('component_numbers')#*data.get('total_logs')
-					else:
-						if data.get('labour_cost'):
-							total1 += data.get('labour_cost') * data.get('component_numbers')#*data.get('total_logs')
-				
-						if data.get('replacement_cost'):
-							total1 += data.get('replacement_cost') * data.get('component_numbers')#*data.get('total_logs')
-				
-						if data.get('material_cost'):
-							total1 += data.get('material_cost') * data.get('component_numbers')#*data.get('total_logs')
+		total1 = 0
+		for data in expected_data_list:
+			if str_to_datetime(data.get('next_action')).month == start_month.get('month'):
+				if not data.get('is_cost_seggregated'):
+					if data.get('maintenance_cost'):
+						total1 += data.get('maintenance_cost') * data.get('component_numbers')#*data.get('total_logs')
+				else:
+					if data.get('labour_cost'):
+						total1 += data.get('labour_cost') * data.get('component_numbers')#*data.get('total_logs')
 			
-			# for data in data2:
-			# 	next_action = get_equivalent_date(data.get('next_action'), year_interval)
-			# 	data['next_action'] = next_action
+					if data.get('replacement_cost'):
+						total1 += data.get('replacement_cost') * data.get('component_numbers')#*data.get('total_logs')
 			
-			# total2 = 0
-			# for data in data2:
-			# 	if data.get('next_action') >= start_month and data.get('next_action') <= end_month:
-			# 		if not data.get('is_cost_seggregated'):
-			# 			if data.get('maintenance_cost'):
-			# 				total2 += data.get('maintenance_cost') * data.get('component_numbers')
-			# 		else:
-			# 			if data.get('labour_cost'):
-			# 				total2 += data.get('labour_cost') * data.get('component_numbers')
-				
-			# 			if data.get('replacement_cost'):
-			# 				total2 += data.get('replacement_cost') * data.get('component_numbers')
-				
-			# 			if data.get('material_cost'):
-			# 				total2 += data.get('material_cost') * data.get('component_numbers')
+					if data.get('material_cost'):
+						total1 += data.get('material_cost') * data.get('component_numbers')#*data.get('total_logs')
+		# total2 = 0
+		# for data in data2:
+		# 	if str_to_datetime(data.get('next_action')).month == start_month.get('month'):
+		# 		if not data.get('is_cost_seggregated'):
+		# 			if data.get('maintenance_cost'):
+		# 				total2 += data.get('maintenance_cost') * data.get('component_numbers')
+		# 		else:
+		# 			if data.get('labour_cost'):
+		# 				total2 += data.get('labour_cost') * data.get('component_numbers')
 			
-			#total = total1 #+ total2
-			return total1
-		else:
-			total1 = 0
-			for data in expected_data_list:
-				if str_to_datetime(data.get('next_action')).month == start_month.get('month'):
-					if not data.get('is_cost_seggregated'):
-						if data.get('maintenance_cost'):
-							total1 += data.get('maintenance_cost') * data.get('component_numbers')#*data.get('total_logs')
-					else:
-						if data.get('labour_cost'):
-							total1 += data.get('labour_cost') * data.get('component_numbers')#*data.get('total_logs')
-				
-						if data.get('replacement_cost'):
-							total1 += data.get('replacement_cost') * data.get('component_numbers')#*data.get('total_logs')
-				
-						if data.get('material_cost'):
-							total1 += data.get('material_cost') * data.get('component_numbers')#*data.get('total_logs')
-			# total2 = 0
-			# for data in data2:
-			# 	if str_to_datetime(data.get('next_action')).month == start_month.get('month'):
-			# 		if not data.get('is_cost_seggregated'):
-			# 			if data.get('maintenance_cost'):
-			# 				total2 += data.get('maintenance_cost') * data.get('component_numbers')
-			# 		else:
-			# 			if data.get('labour_cost'):
-			# 				total2 += data.get('labour_cost') * data.get('component_numbers')
-				
-			# 			if data.get('replacement_cost'):
-			# 				total2 += data.get('replacement_cost') * data.get('component_numbers')
-				
-			# 			if data.get('material_cost'):
-			# 				total2 += data.get('material_cost') * data.get('component_numbers')
-			return total1 #+ total2
+		# 			if data.get('replacement_cost'):
+		# 				total2 += data.get('replacement_cost') * data.get('component_numbers')
+			
+		# 			if data.get('material_cost'):
+		# 				total2 += data.get('material_cost') * data.get('component_numbers')
+		return total1 #+ total2
 
 	@classmethod
 	def get_estimated_cost(cls, year, scheme):
 		from maintenance.api.views import get_factors_of, get_factor_of_year
 		from django.db.models import Q
-		if scheme.system_date_format == 'en':
-			year_interval = get_object_or_404(YearsInterval, id=year.id,scheme=scheme)
+		year_interval = get_object_or_404(YearsInterval, id=year.id,scheme=scheme)
 
-		if scheme.system_date_format == 'nep':
-			year_interval = get_object_or_404(YearsInterval, id=year.id, scheme=scheme)
 
 		factors = get_factors_of(year_interval.year_num)
 		data1 = ComponentInfo.objects.filter(component__category__water_scheme = scheme, apply_date__lte = year_interval.end_date, interval_unit = 'Day')
@@ -390,7 +323,7 @@ class ComponentInfoLog(m.Model):
 	component = m.ForeignKey(ComponentInfo, on_delete = m.PROTECT, related_name='asset_component_log', null=True, blank=True)
 	component1 = m.ForeignKey(Components, on_delete=m.PROTECT, related_name='asset_component1', null=True, blank=True)
 	maintenance_date = m.DateField()
-	maintenance_date_np = m.CharField(max_length=13)
+	maintenance_date_np = m.CharField(max_length=13, null=True, blank=True)  # no longer written; dropped in step 4
 	possible_failure = m.CharField(max_length=200)
 	maintenance_action = m.CharField(max_length=250)
 	duration = m.IntegerField()#help_text='Duration in days'

@@ -1,5 +1,5 @@
 import GeneralChart from "components/UI/Charts/General";
-import { getFiscalYearData, getMonthByLanguageAndScheme, getNumberByLanguage } from "i18n/i18n";
+import { getFiscalYearData, getMonthName, getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
@@ -36,7 +36,7 @@ export type IncomeExpenseType = {
 interface Props extends PropsFromRedux {}
 
 const MaintainanceCostChartThisYear = (props: Props) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [year, setYear] = useState<(string | number)[]>();
   const [actualCost, setActualCost] = useState<IncomeExpenseType | null>(null);
@@ -44,10 +44,7 @@ const MaintainanceCostChartThisYear = (props: Props) => {
 
   useEffect(() => {
     if (props.maintainanceCost && props.intervalData) {
-      const fiscalYearArray = getFiscalYearData(
-        props.intervalData,
-        props.schemeDetails?.system_date_format
-      );
+      const fiscalYearArray = getFiscalYearData(props.intervalData);
 
       const sortAndMapArray = (
         array: MaintainanceCostSingleType[],
@@ -69,7 +66,7 @@ const MaintainanceCostChartThisYear = (props: Props) => {
       };
 
       const yearData = fiscalYearArray?.map((item) => {
-        return getMonthByLanguageAndScheme(item, props.schemeDetails?.system_date_format);
+        return getMonthName(item, i18n.language);
       });
 
       const actualCost = {
@@ -139,7 +136,7 @@ const MaintainanceCostChartThisYear = (props: Props) => {
       setActualCost(actualCost);
       setExpectedCost(expectedCost);
     }
-  }, [props.maintainanceCost, props.intervalData]);
+  }, [props.maintainanceCost, props.intervalData, i18n.language]);
 
   return (
     <>

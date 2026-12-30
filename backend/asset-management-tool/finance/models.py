@@ -5,7 +5,6 @@ from maintenance.models import ComponentInfoLog
 import os
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-import nepali_datetime
 # Create your models here.
 
 class IncomeCategory(m.Model):
@@ -25,7 +24,7 @@ class ExpenseCategory(m.Model):
 class Income(m.Model):
 	category = m.ForeignKey(IncomeCategory, on_delete = m.PROTECT, related_name='income_category')
 	date = m.DateField()
-	date_np = m.CharField(null=True, blank=True, max_length=12)
+	date_np = m.CharField(null=True, blank=True, max_length=12)  # no longer written; dropped in step 4
 	title = m.CharField(max_length=150)
 	income_amount = m.FloatField()
 	water_supplied = m.FloatField(null=True, blank=True)
@@ -35,14 +34,11 @@ class Income(m.Model):
 	def __str__(self):
 		return f"{self.title}-{self.category.water_scheme.scheme_name}"
 
-	@property
-	def date_nep(self):
-		return english_to_nepali_converter(str(self.date_np))
 	
 class Expenditure(m.Model):
 	category = m.ForeignKey(ExpenseCategory, on_delete = m.PROTECT, related_name='expenditure_category')
 	date = m.DateField()
-	date_np = m.CharField(null=True, blank=True, max_length=12)
+	date_np = m.CharField(null=True, blank=True, max_length=12)  # no longer written; dropped in step 4
 	title = m.CharField(max_length=150)
 	income_amount = m.FloatField()
 	labour_cost = m.FloatField(blank=True, null=True)
@@ -74,7 +70,6 @@ def create_expense(sender, instance, **kwargs):
     	total_cost = instance.cost_total + replacement_cost + material_cost + labour_cost
     	Expenditure.objects.filter(maintenance_expense_id = instance.id).update(
 	    	date=instance.maintenance_date,
-	    	date_np = nepali_datetime.date.from_datetime_date(instance.maintenance_date),
 	    	title = instance.maintenance_action,
 	    	income_amount = total_cost,
 	    	)
@@ -93,7 +88,6 @@ def create_expense(sender, instance, **kwargs):
     	total_cost = instance.cost_total + replacement_cost + material_cost + labour_cost
     	Expenditure.objects.create(category=expense_cat[0],
 			date=instance.maintenance_date,
-			date_np = nepali_datetime.date.from_datetime_date(instance.maintenance_date),
 			title = instance.maintenance_action,
 			income_amount = total_cost,
 			maintenance_expense= instance

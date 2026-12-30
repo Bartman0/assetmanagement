@@ -35,11 +35,11 @@ import com.prologic.assetManagement.maintenance.data.MaintenanceRepository
 import com.prologic.assetManagement.util.getCurrentMonthOnly
 import com.prologic.assetManagement.util.getCurrentYearOnly
 import com.prologic.assetManagement.util.getMonthOnly
+import com.prologic.assetManagement.util.monthStartPlus
 import com.prologic.assetManagement.util.yearOnly
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.time.Year
 import java.util.*
 import javax.inject.Inject
 
@@ -62,26 +62,16 @@ class CashbookHomeViewModel @Inject constructor(val cashbookRepository: Cashbook
     val _selectedMonth = MutableLiveData<SelectedYearMonth>()
     val selectedMonth: LiveData<SelectedYearMonth> = _selectedMonth
 
-    var selectedDate: Date = Calendar.getInstance().time
+    /** The first day (UTC midnight) of the selected Gregorian month; starts at the current UTC month. */
+    var selectedDate: Date = Date().monthStartPlus(0)
 
-    fun increaseDateCount() {
-        val calendar = Calendar.getInstance()
-        calendar.time = selectedDate
-        calendar.add(Calendar.MONTH, 1)
-        val monthOnly = calendar.time.getMonthOnly()
-        val yearOnly = calendar.time.yearOnly()
-        _selectedMonth.postValue(SelectedYearMonth(yearOnly, monthOnly))
-        selectedDate.time = calendar.time.time
-    }
+    fun increaseDateCount() = moveMonth(1)
 
-    fun decreaseDateCount() {
-        val calendar = Calendar.getInstance()
-        calendar.time = selectedDate
-        calendar.add(Calendar.MONTH, -1)
-        val monthOnly = calendar.time.getMonthOnly()
-        val yearOnly = calendar.time.yearOnly()
-        _selectedMonth.postValue(SelectedYearMonth(yearOnly, monthOnly))
-        selectedDate.time = calendar.time.time
+    fun decreaseDateCount() = moveMonth(-1)
+
+    private fun moveMonth(months: Int) {
+        selectedDate = selectedDate.monthStartPlus(months)
+        _selectedMonth.postValue(SelectedYearMonth(selectedDate.yearOnly(), selectedDate.getMonthOnly()))
     }
 
 

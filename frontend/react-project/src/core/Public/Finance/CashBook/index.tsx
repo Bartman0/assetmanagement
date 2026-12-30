@@ -1,16 +1,14 @@
 import classnames from "classnames";
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
-import { ADToBS } from "components/React/Datepicker/Datepickerutils";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import CustomRadio from "components/UI/CustomRadio";
 import { GeneralCard } from "components/UI/GeneralCard";
-import { getMonthByLanguageAndScheme } from "i18n/i18n";
+import { getMonthName } from "i18n/i18n";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
 import { Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap";
 import { RootState } from "store/root-reducer";
-import formatDate from "utils/utilsFunction/date-converter";
+import formatDate, { getDefaultDate } from "utils/utilsFunction/date-converter";
 import CashbookExpenditureTable from "./CashbookExpenditureTable";
 import CashbookIncomeTable from "./CashbookTable";
 import CashbookIncomeTableByDate from "./CashBookByDate/CashbookTable";
@@ -46,11 +44,7 @@ const CashBook = (props: Props) => {
 
   React.useEffect(() => {
     if (props.schemeDetails) {
-      if (props.schemeDetails?.system_date_format === "nep") {
-        setActiveDate(ADToBS(new Date())); 
-      } else {
-        setActiveDate(formatDate(new Date())); 
-      }
+      setActiveDate(getDefaultDate());
     }
   }, [props.schemeDetails]);
 
@@ -69,27 +63,18 @@ const CashBook = (props: Props) => {
             ? `
           (${
             activeDate
-              ? getMonthByLanguageAndScheme(
-                  activeDate.split("-")[1],
-                  props.schemeDetails?.system_date_format
-                )
+              ? getMonthName(activeDate.split("-")[1], props.language)
               : ""
           })
           `
             : `
             (${
               startDate
-                ? getMonthByLanguageAndScheme(
-                    startDate.split("-")[1],
-                    props.schemeDetails?.system_date_format
-                  )
+                ? getMonthName(startDate.split("-")[1], props.language)
                 : ""
             } ${startDay} -  ${
                 endDate
-                  ? getMonthByLanguageAndScheme(
-                      endDate.split("-")[1],
-                      props.schemeDetails?.system_date_format
-                    )
+                  ? getMonthName(endDate.split("-")[1], props.language)
                   : ""
               } ${endDay} )
             `
@@ -132,24 +117,13 @@ const CashBook = (props: Props) => {
                           <label htmlFor="">Date From</label>
                         </div>
                         <div className="col-8">
-                          {props.schemeDetails?.system_date_format === "nep" ? (
-                            <NepaliDatePicker
-                              className="form-control"
-                              name="name_en"
-                              value={startDate}
-                              onChange={(e) => {
-                                setStartDate(e);
-                              }}
-                            />
-                          ) : (
-                            <EnglishDatePicker
-                              name="eng"
-                              value={startDate}
-                              handleChange={(e) => {
-                                setStartDate(formatDate(e));
-                              }}
-                            />
-                          )}
+                          <EnglishDatePicker
+                            name="eng"
+                            value={startDate}
+                            handleChange={(e) => {
+                              setStartDate(formatDate(e));
+                            }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -161,24 +135,13 @@ const CashBook = (props: Props) => {
                           <label htmlFor="">Date To</label>
                         </div>
                         <div className="col-8">
-                          {props.schemeDetails?.system_date_format === "nep" ? (
-                            <NepaliDatePicker
-                              className="form-control"
-                              name="name_en"
-                              value={endDate}
-                              onChange={(e) => {
-                                setEndDate(e);
-                              }}
-                            />
-                          ) : (
-                            <EnglishDatePicker
-                              name="eng"
-                              value={endDate}
-                              handleChange={(e) => {
-                                setEndDate(formatDate(e));
-                              }}
-                            />
-                          )}
+                          <EnglishDatePicker
+                            name="eng"
+                            value={endDate}
+                            handleChange={(e) => {
+                              setEndDate(formatDate(e));
+                            }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -195,24 +158,13 @@ const CashBook = (props: Props) => {
                           <label htmlFor="">Select Month</label>
                         </div>
                         <div className="col-8">
-                          {props.schemeDetails?.system_date_format === "nep" ? (
-                            <NepaliDatePicker
-                              className="form-control"
-                              name="name_en"
-                              value={startDate}
-                              onChange={(e) => {
-                                setActiveDate(e);
-                              }}
-                            />
-                          ) : (
-                            <EnglishDatePicker
-                              name="eng"
-                              value={startDate}
-                              handleChange={(e) => {
-                                setActiveDate(formatDate(e));
-                              }}
-                            />
-                          )}
+                          <EnglishDatePicker
+                            name="eng"
+                            value={startDate}
+                            handleChange={(e) => {
+                              setActiveDate(formatDate(e));
+                            }}
+                          />
                         </div>
                       </div>
                     </div>

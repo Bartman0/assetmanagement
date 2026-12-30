@@ -4,7 +4,6 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from asset_management_system.utils import get_unique_slug
 from django.db.models import Sum, Avg
-import nepali_datetime
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from config_pannel.api.utils import str_to_datetime
@@ -15,7 +14,6 @@ from timezone_field import TimeZoneField
 class WaterScheme(m.Model):
 	class Types(m.TextChoices):
 		ENGLISH = 'en','ENGLISH-AD'
-		NEPALI = 'nep','NEPALI-BS'
 
 	scheme_name = m.CharField(_("Name of Water Scheme"), max_length = 250, unique=True)
 	water_source = m.CharField(max_length=200, null=True, blank=True)
@@ -27,7 +25,9 @@ class WaterScheme(m.Model):
 	daily_target = m.FloatField(default=0)
 	tool_start_date = m.DateField()
 	period = m.IntegerField()
-	system_date_format = m.CharField(choices=Types.choices, max_length=50)
+	# Always 'en' since the Nepali calendar was removed (docs/plan-remove-nepali-calendar.md).
+	# Kept, read-only, for app versions that still read it at login; dropped in step 4.
+	system_date_format = m.CharField(choices=Types.choices, max_length=50, default=Types.ENGLISH, editable=False)
 	currency=m.CharField(max_length=20, default='Rs')
 	# TokenTap telemetry: local days for daily volume are counted in this time zone.
 	timezone = TimeZoneField(default='Asia/Kathmandu')
@@ -42,14 +42,6 @@ class WaterScheme(m.Model):
 
 	def __str__(self):
 		return self.scheme_name
-
-	def get_np_tool_start_date(self):
-		return nepali_datetime.date.from_datetime_date(self.tool_start_date)
-
-	def get_tool_start_date(self):
-		if self.monthly_account_mgmt == 'en':
-			return self.tool_start_date
-		return self.get_np_tool_start_date
 
 	@property
 	def household_connection_total(self):
@@ -106,22 +98,6 @@ class YearsInterval(m.Model):
 			return True
 		else:
 			return False
-
-	def get_np_start_date(self):
-		return nepali_datetime.date.from_datetime_date(self.start_date)
-
-	def get_np_end_date(self):
-		return nepali_datetime.date.from_datetime_date(self.end_date)
-
-	def get_start_date(self):
-		if self.scheme.monthly_account_mgmt == 'en':
-			return self.start_date
-		return self.get_np_start_date
-
-	def get_end_date(self):
-		if self.scheme.monthly_account_mgmt == 'en':
-			return self.end_date
-		return self.get_np_end_date
 
 
 @receiver(post_save, sender=WaterScheme)
@@ -239,7 +215,7 @@ class WaterSupplyRecord(m.Model):
 
 	water_scheme = m.ForeignKey(WaterScheme, on_delete = m.CASCADE, related_name='water_supply_record')
 	supply_date = m.DateField()
-	supply_date_np = m.CharField(max_length=13)
+	supply_date_np = m.CharField(max_length=13, null=True, blank=True)  # no longer written; dropped in step 4
 	total_supply = m.FloatField()
 	# estimated_household = m.IntegerField()
 	# estimated_beneficiaries = m.IntegerField()
@@ -273,7 +249,7 @@ class QualityTestParameter(m.Model):
 class WaterTestResults(m.Model):
 	water_scheme = m.ForeignKey(WaterScheme, on_delete = m.CASCADE, related_name='water_test_results')
 	date = m.DateField()
-	date_np = m.CharField(max_length=13)
+	date_np = m.CharField(max_length=13, null=True, blank=True)  # no longer written; dropped in step 4
 	created_at = m.DateTimeField(auto_now_add=True)
 
 class WaterTestResultParamters(m.Model):

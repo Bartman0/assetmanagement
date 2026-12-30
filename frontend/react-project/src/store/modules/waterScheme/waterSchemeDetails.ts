@@ -15,7 +15,6 @@ export type TestParametersType = {
     scheme_name: string
     slug: string
     system_built_date: string
-    system_date_format: string
     longitude: any
     latitude: any
     tool_start_date: string 

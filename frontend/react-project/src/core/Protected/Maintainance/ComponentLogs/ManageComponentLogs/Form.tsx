@@ -1,4 +1,3 @@
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import FormikValidationError from "components/React/FormikValidationError/FormikValidationError";
 import StyledSelect from "components/React/StyledSelect/StyledSelect";
@@ -298,27 +297,13 @@ const ComponentLists = (props: Props) => {
               {props.logType ? (`${t("home:issue")} ${t("home:date")}`) : (`${t("home:maintenance")} ${t("home:date")}`)}
             </label>
 
-            {props.scheme?.system_date_format === "nep" ? (
-              <>
-                <NepaliDatePicker
-                  value={values.maintenance_date}
-                  name="maintenance_date"
-                  onChange={(e) => {
-                    setFieldValue("maintenance_date", e);
-                  }}
-                />
-              </>
-            ) : (
-              <>
-                <EnglishDatePicker
-                  name="maintenance_date"
-                  value={values.maintenance_date}
-                  handleChange={(e) => {
-                    setFieldValue("maintenance_date", formatDate(e));
-                  }}
-                />
-              </>
-            )}
+            <EnglishDatePicker
+              name="maintenance_date"
+              value={values.maintenance_date}
+              handleChange={(e) => {
+                setFieldValue("maintenance_date", formatDate(e));
+              }}
+            />
             <FormikValidationError name="maintenance_date" errors={errors} touched={touched} />
           </div>
         </div>

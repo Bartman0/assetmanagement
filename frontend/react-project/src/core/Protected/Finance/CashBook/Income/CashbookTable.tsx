@@ -13,6 +13,7 @@ import { getIncomeAction } from "store/modules/income/getIcome";
 import { getIncomeCategoryAction } from "store/modules/income/getIncomeCategory";
 import { getPreviousIncomeTotalAction } from "store/modules/income/getPreviousIncomeTotal";
 import { RootState } from "store/root-reducer";
+import { getNumberByLanguage } from "i18n/i18n";
 import { getDefaultDate } from "utils/utilsFunction/date-converter";
 import { sortAplabetically } from "utils/utilsFunction/sorting";
 import IncomeModal from "./IncomeForm";
@@ -52,18 +53,18 @@ const CashbookTable = (props: Props) => {
           language,
           schemeSlug,
           props.activeDate?.split("-")[0] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[0],
+            getDefaultDate()?.split("-")[0],
           props.activeDate?.split("-")[1] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[1]
+            getDefaultDate()?.split("-")[1]
         );
         getIncomeCategoryAction(schemeSlug);
         getPreviousIncomeTotalAction(
           language,
           schemeSlug,
           props.activeDate?.split("-")[0] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[0],
+            getDefaultDate()?.split("-")[0],
           props.activeDate?.split("-")[1] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[1]
+            getDefaultDate()?.split("-")[1]
         );
       }
     }
@@ -149,7 +150,7 @@ const CashbookTable = (props: Props) => {
 
               {incomeData?.map((income, index) => (
                 <tr role="button" key={index}>
-                  <td>{language === "en" ? income.date : income.date_np}</td>
+                  <td>{getNumberByLanguage(income.date)}</td>
                   <td>{income.title}</td>
                   {sortAplabetically(incomeCategories, "name")?.map((incomeCategory, index) => {
                     if (income.category.name === incomeCategory.name) {

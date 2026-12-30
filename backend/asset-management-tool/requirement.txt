@@ -530,10 +530,6 @@ msgpack==1.0.2 \
     --hash=sha256:fae04496f5bc150eefad4e9571d1a76c55d021325dcd484ce45065ebbdd00984 \
     --hash=sha256:fe07bc6735d08e492a327f496b7850e98cb4d112c56df69b0c844dbebcbb47f6
     # via cachecontrol
-nepali-datetime==1.0.8.5 \
-    --hash=sha256:745093e929cfe164e1062058221e9a9eac25d89083b1b43b3bb2aa8e854f2884 \
-    --hash=sha256:adec683e06333482d31543d0d2bdf195cef12505615eaf747bcae0b82e5f6ad2
-    # via -r requirements.in
 opentelemetry-api==1.46.2 \
     --hash=sha256:8d740299afccbd592fce4e3b37cb48f5f4719ed1ace5415b6e5db9654725ad16 \
     --hash=sha256:fabde235081afc2c5a5203d5df75e15297720295c423a6258ac729b60d6ac15e

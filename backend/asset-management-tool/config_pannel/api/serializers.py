@@ -4,7 +4,6 @@ from config_pannel.models import *
 from django.shortcuts import get_object_or_404
 from users.models import Users
 from asset_management_system.utils import english_to_nepali_converter
-import nepali_datetime
 import datetime
 from .utils import *
 from django.db.models import Sum, Q, fields
@@ -30,7 +29,6 @@ class WaterSchemeSerializer(serializers.ModelSerializer):
 			'daily_target',
 			'tool_start_date',
 			'period',
-			'system_date_format',
 			'currency',
 			]
 
@@ -53,12 +51,6 @@ class WaterSchemeSerializer(serializers.ModelSerializer):
 		if not lang in ('en', 'nep'):
 			raise serializers.ValidationError('Language suhould be either en or nep')
 
-		if attrs.get('system_date_format') == 'nep':
-			date_en = convert_nep_date_to_english(str(attrs.get('system_built_date')))
-			attrs['system_built_date']=date_en
-
-			date_en = convert_nep_date_to_english(str(attrs.get('tool_start_date')))
-			attrs['tool_start_date']=date_en
 		return attrs
 
 
@@ -91,9 +83,6 @@ class WaterSchemeSerializer(serializers.ModelSerializer):
 		lang = self.context.get('request').parser_context.get('kwargs').get('lang')
 		data = super(WaterSchemeSerializer, self).to_representation(data)
 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
-		if scheme.system_date_format == 'nep':
-			data['system_built_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('system_built_date'))))
-			data['tool_start_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('tool_start_date'))))
 		if lang == 'nep':
 			data['system_built_date'] = english_to_nepali_converter(data['system_built_date'])
 			data['longitude'] = english_to_nepali_converter(data['longitude'])
@@ -116,9 +105,6 @@ class WaterSchemeListSerializer(serializers.ModelSerializer):
 		full_url = domain_url+"/help/"
 		data["web_dashboard_link"] = f"{config('FRONTEND_DOMAIN_URL')}/#/scheme/{data['slug']}/home"
 		data["help_url"] = full_url
-		if data['system_date_format'] == 'nep':
-			data['system_built_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('system_built_date'))))
-			data['tool_start_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('tool_start_date'))))
 		return data
 
 class WaterSchemeDataSerializer(serializers.ModelSerializer):
@@ -146,9 +132,6 @@ class WaterSchemeDataSerializer(serializers.ModelSerializer):
 				raise serializers.ValidationError('Data for this date is already applied. Choose another date.')
 			WaterSchemeData.objects.filter(id=data.id).update(apply_upto=attrs['apply_date'])
 
-		if scheme.system_date_format == 'nep':
-			date_en = convert_nep_date_to_english(str(attrs.get('apply_date')))
-			attrs['apply_date']=date_en
 		attrs['water_scheme']=scheme
 
 		# apply_date_validation = apply_date_validation(attrs.get('apply_date'), scheme.tool_start_date)
@@ -181,8 +164,6 @@ class WaterSchemeDataSerializer(serializers.ModelSerializer):
 	def to_representation(self, data):
 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
 		data = super(WaterSchemeDataSerializer, self).to_representation(data)
-		if scheme.system_date_format == 'nep':
-			data['apply_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('apply_date'))))
 		return data
 
 
@@ -233,9 +214,6 @@ class WaterTariffFixedSerializers(serializers.ModelSerializer):
 		except:
 			water_scheme = get_object_or_404(WaterScheme, slug = self.context.get('request').parser_context.get('kwargs').get('water_scheme_slug'))
 
-		if water_scheme.system_date_format == 'nep':
-			date_en = convert_nep_date_to_english(str(attrs.get('apply_date')))
-			attrs['apply_date']=date_en
 
 		# existing_tariff = WaterTeriff.objects.filter(water_scheme=water_scheme).last()
 		# if existing_tariff and not self.instance:
@@ -277,8 +255,6 @@ class WaterTariffFixedSerializers(serializers.ModelSerializer):
 		except:
 			water_scheme = get_object_or_404(WaterScheme, slug = self.context.get('request').parser_context.get('kwargs').get('water_scheme_slug'))
 		data = super(WaterTariffFixedSerializers, self).to_representation(data)
-		if water_scheme.system_date_format == 'nep':
-			data['apply_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('apply_date'))))
 		return data
 
 class UseBasedUnitRangeSerializer(serializers.ModelSerializer):
@@ -350,9 +326,6 @@ class CreateWaterTariffUsedBasedSerializers(serializers.ModelSerializer):
 					if unit_from == k:
 						raise serializers.ValidationError("should not repeat the first number of a range with the last number of the previous range.")
 
-		if water_scheme.system_date_format == 'nep':
-			date_en = convert_nep_date_to_english(str(attrs.get('apply_date')))
-			attrs['apply_date']=date_en
 
 		existing_tariff = WaterTeriff.objects.filter(water_scheme=water_scheme).last()
 		if existing_tariff and not self.instance:
@@ -379,8 +352,6 @@ class CreateWaterTariffUsedBasedSerializers(serializers.ModelSerializer):
 	def to_representation(self, data):
 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
 		data = super(CreateWaterTariffUsedBasedSerializers, self).to_representation(data)
-		if scheme.system_date_format == 'nep':
-			data['apply_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('apply_date'))))
 		return data
 	
 	def create(self, validated_data):
@@ -473,8 +444,6 @@ class WaterTariffUsedSerializers(serializers.ModelSerializer):
 	def to_representation(self, data):
 		water_scheme = get_object_or_404(WaterScheme, slug = self.context.get('request').parser_context.get('kwargs').get('water_scheme_slug'))
 		data = super(WaterTariffUsedSerializers, self).to_representation(data)
-		if water_scheme.system_date_format == 'nep':
-			data['apply_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('apply_date'))))
 		return data
 
 # class WaterTariffUsedCreateSerializers(serializers.ModelSerializer):
@@ -495,8 +464,6 @@ class WaterTariffUsedSerializers(serializers.ModelSerializer):
 # 			raise serializers.ValidationError('Language suhould be either en or nep')
 # 		water_scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
 
-# 		if water_scheme.system_date_format == 'nep':
-# 			date_en = convert_nep_date_to_english(str(attrs.get('apply_date')))
 # 			attrs['apply_date']=date_en
 
 # 		# existing_tariff = WaterTeriff.objects.filter(water_scheme=water_scheme).last()
@@ -536,8 +503,6 @@ class WaterTariffUsedSerializers(serializers.ModelSerializer):
 # 	def to_representation(self, data):
 # 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
 # 		data = super(WaterTariffUsedCreateSerializers, self).to_representation(data)
-# 		if scheme.system_date_format == 'nep':
-# 			data['apply_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('apply_date'))))
 # 		return data
 
 class WaterSupplyScheduleSerializers(serializers.ModelSerializer):
@@ -637,16 +602,9 @@ class CreateWaterSupplyRecordSerializers(serializers.ModelSerializer):
 		if not lang in ('en', 'nep'):
 			raise serializers.ValidationError('Language suhould be either en or nep')
 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
-		if scheme.system_date_format == 'nep':
-			date_en = convert_nep_date_to_english(str(attrs.get('date_from')))
-			attrs['date_from']=date_en
-			if attrs.get('date_to'):
-				date_en = convert_nep_date_to_english(str(attrs.get('date_to')))
-				attrs['date_to']=date_en
-		else:
-			attrs['date_from'] = str_to_datetime(attrs.get('date_from'))
-			if attrs.get('date_to'):
-				attrs['date_to'] = str_to_datetime(attrs.get('date_to'))
+		attrs['date_from'] = str_to_datetime(attrs.get('date_from'))
+		if attrs.get('date_to'):
+			attrs['date_to'] = str_to_datetime(attrs.get('date_to'))
 		attrs['water_scheme']=scheme
 		return attrs
 
@@ -660,17 +618,15 @@ class CreateWaterSupplyRecordSerializers(serializers.ModelSerializer):
 
 			for i in range(len(total_days)):
 				date = date_from + timedelta(days=i)
-				date_np = nepali_datetime.date.from_datetime_date(date)
 				if scheme_records.filter(supply_date=date).exists():
 					scheme_records.filter(supply_date=date).update(**validated_data)
 				else:
-					WaterSupplyRecord.objects.create(supply_date=date,supply_date_np = date_np, **validated_data)
+					WaterSupplyRecord.objects.create(supply_date=date, **validated_data)
 		else:
 			if scheme_records.filter(supply_date=date_from).exists():
 				scheme_records.filter(supply_date=date_from).update(**validated_data)
 			else:
-				date_from_np = nepali_datetime.date.from_datetime_date(date_from)
-				WaterSupplyRecord.objects.create(supply_date=date_from, supply_date_np = date_from_np, **validated_data)
+				WaterSupplyRecord.objects.create(supply_date=date_from, **validated_data)
 		try:
 			return scheme_records.get(supply_date=date_from)
 		except:
@@ -720,16 +676,9 @@ class CreateWaterTestResultsSerializers(serializers.ModelSerializer):
 		if not lang in ('en', 'nep'):
 			raise serializers.ValidationError('Language suhould be either en or nep')
 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
-		if scheme.system_date_format == 'nep':
-			date_en = convert_nep_date_to_english(str(attrs.get('date_from')))
-			attrs['date_from']=date_en
-			if attrs.get('date_to'):
-				date_en = convert_nep_date_to_english(str(attrs.get('date_to')))
-				attrs['date_to']=date_en
-		else:
-			attrs['date_from'] = str_to_datetime(attrs.get('date_from'))
-			if attrs.get('date_to'):
-				attrs['date_to'] = str_to_datetime(attrs.get('date_to'))
+		attrs['date_from'] = str_to_datetime(attrs.get('date_from'))
+		if attrs.get('date_to'):
+			attrs['date_to'] = str_to_datetime(attrs.get('date_to'))
 		attrs['water_scheme']=scheme
 		return attrs
 
@@ -744,8 +693,7 @@ class CreateWaterTestResultsSerializers(serializers.ModelSerializer):
 				date = date_from + timedelta(days=i)
 				if WaterTestResults.objects.filter(date=date).exists():
 					WaterTestResults.objects.filter(date=date).delete()
-				date_np = nepali_datetime.date.from_datetime_date(date)
-				result = WaterTestResults.objects.create(date = date, date_np = date_np, **validated_data)
+				result = WaterTestResults.objects.create(date = date, **validated_data)
 				for i in test_result_parameter:
 					WaterTestResultParamters.objects.create(test_result = result,
 						parameter = i.get('parameter'),
@@ -753,9 +701,8 @@ class CreateWaterTestResultsSerializers(serializers.ModelSerializer):
 		else:
 			if WaterTestResults.objects.filter(date=date_from).exists():
 				WaterTestResults.objects.filter(date=date_from).delete()
-			date_np = nepali_datetime.date.from_datetime_date(date_from)
 			validated_data.pop('date_to')
-			result = WaterTestResults.objects.create(date=date_from, date_np = date_np, **validated_data)
+			result = WaterTestResults.objects.create(date=date_from, **validated_data)
 			for i in test_result_parameter:
 				WaterTestResultParamters.objects.create(test_result = result,
 						parameter = i.get('parameter'),
@@ -773,8 +720,6 @@ class OtherExpenseSerializers(serializers.ModelSerializer):
 		data = super(OtherExpenseSerializers, self).to_representation(data)
 
 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
-		if scheme.system_date_format =='nep':
-			data['apply_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('apply_date'))))
 
 		if lang == 'nep':
 			data['yearly_expense'] = english_to_nepali_converter(data.get('yearly_expense'))
@@ -791,9 +736,6 @@ class OtherExpenseSerializers(serializers.ModelSerializer):
 		if attrs['yearly_expense']<0:
 			raise serializers.ValidationError("Negative value can't be entered.")
 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
-		if scheme.system_date_format == 'nep':
-			date_en = convert_nep_date_to_english(str(attrs.get('apply_date')))
-			attrs['apply_date'] = date_en
 		attrs['water_scheme'] = scheme
 		return attrs
 
@@ -848,9 +790,6 @@ class YearIntervalSerializer(serializers.ModelSerializer):
 		scheme = self.context.get('request').parser_context.get('kwargs').get('water_scheme_slug')
 		scheme = get_object_or_404(WaterScheme, slug=scheme)
 		data = super(YearIntervalSerializer, self).to_representation(data)
-		if scheme.system_date_format == 'nep':
-			data['start_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data['start_date'])))
-			data['end_date']= str(nepali_datetime.date.from_datetime_date(str_to_datetime(data['end_date'])))
 
 		if lang == 'nep':
 			data['start_date'] = english_to_nepali_converter(str_to_datetime(data['start_date']))
@@ -874,9 +813,6 @@ class NotificationPeriodSerializer(serializers.ModelSerializer):
 		# 	if NotificationPeriod.objects.filter(water_scheme =scheme).exists():
 		# 		raise serializers.ValidationError('Data already exists')
 		
-		if self.scheme.system_date_format == 'nep':
-			date_en = convert_nep_date_to_english(str(attrs.get('initial_date')))
-			attrs['initial_date']=date_en
 			
 		attrs['water_scheme']=self.scheme
 		return attrs
@@ -901,8 +837,6 @@ class NotificationPeriodSerializer(serializers.ModelSerializer):
 			scheme = self.context.get('request').parser_context.get('kwargs').get('water_scheme_slug')
 
 		data = super(NotificationPeriodSerializer, self).to_representation(data)
-		if scheme.system_date_format == 'nep':
-			data['initial_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data['initial_date'])))
 
 		return data
 
@@ -924,13 +858,6 @@ class ConfigWaterSupplyRecordSerializers(serializers.ModelSerializer):
 			raise serializers.ValidationError(" Only Accept 2 digits after decimal point")
 		if attrs['total_supply']<0:
 			raise serializers.ValidationError("Negative value can't be entered.")
-		if scheme.system_date_format == 'nep':
-			attrs['supply_date_np'] = attrs.get('supply_date')
-			supply_date_en = convert_nep_date_to_english(str(attrs.get('supply_date')))
-			attrs['supply_date']=supply_date_en
-		else:
-			supply_date = str_to_datetime(attrs.get('supply_date'))
-			attrs['supply_date_np'] = nepali_datetime.date.from_datetime_date(supply_date)
 		attrs['water_scheme']=scheme
 		return attrs
 
@@ -938,11 +865,6 @@ class ConfigWaterSupplyRecordSerializers(serializers.ModelSerializer):
 		lang = self.context.get('request').parser_context.get('kwargs').get('lang')
 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
 		data = super(ConfigWaterSupplyRecordSerializers, self).to_representation(data)
-		if scheme.system_date_format == 'nep':
-			data['supply_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data['supply_date'])))
-			if lang == 'nep':
-				data['total_supply'] = english_to_nepali_converter(data['total_supply'])
-				data['supply_date'] = english_to_nepali_converter(data['supply_date'])
 		return data
 
 
@@ -964,13 +886,6 @@ class ConfigWaterResultsSerializers(serializers.ModelSerializer):
 					raise serializers.ValidationError("Only Accept 2 digits after decimal point") 
 				if i['value']<0:
 					raise serializers.ValidationError("Negative value can't be entered.")
-		if scheme.system_date_format == 'nep':
-			attrs['date_np'] = attrs.get('date',None)
-			date_en = convert_nep_date_to_english(str(attrs.get('date')))
-			attrs['date']=date_en
-		else:
-			date = str_to_datetime(attrs.get('date'))
-			attrs['date_np'] = nepali_datetime.date.from_datetime_date(date)
 		attrs['water_scheme_id']=scheme.id
 		return attrs
 
@@ -1001,8 +916,6 @@ class ConfigWaterResultsSerializers(serializers.ModelSerializer):
 		lang = self.context.get('request').parser_context.get('kwargs').get('lang')
 		scheme = get_object_or_404(Users, id = self.context['request'].user.id).water_scheme
 		data = super(ConfigWaterResultsSerializers, self).to_representation(data)
-		if scheme.system_date_format == 'nep':
-			data['date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data['date'])))
 			# if lang == 'nep':
 			# 	data['date'] = english_to_nepali_converter(data['date'])
 		return data
@@ -1016,8 +929,7 @@ class ConfigWaterResultsSerializers(serializers.ModelSerializer):
 		# 		date = date_from + timedelta(days=i)
 		# 		if WaterTestResults.objects.filter(date=date).exists():
 		# 			WaterTestResults.objects.filter(date=date).delete()
-		# 		date_np = nepali_datetime.date.from_datetime_date(date)
-		# 		result = WaterTestResults.objects.create(date = date, date_np = date_np, **validated_data)
+		# 		result = WaterTestResults.objects.create(date = date, **validated_data)
 		# 		for i in test_result_parameter:
 		# 			WaterTestResultParamters.objects.create(test_result = result,
 		# 				parameter = i.get('parameter'),
@@ -1025,8 +937,7 @@ class ConfigWaterResultsSerializers(serializers.ModelSerializer):
 		# else:
 		# 	if WaterTestResults.objects.filter(date=date_from).exists():
 		# 		WaterTestResults.objects.filter(date=date_from).delete()
-		# 	date_np = nepali_datetime.date.from_datetime_date(date_from)
-		# 	result = WaterTestResults.objects.create(date=date_from, date_np = date_np, **validated_data)
+		# 	result = WaterTestResults.objects.create(date=date_from, **validated_data)
 		# 	for i in test_result_parameter:
 		# 		WaterTestResultParamters.objects.create(test_result = result,
 		# 				parameter = i.get('parameter'),

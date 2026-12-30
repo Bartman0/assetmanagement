@@ -1,4 +1,3 @@
-import { ADToBS } from "components/React/Datepicker/Datepickerutils";
 import React, { useState, useEffect } from "react";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { getNumberByLanguage, i18nLanguages } from "../../../../i18n/i18n";
@@ -10,6 +9,7 @@ import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from "reactstrap
 import useAuthentication from "services/authentication/AuthenticationService";
 import { getWaterSchemeDetailsAction } from "store/modules/waterScheme/waterSchemeDetails";
 import { Link } from "react-router-dom";
+import { getTodayUTC } from "utils/utilsFunction/date-converter";
 
 interface Props {
   sidebarToggle: boolean;
@@ -20,9 +20,6 @@ const Header = (props: Props) => {
   const { isAuthenticated } = useAuthentication();
 
   const i18nextData = useSelector((state: RootState) => state.i18nextData, shallowEqual);
-  const languageFormat = useSelector(
-    (state: RootState) => state.waterSchemeData.waterSchemeDetailsData.data?.system_date_format
-  );
   const help = useSelector(
     (state: RootState) => state.waterSchemeData.waterSchemeDetailsData.data?.help_url
   );
@@ -43,8 +40,6 @@ const Header = (props: Props) => {
   const [isDashboard, setIsDashboard] = useState<any>();
 
   const togglesidebar = () => setsidebarToggle(!sidebarToggle);
-
-  console.log(languageFormat, "languageFormat");
 
   React.useEffect(() => {
     if (userDetails?.slug) {
@@ -89,9 +84,7 @@ const Header = (props: Props) => {
             <i className="ic-calendar  mr-1"> </i>
 
             <span className="des">
-              {languageFormat === "nep"
-                ? getNumberByLanguage(ADToBS(new Date()))
-                : getNumberByLanguage(new Date().toLocaleDateString())}
+              {getNumberByLanguage(getTodayUTC())}
             </span>
           </div>
           {isAuthenticated() && (

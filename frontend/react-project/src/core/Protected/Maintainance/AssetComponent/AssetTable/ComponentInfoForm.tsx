@@ -1,4 +1,3 @@
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import FormikValidationError from "components/React/FormikValidationError/FormikValidationError";
 import StyledSelect from "components/React/StyledSelect/StyledSelect";
@@ -524,27 +523,13 @@ const ExpenseForm = (props: Props) => {
               :
             </label>
 
-            {props.scheme?.system_date_format === "nep" ? (
-              <>
-                <NepaliDatePicker
-                  value={values.apply_date}
-                  name="apply_date"
-                  onChange={(e) => {
-                    setFieldValue("apply_date", e);
-                  }}
-                />
-              </>
-            ) : (
-              <>
-                <EnglishDatePicker
-                  name="apply_date"
-                  value={values.apply_date}
-                  handleChange={(e) => {
-                    setFieldValue("apply_date", formatDate(e));
-                  }}
-                />
-              </>
-            )}
+            <EnglishDatePicker
+              name="apply_date"
+              value={values.apply_date}
+              handleChange={(e) => {
+                setFieldValue("apply_date", formatDate(e));
+              }}
+            />
             <FormikValidationError name="apply_date" errors={errors} touched={touched} />
           </div>
         </div>
@@ -559,27 +544,13 @@ const ExpenseForm = (props: Props) => {
               :
             </label>
 
-            {props.scheme?.system_date_format === "nep" ? (
-              <>
-                <NepaliDatePicker
-                  value={values.next_action}
-                  name="next_action"
-                  onChange={(e) => {
-                    setFieldValue("next_action", e);
-                  }}
-                />
-              </>
-            ) : (
-              <>
-                <EnglishDatePicker
-                  name="next_action"
-                  value={values.next_action}
-                  handleChange={(e) => {
-                    setFieldValue("next_action", formatDate(e));
-                  }}
-                />
-              </>
-            )}
+            <EnglishDatePicker
+              name="next_action"
+              value={values.next_action}
+              handleChange={(e) => {
+                setFieldValue("next_action", formatDate(e));
+              }}
+            />
             <FormikValidationError name="next_action" errors={errors} touched={touched} />
           </div>
         </div>

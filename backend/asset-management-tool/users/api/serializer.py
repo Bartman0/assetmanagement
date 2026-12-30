@@ -6,7 +6,6 @@ from rest_framework.exceptions import AuthenticationFailed
 from django.utils.encoding import smart_bytes,smart_str, force_str, DjangoUnicodeDecodeError
 from django.utils.http import urlsafe_base64_decode,urlsafe_base64_encode
 from django.shortcuts import get_object_or_404
-import nepali_datetime
 from asset_management_system.utils import english_to_nepali_converter
 import datetime
 from config_pannel.models import OtherExpenseInflationRate

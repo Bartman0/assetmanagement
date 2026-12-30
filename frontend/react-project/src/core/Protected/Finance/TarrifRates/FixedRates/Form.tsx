@@ -1,4 +1,3 @@
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import FormikValidationError from "components/React/FormikValidationError/FormikValidationError";
 import toast from "components/React/ToastNotifier/ToastNotifier";
@@ -149,27 +148,13 @@ const UseBasedForm = (props: Props) => {
                   />
                 </label>
 
-                {props.scheme?.system_date_format === "nep" ? (
-                  <>
-                    <NepaliDatePicker
-                      value={values.apply_date}
-                      name="apply_date"
-                      onChange={(e) => {
-                        setFieldValue("apply_date", e);
-                      }}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <EnglishDatePicker
-                      name="apply_date"
-                      value={values.apply_date}
-                      handleChange={(e) => {
-                        setFieldValue("apply_date", formatDate(e));
-                      }}
-                    />
-                  </>
-                )}
+                <EnglishDatePicker
+                  name="apply_date"
+                  value={values.apply_date}
+                  handleChange={(e) => {
+                    setFieldValue("apply_date", formatDate(e));
+                  }}
+                />
                 <FormikValidationError name="apply_date" errors={errors} touched={touched} />
               </div>
             </div>

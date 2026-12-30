@@ -23,6 +23,7 @@
 
 package com.prologic.assetManagement.network
 
+import com.google.gson.GsonBuilder
 import com.prologic.assetManagement.BuildConfig
 import dagger.Module
 import dagger.Provides
@@ -32,6 +33,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
@@ -64,7 +66,11 @@ class NetworkModule {
             .baseUrl("http://3.110.105.23/api/v1/")
             .client(okHttpClient)
 
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(
+                GsonConverterFactory.create(
+                    GsonBuilder().registerTypeAdapter(Date::class.java, IsoDateDeserializer()).create()
+                )
+            )
             .build()
 
 }

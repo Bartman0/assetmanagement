@@ -1,8 +1,7 @@
 import { CameraIcon } from "assets/images/xd";
-import { ADToBS } from "components/React/Datepicker/Datepickerutils";
 import GeneralModal from "components/UI/GeneralModal";
 import Slider from "components/UI/Slider";
-import { getMonthByLanguageAndScheme } from "i18n/i18n";
+import { getMonthName, getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
@@ -54,7 +53,7 @@ const CashbookTable = (props: Props) => {
         geAllIncomeAction(language, schemeSlug, props.activeDate, props.endDate);
         getIncomeTotalAction(language, schemeSlug, props.activeDate, props.endDate);
         getIncomeCategoryAction(schemeSlug);
-        getIncomeExpenseImageAction(language, schemeSlug, props.activeDate || ADToBS(new Date()));
+        getIncomeExpenseImageAction(language, schemeSlug, props.activeDate || getDefaultDate());
       }
     }
   }, [language, props.activeDate, props.endDate, schemeSlug, schemeDetails, props.activeTab]);
@@ -80,7 +79,7 @@ const CashbookTable = (props: Props) => {
           <tbody>
             {incomeData?.map((income, index) => (
               <tr key={index}>
-                <td>{language === "en" ? income.date : income.date_np}</td>
+                <td>{getNumberByLanguage(income.date)}</td>
                 <td>{income.title}</td>
                 {sortAplabetically(incomeCategories, "name")?.map((incomeCategory, index) => {
                   if (income.category.name === incomeCategory.name) {
@@ -131,10 +130,7 @@ const CashbookTable = (props: Props) => {
                   <tr role="button" onClick={() => setModal(true)}>
                     <td>
                       <img src={CameraIcon} alt="" /> &nbsp;&nbsp; Paper Cashbook Image -{" "}
-                      {getMonthByLanguageAndScheme(
-                        props.activeDate?.split("-")[1],
-                        props.schemeDetails?.system_date_format
-                      )}
+                      {getMonthName(props.activeDate?.split("-")[1], language)}
                     </td>
                   </tr>
                 </>

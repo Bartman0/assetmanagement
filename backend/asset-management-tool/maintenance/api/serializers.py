@@ -1,10 +1,9 @@
 from rest_framework import serializers
 from ..models import *
-import nepali_datetime
 from asset_management_system.utils import english_to_nepali_converter
 from django.shortcuts import get_object_or_404
 import datetime
-from .utils import add_months, add_year,str_to_datetime,add_nep_year
+from .utils import add_months, add_year,str_to_datetime
 
 class ComponentCategorySerializer(serializers.ModelSerializer):
 	class Meta:
@@ -94,10 +93,6 @@ class ComponentInfoListSerializer(serializers.ModelSerializer):
 			scheme = get_object_or_404(Users, id=self.context['request'].user.id).water_scheme
 		else:
 			scheme = get_object_or_404(WaterScheme, slug = self.context.get('request').parser_context.get('kwargs').get('water_scheme_slug'))
-		if scheme.system_date_format == 'nep':
-			data['apply_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data['apply_date'])))
-			if data.get('next_action'):
-				data['next_action'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data['next_action'])))
 
 		if lang == 'nep':
 			data['maintenance_cost'] = english_to_nepali_converter(str(data.get('maintenance_cost')))
@@ -202,21 +197,8 @@ class ComponentInfoCreateSerializer(serializers.ModelSerializer):
 		if not next_action:
 			next_action = apply_date
 
-		if self.user.water_scheme.system_date_format == 'nep':
-			date_list = str(next_action).split('-')
-			date_nep =  nepali_datetime.date(int(date_list[0]), int(date_list[1]), int(date_list[2]))
-			date_en = date_nep.to_datetime_date()
-			attrs['next_action_np']=next_action
-			attrs['next_action']=date_en
-
-			apply_date = str(apply_date).split('-')
-			apply_date =  nepali_datetime.date(int(apply_date[0]), int(apply_date[1]), int(apply_date[2]))
-			date_en = apply_date.to_datetime_date()
-			attrs['apply_date']=date_en
-		else:
-			attrs['next_action']= str_to_datetime(next_action)
-			attrs['apply_date']=str_to_datetime(apply_date)
-			attrs['next_action_np'] = nepali_datetime.date.from_datetime_date(str_to_datetime(next_action))
+		attrs['next_action']= str_to_datetime(next_action)
+		attrs['apply_date']=str_to_datetime(apply_date)
 
 		if maintenance_interval <= 1:
 			number_of_maintenance = float(1)/maintenance_interval
@@ -224,33 +206,14 @@ class ComponentInfoCreateSerializer(serializers.ModelSerializer):
 			future_date = add_months(str_to_datetime(attrs.get('apply_date')), int(round(next_action_period,0)))
 		
 			if future_date < attrs.get('next_action'):
-				if self.user.water_scheme.system_date_format == 'nep':
-					future_date = nepali_datetime.date.from_datetime_date(future_date)
 				raise serializers.ValidationError('Your next action must be earlier than '+ str(future_date) )
 			
 			if attrs.get('next_action') < attrs.get('apply_date'):
 				raise serializers.ValidationError('Your next action must be later then apply date.')
 		else:
-			if self.user.water_scheme.system_date_format == 'nep':
-				try:
-					apply_date = str_to_datetime(attrs.get('apply_date'))
-					apply_date_np = nepali_datetime.date.from_datetime_date(apply_date)
-					if attrs["interval_unit"] == "Day":
-						maintenance_interval = maintenance_interval/30
-					elif attrs["interval_unit"] == "Month":
-						maintenance_interval = maintenance_interval/12
-					future_date = add_nep_year(str(apply_date_np), int(maintenance_interval))
-					data_list = str(attrs.get('next_action_np')).split('-')
-					next_action_np = nepali_datetime.date(int(date_list[0]), int(date_list[1]), int(date_list[2]))
-					if future_date <= next_action_np:
-						raise serializers.ValidationError('Your next action must be earlier than '+ str(future_date) )
-				except Exception as e:
-					raise serializers.ValidationError(f"Error Found As: {str(e)} ")
-
-			else:
-				future_date = add_year(str_to_datetime(attrs.get('apply_date')), int(maintenance_interval))
-				if future_date <= attrs.get('next_action'):
-					raise serializers.ValidationError('Your next action must be earlier than '+ str(future_date) )
+			future_date = add_year(str_to_datetime(attrs.get('apply_date')), int(maintenance_interval))
+			if future_date <= attrs.get('next_action'):
+				raise serializers.ValidationError('Your next action must be earlier than '+ str(future_date) )
 
 			if attrs.get('next_action') < attrs.get('apply_date'):
 				raise serializers.ValidationError('Your next action must be later then apply date.')
@@ -261,10 +224,6 @@ class ComponentInfoCreateSerializer(serializers.ModelSerializer):
 		lang = self.context.get('request').parser_context.get('kwargs').get('lang')
 		data = super(ComponentInfoCreateSerializer, self).to_representation(data)
 		user = get_object_or_404(Users, id=self.context['request'].user.id)
-		if user.water_scheme.system_date_format =='nep':
-			if data.get('next_action'):
-				data['next_action'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('next_action'))))
-			data['apply_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('apply_date'))))
 		if lang == 'nep':
 			data['maintenance_cost'] = english_to_nepali_converter(str(data.get('maintenance_cost')))
 			data['labour_cost'] = english_to_nepali_converter(str(data.get('labour_cost')))
@@ -299,18 +258,11 @@ class ComponentInfoCreateSerializer(serializers.ModelSerializer):
 		# maintenance_interval = attrs.get('maintenance_interval')
 		# print(maintenance_interval, " maintannance")
 		# print(main)
-		if scheme.system_date_format == 'en':
-			if not year:
-				year_interval = get_object_or_404(YearsInterval, start_date__year = datetime.date.today().year, scheme=scheme)
-			else:
-				year_interval = get_object_or_404(YearsInterval, id=year,scheme=scheme)
+		if not year:
+			year_interval = get_object_or_404(YearsInterval, start_date__year = datetime.date.today().year, scheme=scheme)
+		else:
+			year_interval = get_object_or_404(YearsInterval, id=year,scheme=scheme)
 
-		if scheme.system_date_format == 'nep':
-			if not year:
-				today_date = nepali_datetime.date.today().to_datetime_date()
-				year_interval = get_object_or_404(YearsInterval, start_date__year = today_date.year, scheme=scheme)
-			else:
-				year_interval = get_object_or_404(YearsInterval, id=year,scheme=scheme)
 
 		factors = get_factors_of(year_interval.year_num)
 		total_possible_logs =0
@@ -331,18 +283,11 @@ class ComponentInfoCreateSerializer(serializers.ModelSerializer):
 		from .views import get_factors_of
 		scheme = obj.component.category.water_scheme
 		year = self.context.get('request').query_params.get('year')
-		if scheme.system_date_format == 'en':
-			if not year:
-				year_interval = get_object_or_404(YearsInterval, start_date__year = datetime.date.today().year,scheme=scheme)
-			else:
-				year_interval = get_object_or_404(YearsInterval, id=year,scheme=scheme)
+		if not year:
+			year_interval = get_object_or_404(YearsInterval, start_date__year = datetime.date.today().year,scheme=scheme)
+		else:
+			year_interval = get_object_or_404(YearsInterval, id=year,scheme=scheme)
 
-		if scheme.system_date_format == 'nep':
-			if not year:
-				today_date = nepali_datetime.date.today().to_datetime_date()
-				year_interval = get_object_or_404(YearsInterval, start_date__year = today_date.year, scheme=scheme)
-			else:
-				year_interval = get_object_or_404(YearsInterval, id=year, scheme=scheme)
 
 		factors = get_factors_of(year_interval.year_num)
 
@@ -375,18 +320,11 @@ class ComponentInfoCreateSerializer(serializers.ModelSerializer):
 	def get_existing_log_ids(self, obj):
 		scheme = obj.component.category.water_scheme
 		year = self.context.get('request').query_params.get('year')
-		if scheme.system_date_format == 'en':
-			if not year:
-				year_interval = get_object_or_404(YearsInterval, start_date__year = datetime.date.today().year,scheme=scheme)
-			else:
-				year_interval = get_object_or_404(YearsInterval, id=year,scheme=scheme)
+		if not year:
+			year_interval = get_object_or_404(YearsInterval, start_date__year = datetime.date.today().year,scheme=scheme)
+		else:
+			year_interval = get_object_or_404(YearsInterval, id=year,scheme=scheme)
 
-		if scheme.system_date_format == 'nep':
-			if not year:
-				today_date = nepali_datetime.date.today().to_datetime_date()
-				year_interval = get_object_or_404(YearsInterval, start_date__year = today_date.year, scheme=scheme)
-			else:
-				year_interval = get_object_or_404(YearsInterval, id=year, scheme=scheme)
 		return obj.asset_component_log.filter(maintenance_date__gte = year_interval.start_date, maintenance_date__lte=year_interval.end_date).values('id')
 
 
@@ -430,15 +368,7 @@ class ComponentLogCreateSerializer(serializers.ModelSerializer):
 			attrs['component'] = None
 		
 		scheme = component_info.component.category.water_scheme
-		if user.water_scheme.system_date_format == 'nep':
-			date_list = str(attrs.get('maintenance_date')).split('-')
-			date_nep =  nepali_datetime.date(int(date_list[0]), int(date_list[1]), int(date_list[2]))
-			date_en = date_nep.to_datetime_date()
-			attrs['maintenance_date_np']=attrs.get('maintenance_date')
-			attrs['maintenance_date']=date_en
-		else:
-			attrs['maintenance_date'] = str_to_datetime(attrs.get('maintenance_date'))
-			attrs['maintenance_date_np'] = nepali_datetime.date.from_datetime_date(attrs.get('maintenance_date'))
+		attrs['maintenance_date'] = str_to_datetime(attrs.get('maintenance_date'))
 
 		types = self.context.get('request').query_params.get('type')
 		if not types=='not-schedule':
@@ -463,8 +393,6 @@ class ComponentLogCreateSerializer(serializers.ModelSerializer):
 		lang = self.context.get('request').parser_context.get('kwargs').get('lang')
 		data = super(ComponentLogCreateSerializer, self).to_representation(data)
 		user = get_object_or_404(Users, id=self.context['request'].user.id)
-		if user.water_scheme.system_date_format == 'nep':
-			data['maintenance_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('maintenance_date'))))
 		if lang == 'nep':
 			data['duration'] = english_to_nepali_converter(str(data.get('duration')))
 			data['maintenance_date'] = english_to_nepali_converter(data.get('maintenance_date'))
@@ -538,15 +466,7 @@ class ConfigComponentInfoLogListSerializer(serializers.ModelSerializer):
 		user = get_object_or_404(Users, id=self.context['request'].user.id)
 		
 
-		if user.water_scheme.system_date_format == 'nep':
-			date_list = str(attrs.get('maintenance_date')).split('-')
-			date_nep =  nepali_datetime.date(int(date_list[0]), int(date_list[1]), int(date_list[2]))
-			date_en = date_nep.to_datetime_date()
-			attrs['maintenance_date_np']=attrs.get('maintenance_date')
-			attrs['maintenance_date']=date_en
-		else:
-			attrs['maintenance_date'] = str_to_datetime(attrs.get('maintenance_date'))
-			attrs['maintenance_date_np'] = nepali_datetime.date.from_datetime_date(attrs.get('maintenance_date'))	
+		attrs['maintenance_date'] = str_to_datetime(attrs.get('maintenance_date'))
 		return attrs
 
 
@@ -554,8 +474,6 @@ class ConfigComponentInfoLogListSerializer(serializers.ModelSerializer):
 		lang = self.context.get('request').parser_context.get('kwargs').get('lang')
 		data = super(ConfigComponentInfoLogListSerializer, self).to_representation(data)
 		user = get_object_or_404(Users, id=self.context['request'].user.id)
-		if user.water_scheme.system_date_format == 'nep':
-			data['maintenance_date'] = str(nepali_datetime.date.from_datetime_date(str_to_datetime(data.get('maintenance_date'))))
 		comp = data['id']
 		img_list = ComponentInfoLogImage.objects.filter(component=comp).values('component_image')
 		image_data=  []

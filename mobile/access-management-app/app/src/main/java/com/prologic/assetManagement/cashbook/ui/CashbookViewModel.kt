@@ -75,22 +75,11 @@ class CashbookViewModel @Inject constructor(
 
 
     fun reduceWeeks() {
-        val calendar = Calendar.getInstance()
-        calendar.time = selectedWeek.value
-        calendar.firstDayOfWeek = Calendar.SUNDAY
-        calendar[Calendar.DAY_OF_WEEK] = Calendar.SUNDAY
-        calendar.add(Calendar.DAY_OF_MONTH, -7)
-        _selectedWeek.postValue(calendar.time)
-
+        selectedWeek.value?.let { _selectedWeek.postValue(it.weekStartPlus(-1)) }
     }
 
     fun increaseWeeks() {
-        val calendar = Calendar.getInstance()
-        calendar.time = selectedWeek.value
-        calendar.firstDayOfWeek = Calendar.SUNDAY
-        calendar[Calendar.DAY_OF_WEEK] = Calendar.SUNDAY
-        calendar.add(Calendar.DAY_OF_MONTH, 7)
-        _selectedWeek.postValue(calendar.time)
+        selectedWeek.value?.let { _selectedWeek.postValue(it.weekStartPlus(1)) }
     }
 
     private val _previousMonthTotal = MutableLiveData<List<CashbookTotal>>()

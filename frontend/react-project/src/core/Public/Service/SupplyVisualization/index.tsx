@@ -1,8 +1,6 @@
 import React from "react";
 import { Col, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap";
 import classnames from "classnames";
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
-import { ADToBS, BSToAD } from "components/React/Datepicker/Datepickerutils";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import StyledSelect from "components/React/StyledSelect/StyledSelect";
 import { GeneralCard } from "components/UI/GeneralCard";
@@ -16,7 +14,7 @@ import VisualizationBarGraph from "./VisualizationBarGraph";
 import VisualizationBarGraphThisWeek from "./VisualizationBarGraphThisWeek";
 import VisualizationGraph from "./VisualizationGraph";
 import VisualizationGraphThisYear from "./VisualizationGraphThisYear";
-import formatDate, { getDefaultDate } from "utils/utilsFunction/date-converter";
+import formatDate, { addDaysToDate, getDefaultDate } from "utils/utilsFunction/date-converter";
 
 interface Props extends PropsFromRedux {}
 
@@ -60,17 +58,18 @@ const SupplyVIsualization = (props: Props) => {
           props.schemeSlug,
           `year=${
             activeDate?.split("-")[0] ||
-            getDefaultDate(props.schemeDetails?.system_date_format)?.split("-")[0]
+            getDefaultDate()?.split("-")[0]
           }&this_month=${
             activeDate?.split("-")[1] ||
-            getDefaultDate(props.schemeDetails?.system_date_format)?.split("-")[1]
+            getDefaultDate()?.split("-")[1]
           }`
         );
       } else if (activeTab === "4") {
         props.getWaterSupplyReportAction(
           props.schemeSlug,
-          `this_week=true&date_from=${formatDate(activeDate || new Date())}&date_to=${formatDate(
-            new Date(new Date(activeDate || new Date()).getTime() + 7 * 24 * 60 * 60 * 1000)
+          `this_week=true&date_from=${activeDate || getDefaultDate()}&date_to=${addDaysToDate(
+            activeDate || getDefaultDate(),
+            7
           )}`
         );
       }
@@ -140,24 +139,13 @@ const SupplyVIsualization = (props: Props) => {
                       </div>
                     ) : (
                       <>
-                        {props.schemeDetails?.system_date_format === "nep" ? (
-                          <NepaliDatePicker
-                            className="form-control"
-                            name="name_en"
-                            value={activeDate}
-                            onChange={(e) => {
-                              setActiveDate(e);
-                            }}
-                          />
-                        ) : (
-                          <EnglishDatePicker
-                            name="eng"
-                            value={activeDate || new Date()}
-                            handleChange={(e) => {
-                              setActiveDate(formatDate(e));
-                            }}
-                          />
-                        )}
+                        <EnglishDatePicker
+                          name="eng"
+                          value={activeDate || getDefaultDate()}
+                          handleChange={(e) => {
+                            setActiveDate(formatDate(e));
+                          }}
+                        />
                       </>
                     )}
                   </div>

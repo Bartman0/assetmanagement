@@ -1,7 +1,7 @@
 import { CameraIcon } from "assets/images/xd";
 import GeneralModal from "components/UI/GeneralModal";
 import Slider from "components/UI/Slider";
-import { getMonthByLanguageAndScheme } from "i18n/i18n";
+import { getMonthName, getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
@@ -41,18 +41,18 @@ const CashbookExpenditureTable = (props: Props) => {
           language,
           schemeSlug,
           props.activeDate?.split("-")[0] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[0],
+            getDefaultDate()?.split("-")[0],
           props.activeDate?.split("-")[1] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[1]
+            getDefaultDate()?.split("-")[1]
         );
         getExpenditureCategoryAction(schemeSlug);
         getPreviousExpenditureTotalAction(
           language,
           schemeSlug,
           props.activeDate?.split("-")[0] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[0],
+            getDefaultDate()?.split("-")[0],
           props.activeDate?.split("-")[1] ||
-            getDefaultDate(schemeDetails?.system_date_format)?.split("-")[1]
+            getDefaultDate()?.split("-")[1]
         );
       }
     }
@@ -97,7 +97,7 @@ const CashbookExpenditureTable = (props: Props) => {
 
             {expenditureData?.map((income, index) => (
               <tr onClick={toggle} key={index}>
-                <td>{language === "en" ? income.date : income.date_np}</td>
+                <td>{getNumberByLanguage(income.date)}</td>
                 <td>{income.title}</td>
                 {sortAplabetically(expenditureCategories, "name")?.map((incomeCategory, index) => {
                   if (income.category.name === incomeCategory.name) {
@@ -139,10 +139,7 @@ const CashbookExpenditureTable = (props: Props) => {
                   <tr role="button" onClick={() => setModal(true)}>
                     <td>
                       <img src={CameraIcon} alt="" /> &nbsp;&nbsp; Paper Cashbook Image -{" "}
-                      {getMonthByLanguageAndScheme(
-                        props.activeDate?.split("-")[1],
-                        props.schemeDetails?.system_date_format
-                      )}
+                      {getMonthName(props.activeDate?.split("-")[1], language)}
                     </td>
                   </tr>
                 </>

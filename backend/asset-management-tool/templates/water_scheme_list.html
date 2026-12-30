@@ -28,7 +28,6 @@
                       <th style=" width: 15%;">Location</th>
                       <th style=" width: 12%;">Tool start date</th>
                       <th style=" width: 10%;">Visualize data for ( Year )</th>
-                      <th style=" width: 10%;">System Date Format</th>
                       <th style=" width: 8%;">Actions</th>
                     </tr>
                   </thead>
@@ -44,7 +43,6 @@
                       <td>{{i.location|title}}</td>
                       <td>{{i.tool_start_date|title}}</td>
                       <td>{{i.period|title}}</td>
-                      <td>{{i.system_date_format|title}}</td>
                       <td>
                         <a style="padding-right:5px;" href="{%url 'main-config:scheme-update' i.id%}"><img src="{%static 'Icon feather-edit-2.svg'%}" height="18px"></a>
                         <!-- <a><i class="fas fa-trash"></i>

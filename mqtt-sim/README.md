@@ -94,7 +94,7 @@ Switch on faults and edge cases with `--scenario NAME[:key=value,...]` (repeatab
 | `silent` | No reports; dispenses still count | Silence check; volume after a gap |
 | `moved` | Position jumps once by `distance` metres (default 500) | Moved-device alert |
 | `counter_reset` | `tach` drops to 0 once (power loss), with `st/boot` | Reset detection in the daily rollup |
-| `midnight_dispense` | Dispenses in the last minute of each local day, reports at 23:59:50 and 00:00:10 | Day boundaries in the rollup |
+| `midnight_dispense` | Dispenses in the last minute of each day in `--tz`, reports at 23:59:50 and 00:00:10 | Day boundaries in the rollup, which uses UTC days: run with `--tz UTC` (or `SIM_TZ=UTC`) |
 | `duplicate` | Message sent twice (probability `p`) | QoS 1 duplicates |
 | `null_value` | `val` is `null` | Null handling |
 | `unknown_version` | `v` is 2 | Dropping unknown versions |

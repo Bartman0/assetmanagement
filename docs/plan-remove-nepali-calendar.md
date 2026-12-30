@@ -1,6 +1,6 @@
 # Plan: remove the Nepali calendar from server, web app and Android app
 
-**Status: plan, not started.** Written on 2026-12-30. Goal: no Bikram Sambat (BS) dates anywhere in the application. Wherever a date is modelled and used today, a date stays there, but it is the Gregorian date based on UTC.
+**Status: steps 1 to 3 done on the server, the web app and the Android app (2026-12-30); not yet released; step 4 not started.** Written on 2026-12-30. See "Implementation notes" at the end for what was decided and where the implementation differs from the plan. Goal: no Bikram Sambat (BS) dates anywhere in the application. Wherever a date is modelled and used today, a date stays there, but it is the Gregorian date based on UTC.
 
 ## Summary
 
@@ -277,6 +277,31 @@ Only start this once the apps from step 2 are the ones in use: no logins from ol
 - **API:** remove the compatibility fields (`date_np` in responses, `system_date_format` in the login response) and the step 1 guard.
 - **Docs:** update `architecture.md`, `architecture-iot.md`, `plan-mqtt-ingestion.md` (`date_np`, BS query parameters, local days) and the user manual.
 
+## Implementation notes (2026-12-30)
+
+Steps 1 and 3 were done together on the server, in one change, with step 2 for the web app and the Android app.
+
+**Decisions taken**
+1. **Telemetry days are UTC days.** `telemetry/api/views.py` uses `today()` and `day_start()` in UTC; `WaterScheme.timezone` is no longer used by telemetry. The phase 5 rollup must also use UTC days.
+2. **Closed months: no "closed up to" date needed.** The closed-month lock in the income and expenditure serializers reads `Income/Expenditure.closed_date`, which nothing ever writes, so that lock has never worked. The closing view (`CloseIncomeExpenseView`) already stored the Gregorian day of the picked BS date in `CashBookClosingMonth.date`. Existing rows therefore stay as they are; the apps read them as Gregorian months. A month closed in BS shows as the Gregorian month that contains the day it was closed on.
+3. **Category names and digits follow the `<lang>` URL segment.**
+4. **`date_np` is removed from the responses now** (asked for by the product owner), not kept as a compatibility value. So are `next_action_np` and `maintenance_date_np` in the maintenance cost calculations. The web app and the new Android app no longer read them; an older Android app shows an empty date where it read `date_np`.
+5. **`nepali-datetime` is gone.** Migration `0065_nepali_text_for_new_calendar` was already committed, so it is kept as a no-op (and its test removed) instead of being deleted, to keep the migration history consistent.
+
+**Server**
+- Migration `config_pannel/0066_gregorian_calendar_only` sets every scheme to `en` and makes `system_date_format` a fixed, non-editable `en`. The mobile login still returns `"system_date_format": "en"`.
+- `*_np` columns are nullable and no longer written (`config_pannel/0066`, `maintenance/0047`, `telemetry/0004`). Step 4 drops them.
+- The guard is `asset_management_system/middleware.py`: on `/api/` paths it answers 400 for any date or `year` from 2060 onwards in query parameters, JSON bodies and form bodies. `next_action` is exempt, because a far-off maintenance date can be after 2060 and is always sent with `apply_date`.
+- The Celery reminders show the Gregorian date in Devanagari digits.
+- Removing the star import in `config_pannel/api/views.py` fixed the shadowed `datetime`: the water supply and test result `get` views no longer crash on `date_to`.
+- Tests: `asset_management_system/test_gregorian_dates.py`. The API contract was checked against a recording made before the change and then re-recorded. For the English scheme the only differences were the removed `*_np` fields and some 500s that no longer happen.
+
+**Android app**
+- The changes listed in step 2. `DateUtil` is Gregorian and UTC-based, with unit tests (`DateUtilTest`) under four time zones; the Room version is 3. The closed-month call uses `income-expense/closed-month/en/` and matches on year and month.
+
+**Web app**
+- The changes listed in step 2. Also: the Devanagari zero in `ENG_NEP_NUMBERS` was a Latin `o`. It now shows as `०`, which matters now that dates are shown in Devanagari digits.
+
 ## Data
 
 - **No stored date changes.** All Gregorian `DateField`s already hold the day the user picked.
@@ -285,7 +310,7 @@ Only start this once the apps from step 2 are the ones in use: no logins from ol
   - Monthly figures for former `nep` schemes move from BS months to Gregorian months.
   - Totals per year interval don't change, because the intervals are already Gregorian.
   - Totals per month do.
-- **Closed months:** converted to a "closed up to" date (decision 2).
+- **Closed months:** stay as they are; see the implementation notes.
 
 ## Risks
 

@@ -44,21 +44,13 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContentProviderCompat.requireContext
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.prologic.assetManagement.AppNavigationDirections
-import com.prologic.assetManagement.AssetManagementApp
 import com.prologic.assetManagement.R
-import com.prologic.assetManagement.auth.data.LANGUAGE
-import np.com.naveenniraula.ghadi.Pal
-import np.com.naveenniraula.ghadi.data.GhadiResult
-import np.com.naveenniraula.ghadi.listeners.DatePickCompleteListener
-import np.com.naveenniraula.ghadi.miti.DateUtils
-import np.com.naveenniraula.ghadi.ui.CalendarDialogFragment
 import timber.log.Timber
 import java.io.*
 import java.text.NumberFormat
@@ -177,46 +169,22 @@ fun Activity.setUpLanguage(lang: String) {
 
 }
 
+/**
+ * Shows a Gregorian date picker. [onDateSet] receives the picked day as a server date
+ * ('yyyy-MM-dd'). MaterialDatePicker reports the day as UTC midnight, so it is formatted in UTC.
+ */
 fun Fragment.showDatePicker(onDateSet: (String) -> Unit) {
-    when (AssetManagementApp.sysLanguage) {
-        LANGUAGE.NEPALI -> {
-            Pal.Builder(childFragmentManager)
-                .fromEnglish(System.currentTimeMillis())
-                .setBackgroundColor(Color.parseColor("#0098DA"))
-                .setForegroundColor(ContextCompat.getColor(requireContext(), android.R.color.white))
-                .withCallback(object : DatePickCompleteListener {
-                    override fun onDateSelectionCancelled(result: GhadiResult) {
-                        TODO("Not yet implemented")
-                    }
-
-                    override fun onDateSelectionComplete(result: GhadiResult) {
-                        val year = result.bsYear
-                        val month = result.bsMonth
-                        val day = result.bsDay
-                        val date = "$year-$month-$day"
-                        onDateSet(date)
-
-                    }
-
-                }).build().show(childFragmentManager, "nepaliDatePicker")
-
-        }
-        else -> {
-            val picker = MaterialDatePicker.Builder.datePicker()
-                .setSelection(MaterialDatePicker.todayInUtcMilliseconds())
-                .setTitleText("Select date")
-                .build()
-            picker.addOnPositiveButtonClickListener {
-                val selectedDate = Date(it)
-                onDateSet(selectedDate.getServerDateFormat())
-
-            }
-            picker.addOnCancelListener {
-                picker.dismiss()
-            }
-            picker.show(childFragmentManager, "englishDatePicker")
-        }
+    val picker = MaterialDatePicker.Builder.datePicker()
+        .setSelection(MaterialDatePicker.todayInUtcMilliseconds())
+        .setTitleText("Select date")
+        .build()
+    picker.addOnPositiveButtonClickListener {
+        onDateSet(utcMillisToServerDate(it))
     }
+    picker.addOnCancelListener {
+        picker.dismiss()
+    }
+    picker.show(childFragmentManager, "englishDatePicker")
 }
 
 

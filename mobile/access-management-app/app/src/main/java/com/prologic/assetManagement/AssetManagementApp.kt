@@ -48,7 +48,6 @@ class AssetManagementApp : Application() {
     lateinit var authStore: AuthStore
 
     companion object {
-        lateinit var sysLanguage: LANGUAGE
         lateinit var userPreference: LANGUAGE
     }
 
@@ -79,9 +78,7 @@ class AssetManagementApp : Application() {
 
     override fun attachBaseContext(base: Context) {
         val storage = Storage(base)
-        sysLanguage = storage.getSysLocale()
         userPreference = storage.getPreferredLocale()
-        Timber.d("the sys locale is:" + sysLanguage)
         super.attachBaseContext(LocaleUtil.getLocalizedContext(base, storage.getPreferredLocale()))
     }
 

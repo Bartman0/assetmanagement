@@ -46,12 +46,7 @@ class SchemeList(LoginRequiredMixin,ListView):
     def get_context_data(self, *, object_list=None, **kwargs):
         """Get the context for this view."""
         from decouple import config
-        import nepali_datetime
-        from finance.api.utils import str_to_datetime
         queryset = object_list if object_list is not None else self.object_list
-        for i in range(len(queryset)):
-            if queryset[i].system_date_format == 'nep':
-                queryset[i].tool_start_date = str(nepali_datetime.date.from_datetime_date(str_to_datetime(str(queryset[i].tool_start_date))))
 
         page_size = self.get_paginate_by(queryset)
         context_object_name = self.get_context_object_name(queryset)
@@ -102,14 +97,7 @@ class UpdateWaterSchemeView(LoginRequiredMixin,UpdateView):
     success_url = reverse_lazy('main-config:scheme-list')
 
     def get_context_data(self, **kwargs):
-        import nepali_datetime
-        from finance.api.utils import str_to_datetime
         """Insert the single object into the context dict."""
-        if self.object.system_date_format == 'nep':
-            self.object.system_built_date = str(nepali_datetime.date.from_datetime_date(str_to_datetime(str(self.object.system_built_date))))
-            # self.object.system_operation_from = str(nepali_datetime.date.from_datetime_date(str_to_datetime(str(self.object.system_operation_from))))
-            # self.object.system_operation_to = str(nepali_datetime.date.from_datetime_date(str_to_datetime(str(self.object.system_operation_to))))
-            self.object.tool_start_date = str(nepali_datetime.date.from_datetime_date(str_to_datetime(str(self.object.tool_start_date))))
         context = {}
         if self.object:
             context['object'] = self.object

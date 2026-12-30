@@ -16,8 +16,7 @@ from users.models import Users
 from django.shortcuts import get_object_or_404
 from rest_framework.filters import OrderingFilter
 import datetime
-import nepali_datetime
-from .utils import add_months,add_nep_month, add_month_to_date,add_days_to_date, compress, days_maintanace_interval, month_maintanance_interval
+from .utils import add_months, add_month_to_date,add_days_to_date, compress, days_maintanace_interval, month_maintanance_interval
 from django.db.models import Sum, Avg
 from rest_framework.response import Response
 from rest_framework import generics, status, views
@@ -181,20 +180,12 @@ class ComponentInfoListView(ListAPIView):
 	def get_queryset(self):
 		_type = self.request.GET.get('type')
 		user = get_object_or_404(Users, id=self.request.user.id)
-		if user.water_scheme.system_date_format == 'en':
-			year = self.request.GET.get('year')
-			if not year:
-				year_interval = get_object_or_404(YearsInterval, start_date__year = datetime.date.today().year, scheme=user.water_scheme)
-			else:
-				year_interval = get_object_or_404(YearsInterval, id=year, scheme=user.water_scheme)
+		year = self.request.GET.get('year')
+		if not year:
+			year_interval = get_object_or_404(YearsInterval, start_date__year = datetime.date.today().year, scheme=user.water_scheme)
+		else:
+			year_interval = get_object_or_404(YearsInterval, id=year, scheme=user.water_scheme)
 
-		if user.water_scheme.system_date_format == 'nep':
-			year = self.request.GET.get('year')
-			if not year:
-				today_date = nepali_datetime.date.today().to_datetime_date()
-				year_interval = get_object_or_404(YearsInterval, start_date__year = today_date.year,scheme=user.water_scheme)
-			else:
-				year_interval = get_object_or_404(YearsInterval, id=year,scheme=user.water_scheme)
 
 		factors = get_factors_of(year_interval.year_num)
 		if _type == 'not-schedule':
@@ -340,11 +331,11 @@ class MaintenanceCostReport(APIView):
 			year_interval = year_interval.filter(start_date__lte = this_year, end_date__gte = this_year)
 			for i in year_interval:
 				from finance.api.utils import get_month_range_in_list
-				months = get_month_range_in_list(i, scheme.system_date_format)
+				months = get_month_range_in_list(i)
 				diff = get_factors_of(i.year_num)
 
 				expected_data_list = []
-				component1 = ComponentInfo.objects.filter(component__category__water_scheme = scheme, apply_date__lte  = i.end_date, interval_unit='Month').values('next_action','apply_date','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers','next_action_np')
+				component1 = ComponentInfo.objects.filter(component__category__water_scheme = scheme, apply_date__lte  = i.end_date, interval_unit='Month').values('next_action','apply_date','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers')
 				for comp in component1:
 					apply_date = comp.get("apply_date")
 					if apply_date.year == this_year.year:
@@ -353,11 +344,9 @@ class MaintenanceCostReport(APIView):
 						interval = 12
 					data = {}
 					next_action = str_to_datetime(str(comp.get('apply_date')))
-					next_action_np = str(nepali_datetime.date.from_datetime_date(str_to_datetime(str(next_action))))
 					maintenance_interval = comp.get('maintenance_interval')
 					total_logs = int((interval/maintenance_interval))
 					data['next_action'] = str(next_action)
-					data['next_action_np']=next_action_np#comp.get('next_action_np')
 					data['maintenance_cost'] = comp.get('maintenance_cost')
 					data['labour_cost'] = comp.get('labour_cost')
 					data['replacement_cost'] =comp.get('replacement_cost')
@@ -370,16 +359,9 @@ class MaintenanceCostReport(APIView):
 						next_add_action = next_action
 						for logs in range(1,total_logs):
 							data = {}
-							if scheme.system_date_format == 'nep':
-								date_np = add_month_to_date(str_to_datetime(next_add_action),maintenance_interval, 'nep')
-								next_add_action=date_np.to_datetime_date()
-								data['next_action_np'] = str(date_np)
-								data['next_action'] = date_np.to_datetime_date()
-							else:
-								next_action = add_month_to_date(str_to_datetime(next_add_action), maintenance_interval, 'en')
-								next_add_action=next_action#.to_datetime_date()
-								data['next_action'] = str(next_action)
-								data['next_action_np']= str(nepali_datetime.date.from_datetime_date(str_to_datetime(next_action)))
+							next_action = add_month_to_date(str_to_datetime(next_add_action), maintenance_interval)
+							next_add_action=next_action#.to_datetime_date()
+							data['next_action'] = str(next_action)
 							data['maintenance_cost'] = comp.get('maintenance_cost')
 							data['labour_cost'] = comp.get('labour_cost')
 							data['replacement_cost'] =comp.get('replacement_cost')
@@ -388,7 +370,7 @@ class MaintenanceCostReport(APIView):
 							data['maintenance_interval'] = maintenance_interval
 							expected_data_list.append(data)
 
-				component2 = ComponentInfo.objects.filter(component__category__water_scheme = scheme, apply_date__lte  = i.end_date, interval_unit='Day').values('next_action','apply_date','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers','next_action_np')
+				component2 = ComponentInfo.objects.filter(component__category__water_scheme = scheme, apply_date__lte  = i.end_date, interval_unit='Day').values('next_action','apply_date','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers')
 				for comp in component2:
 					apply_date = comp.get("apply_date")
 					if apply_date.year == this_year.year:
@@ -397,11 +379,9 @@ class MaintenanceCostReport(APIView):
 						interval = 365
 					data = {}
 					next_action = comp.get('apply_date')
-					next_action_np = str(nepali_datetime.date.from_datetime_date(next_action))
 					maintenance_interval = comp.get('maintenance_interval')
 					total_logs = int((interval/maintenance_interval))
 					data['next_action'] = str(next_action)
-					data['next_action_np']=next_action_np#comp.get('next_action_np')
 					data['maintenance_cost'] = comp.get('maintenance_cost')
 					data['labour_cost'] = comp.get('labour_cost')
 					data['replacement_cost'] =comp.get('replacement_cost')
@@ -414,16 +394,9 @@ class MaintenanceCostReport(APIView):
 						next_add_action = next_action
 						for logs in range(1,total_logs):
 							data = {}
-							if scheme.system_date_format == 'nep':
-								date_np = add_days_to_date(str(next_add_action),maintenance_interval,'nep')
-								next_add_action=date_np.to_datetime_date()
-								data['next_action_np'] = str(date_np)
-								data['next_action'] = date_np.to_datetime_date()
-							else:
-								next_action = add_days_to_date(str_to_datetime(next_add_action),maintenance_interval,'en')
-								next_add_action=next_action
-								data['next_action'] = str(next_action)
-								data['next_action_np']= str(nepali_datetime.date.from_datetime_date(str_to_datetime(next_action)))
+							next_action = add_days_to_date(str_to_datetime(next_add_action),maintenance_interval)
+							next_add_action=next_action
+							data['next_action'] = str(next_action)
 							data['maintenance_cost'] = comp.get('maintenance_cost')
 							data['labour_cost'] = comp.get('labour_cost')
 							data['replacement_cost'] =comp.get('replacement_cost')
@@ -432,13 +405,12 @@ class MaintenanceCostReport(APIView):
 							data['maintenance_interval'] = maintenance_interval
 							expected_data_list.append(data)
 
-				component3 = ComponentInfo.objects.filter(component__category__water_scheme = scheme,maintenance_interval__in =diff, apply_date__lte  = i.end_date,interval_unit='Year').values('apply_date','next_action','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers','next_action_np')
+				component3 = ComponentInfo.objects.filter(component__category__water_scheme = scheme,maintenance_interval__in =diff, apply_date__lte  = i.end_date,interval_unit='Year').values('apply_date','next_action','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers')
 				if component3:
 					for comp2 in component3:
 						data = {}
 						next_action = str(comp2.get('apply_date'))
 						data['next_action'] = next_action
-						data['next_action_np']=comp2.get('next_action_np') #str(nepali_datetime.date.from_datetime_date(str_to_datetime(next_action)))
 						data['maintenance_cost'] = comp2.get('maintenance_cost')
 						data['labour_cost'] = comp2.get('labour_cost')
 						data['replacement_cost'] =comp2.get('replacement_cost')
@@ -452,94 +424,43 @@ class MaintenanceCostReport(APIView):
 					_rate_inflation = inflation_rate.rate
 				except:
 					_rate_inflation = 0
-				if scheme.system_date_format == 'en':
-					actual_cost = list(ComponentInfoLog.objects.filter((Q(component__component__category__water_scheme = scheme) | Q(component1__category__water_scheme = scheme)), \
-					maintenance_date__gte = i.start_date, maintenance_date__lte = i.end_date, log_type="Maintenance").order_by('maintenance_date__year','maintenance_date__month').values('maintenance_date__year','maintenance_date__month') \
-					.annotate(labour_cost = Sum('labour_cost'),material_cost = Sum('material_cost'), \
-					replacement_cost = Sum('replacement_cost'), unsegregated_cost = Sum('cost_total'),))
-					print(actual_cost, "88888888")
-					expected_data_list.sort(key=lambda x:x['next_action'][:7])
-					expected_cost = []
+				actual_cost = list(ComponentInfoLog.objects.filter((Q(component__component__category__water_scheme = scheme) | Q(component1__category__water_scheme = scheme)), \
+				maintenance_date__gte = i.start_date, maintenance_date__lte = i.end_date, log_type="Maintenance").order_by('maintenance_date__year','maintenance_date__month').values('maintenance_date__year','maintenance_date__month') \
+				.annotate(labour_cost = Sum('labour_cost'),material_cost = Sum('material_cost'), \
+				replacement_cost = Sum('replacement_cost'), unsegregated_cost = Sum('cost_total'),))
+				print(actual_cost, "88888888")
+				expected_data_list.sort(key=lambda x:x['next_action'][:7])
+				expected_cost = []
 
-					for k,v in groupby(expected_data_list, key=lambda x:x['next_action'][:7]):
-					# for k, v in enumerate(expected_data_list):
-						material_cost = 0
-						labour_cost = 0
-						replacement_cost = 0
-						unsegregated_cost = 0
-						
-						for j in list(v):
-							if j.get('material_cost'):
-								material_cost += j.get('material_cost') * j.get('component_numbers')
-							if j.get('labour_cost'):
-								labour_cost += j.get('labour_cost') * j.get('component_numbers')
-							if j.get('replacement_cost'):
-								replacement_cost += j.get('replacement_cost') * j.get('component_numbers')
-							if j.get('maintenance_cost'):
-								unsegregated_cost += j.get('maintenance_cost') * j.get('component_numbers')
-						
-						#inflation in expected 
-						labour_cost =labour_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
-						material_cost =material_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
-						replacement_cost =replacement_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
-						unsegregated_cost =unsegregated_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
-						expected_cost.append({'next_action__year':k[0:4],'next_action__month':k[5:7],'unsegregated_cost':round(unsegregated_cost,0),'material_cost':round(material_cost,0),'labour_cost':round(labour_cost,0),'replacement_cost':round(replacement_cost,0)})
-
+				for k,v in groupby(expected_data_list, key=lambda x:x['next_action'][:7]):
+				# for k, v in enumerate(expected_data_list):
+					material_cost = 0
+					labour_cost = 0
+					replacement_cost = 0
+					unsegregated_cost = 0
 					
-				else:
-					actual_cost_list = list(ComponentInfoLog.objects.filter((Q(component__component__category__water_scheme = scheme) | Q(component1__category__water_scheme = scheme)), \
-					maintenance_date__gte = i.start_date, maintenance_date__lte = i.end_date, log_type="Maintenance").order_by('maintenance_date__year', 'maintenance_date__month').values('maintenance_date_np', 'cost_total','material_cost','labour_cost','replacement_cost','labour_cost'))
-					print(actual_cost_list, "8888888888888")
-					actual_cost_list.sort(key=lambda x:x['maintenance_date_np'][:7])
-					actual_cost = []
-					for k,v in groupby(actual_cost_list, key=lambda x:x['maintenance_date_np'][:7]):
-						material_cost = 0
-						labour_cost = 0
-						replacement_cost = 0
-						unsegregated_cost = 0
-						for j in list(v):
-							if j.get('material_cost'):
-								material_cost += j.get('material_cost')
-							if j.get('labour_cost'):
-								labour_cost += j.get('labour_cost')
-							if j.get('replacement_cost'):
-								replacement_cost += j.get('replacement_cost')
-							if j.get('cost_total'):
-								unsegregated_cost += j.get('cost_total')
-						actual_cost.append({'maintenance_date__year':k[0:4],'maintenance_date__month':k[5:7],'unsegregated_cost':round(unsegregated_cost,0),'material_cost':round(material_cost,0),'labour_cost':round(labour_cost,0),'replacement_cost':round(replacement_cost,0)})
+					for j in list(v):
+						if j.get('material_cost'):
+							material_cost += j.get('material_cost') * j.get('component_numbers')
+						if j.get('labour_cost'):
+							labour_cost += j.get('labour_cost') * j.get('component_numbers')
+						if j.get('replacement_cost'):
+							replacement_cost += j.get('replacement_cost') * j.get('component_numbers')
+						if j.get('maintenance_cost'):
+							unsegregated_cost += j.get('maintenance_cost') * j.get('component_numbers')
 					
-					expected_data_list.sort(key=lambda x:x['next_action_np'][:7])
-					expected_cost = []
-					for k,v in groupby(expected_data_list, key=lambda x:x['next_action_np'][:7]):
-						material_cost = 0
-						labour_cost = 0
-						replacement_cost = 0
-						unsegregated_cost = 0
-						for j in list(v):
-							if j.get('material_cost'):
-								material_cost += j.get('material_cost') * j.get('component_numbers')
-							if j.get('labour_cost'):
-								labour_cost += j.get('labour_cost') * j.get('component_numbers')
-							if j.get('replacement_cost'):
-								replacement_cost += j.get('replacement_cost') * j.get('component_numbers')
-							if j.get('maintenance_cost'):
-								unsegregated_cost += j.get('maintenance_cost') * j.get('component_numbers')
-						
-						#inflation in expected 
-						labour_cost =labour_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
-						material_cost =material_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
-						replacement_cost =replacement_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
-						unsegregated_cost =unsegregated_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
-						expected_cost.append({'next_action__year':k[0:4],'next_action__month':k[5:7],'unsegregated_cost':round(unsegregated_cost,0),'material_cost':round(material_cost,0),'labour_cost':round(labour_cost,0),'replacement_cost':round(replacement_cost,0)})
+					#inflation in expected 
+					labour_cost =labour_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
+					material_cost =material_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
+					replacement_cost =replacement_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
+					unsegregated_cost =unsegregated_cost*(pow(1+(_rate_inflation/100),i.year_num-1))
+					expected_cost.append({'next_action__year':k[0:4],'next_action__month':k[5:7],'unsegregated_cost':round(unsegregated_cost,0),'material_cost':round(material_cost,0),'labour_cost':round(labour_cost,0),'replacement_cost':round(replacement_cost,0)})
 
 		else:
 			actual_cost = []
 			for i in year_interval:
 				start_date = i.start_date
 				end_date =i.end_date
-				if scheme.system_date_format == 'nep':
-					start_date = str(nepali_datetime.date.from_datetime_date(start_date))
-					end_date = str(nepali_datetime.date.from_datetime_date(end_date))
 				
 				actual = ComponentInfoLog.objects.filter((Q(component__component__category__water_scheme__slug = self.kwargs.get('water_scheme_slug')) | Q(component1__category__water_scheme__slug = self.kwargs.get('water_scheme_slug'))), \
 				maintenance_date__gte = i.start_date, maintenance_date__lte = i.end_date, log_type="Maintenance") \
@@ -573,9 +494,6 @@ class MaintenanceCostReport(APIView):
 			for i in year_interval:
 				start_date = i.start_date
 				end_date =i.end_date
-				if scheme.system_date_format == 'nep':
-					start_date = (nepali_datetime.date.from_datetime_date(start_date))
-					end_date = (nepali_datetime.date.from_datetime_date(end_date))
 
 				data = {}
 				expected_total_cost = 0
@@ -584,7 +502,7 @@ class MaintenanceCostReport(APIView):
 				replacement_cost =0
 				unsegregated_cost =0
 				component1 = ComponentInfo.objects.filter(component__category__water_scheme = scheme, apply_date__lte  = i.end_date, interval_unit='Day')
-				component2 = ComponentInfo.objects.filter(component__category__water_scheme = scheme, apply_date__lte  = i.end_date, interval_unit='Month')#.values('next_action','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers','next_action_np')
+				component2 = ComponentInfo.objects.filter(component__category__water_scheme = scheme, apply_date__lte  = i.end_date, interval_unit='Month')#.values('next_action','maintenance_cost','labour_cost','replacement_cost','material_cost','maintenance_interval','component_numbers')
 				#componant1 = ComponentInfo.objects.filter(component__category__water_scheme = scheme, maintenance_interval__lte = 1, apply_date__lte = i.start_date)
 				diff = get_factors_of(i.year_num)
 
@@ -665,9 +583,6 @@ class MaintenanceCostReport(APIView):
 				start_date = year.start_date
 				end_date =year.end_date
 
-				if scheme.system_date_format == 'nep':
-					start_date = (nepali_datetime.date.from_datetime_date(start_date))
-					end_date = (nepali_datetime.date.from_datetime_date(end_date))
 
 				expected_total_cost = 0
 				labour_cost = 0
@@ -871,9 +786,6 @@ class MaintenanceCostReportByCost(APIView):
 			start_date = year.start_date
 			end_date =year.end_date
 
-			if scheme.system_date_format == 'nep':
-				start_date = (nepali_datetime.date.from_datetime_date(start_date))
-				end_date = (nepali_datetime.date.from_datetime_date(end_date))
 
 			labour_cost = 0
 			material_cost =0

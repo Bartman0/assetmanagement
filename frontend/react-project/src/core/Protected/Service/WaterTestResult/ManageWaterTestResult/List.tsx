@@ -1,5 +1,4 @@
 import { DeleteIcon, EditIconDark, ViewIcon } from "assets/images/xd";
-import NepaliDatePicker from "components/React/Datepicker/Datepicker";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import toast from "components/React/ToastNotifier/ToastNotifier";
 import ConfirmationModal from "components/UI/ConfirmationModal";
@@ -65,24 +64,13 @@ const List = (props: Props) => {
               <label htmlFor="">Date From</label>
             </div>
             <div className="col-8">
-              {props.schemeDetails?.system_date_format === "nep" ? (
-                <NepaliDatePicker
-                  className="form-control"
-                  name="name_en"
-                  value={startDate}
-                  onChange={(e) => {
-                    setStartDate(e);
-                  }}
-                />
-              ) : (
-                <EnglishDatePicker
-                  name="eng"
-                  value={startDate}
-                  handleChange={(e) => {
-                    setStartDate(formatDate(e));
-                  }}
-                />
-              )}
+              <EnglishDatePicker
+                name="eng"
+                value={startDate}
+                handleChange={(e) => {
+                  setStartDate(formatDate(e));
+                }}
+              />
             </div>
           </div>
         </div>
@@ -94,24 +82,13 @@ const List = (props: Props) => {
               <label htmlFor="">Date To</label>
             </div>
             <div className="col-8">
-              {props.schemeDetails?.system_date_format === "nep" ? (
-                <NepaliDatePicker
-                  className="form-control"
-                  name="name_en"
-                  value={endDate}
-                  onChange={(e) => {
-                    setEndDate(e);
-                  }}
-                />
-              ) : (
-                <EnglishDatePicker
-                  name="eng"
-                  value={endDate}
-                  handleChange={(e) => {
-                    setEndDate(formatDate(e));
-                  }}
-                />
-              )}
+              <EnglishDatePicker
+                name="eng"
+                value={endDate}
+                handleChange={(e) => {
+                  setEndDate(formatDate(e));
+                }}
+              />
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import "./EnglishDatepicker.scss";
+import { parseDate } from "utils/utilsFunction/date-converter";
 
 interface DateProps {
   id?: string;
@@ -51,16 +52,11 @@ const EnglishDatePicker: React.SFC<DateProps> = (props) => {
   const _calendar: any = useRef<DatePicker>();
 
   const [selectedDate, setselectedDate] = useState<Date | null | undefined>(null);
+  // A 'YYYY-MM-DD' value is shown as that calendar day (local midnight, no time-zone shift).
   // If invalid date
   useEffect(() => {
     try {
-      if (value) {
-        const date = new Date(value);
-        let currentValue = date.getTime() ? date : null;
-        setselectedDate(currentValue);
-      } else {
-        setselectedDate(null);
-      }
+      setselectedDate(parseDate(value));
     } catch (e) {
       setselectedDate(null);
     }
@@ -75,8 +71,8 @@ const EnglishDatePicker: React.SFC<DateProps> = (props) => {
       wrapperClassName={`${wrapperClassName} d-block`}
       className={className}
       selected={selectedDate}
-      minDate={minDate ? new Date(minDate) : null}
-      maxDate={maxDate ? new Date(maxDate) : null}
+      minDate={parseDate(minDate)}
+      maxDate={parseDate(maxDate)}
       minTime={minTime}
       maxTime={maxTime}
       onChange={handleChange}

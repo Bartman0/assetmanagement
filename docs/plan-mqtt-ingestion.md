@@ -132,12 +132,12 @@ Indexes:
 | `event_at` | |
 | `updated_at` | |
 
-**`DailyUsage`**: one row per device per scheme-local day.
+**`DailyUsage`**: one row per device per UTC day (docs/plan-remove-nepali-calendar.md, decision 1).
 
 | Field | Notes |
 |---|---|
 | `device`, `date` | Unique together |
-| `date_np` | Same as elsewhere in the app |
+| `date_np` | No longer written; dropped with the other `*_np` columns (docs/plan-remove-nepali-calendar.md, step 4) |
 | `counter_start`, `counter_end` | |
 | `dispenses` | |
 | `litres` | |
@@ -355,7 +355,7 @@ Endpoints under `/api/v1/telemetry/`, using the existing JWT authentication. Eve
 | Endpoint | Returns |
 |---|---|
 | `GET devices/` | The scheme's devices with label, status, `last_seen_at`, latest `bat`, `rssi`, `solar`, `lat`/`lon`, and today's litres |
-| `GET devices/{device_id}/daily/?date_from&date_to` | `DailyUsage` rows, with `date_np` for `nep` schemes |
+| `GET devices/{device_id}/daily/?date_from&date_to` | `DailyUsage` rows |
 | `GET devices/{device_id}/readings/?name&date_from&date_to` | Raw readings for the detail chart, paginated |
 | `GET alerts/?open=true` | Open and recent alerts |
 
@@ -384,8 +384,8 @@ Status is worked out on the server (`ok`, `warning`, `silent`, `unassigned`), so
     - `open=true` gives only open alerts, and `open=false` only resolved ones.
     - `device_id` filters to one tap.
 - **Dates and days:**
-  - Dates in query parameters are `YYYY-MM-DD` in the scheme's own calendar, Bikram Sambat for `nep` schemes, like the existing supply record API.
-  - Days are the scheme's local days in `WaterScheme.timezone`.
+  - Dates in query parameters are Gregorian `YYYY-MM-DD`, like the rest of the API since the Nepali calendar was removed.
+  - Days are UTC days.
   - A bad date returns 400 with a clear message.
 - **Status:**
   - `silent` if a *silent* alert is open, or if nothing was heard for 6 hours. The second part covers the minutes before the next silence check.
@@ -404,11 +404,11 @@ Status is worked out on the server (`ok`, `warning`, `silent`, `unassigned`), so
 
 ### Phase 5: daily volume
 
-- `telemetry.daily_rollup` runs hourly. Every run recalculates "today so far" and "yesterday" for each assigned device, using `event_at` converted to the scheme's local day. Recalculating yesterday lets late messages after a reconnect still land on the right day. The volume calculation:
+- `telemetry.daily_rollup` runs hourly. Every run recalculates "today so far" and "yesterday" for each assigned device, using the UTC day of `event_at`. Recalculating yesterday lets late messages after a reconnect still land on the right day. The volume calculation:
   - `dispenses` is the counter's increase over the day: the last `tach` reading of the day minus the last one before the day started;
   - if the counter goes down, it has reset, and counting starts again from the new value; the day is marked `complete = False`;
   - `litres` = `dispenses × litres_per_token`.
-- For schemes with `supply_from_telemetry = True`, the task adds up the devices' litres per day. It then creates or updates that scheme's `WaterSupplyRecord(supply_date, is_daily=True)` with `source="telemetry"`, filling `supply_date_np` with `nepali_datetime` the way the existing code does.
+- For schemes with `supply_from_telemetry = True`, the task adds up the devices' litres per day. It then creates or updates that scheme's `WaterSupplyRecord(supply_date, is_daily=True)` with `source="telemetry"`. `supply_date_np` is no longer filled.
 - The create view for manual records refuses to overwrite a `source="telemetry"` record and returns a clear error message. `supply_record_notify` skips schemes with `supply_from_telemetry = True`.
 - **Blocked until** Practica confirms what `tach` means. Phases 0–4 don't depend on it.
 

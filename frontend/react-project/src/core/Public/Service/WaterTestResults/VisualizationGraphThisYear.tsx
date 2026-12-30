@@ -1,6 +1,6 @@
 import GeneralChart from "components/UI/Charts/General";
 import CustomCheckBox from "components/UI/CustomCheckbox";
-import { getMonthByLanguage, getMonthByLanguageAndScheme, getNumberByLanguage } from "i18n/i18n";
+import { getMonthByLanguage, getMonthName, getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { connect, ConnectedProps } from "react-redux";
 import { TestParametersType } from "store/modules/testParamters/getTestParameters";
@@ -36,7 +36,7 @@ const LineChart = (props: Props) => {
     others: TestParametersType;
   }>();
 
-  const { t } = useTranslation();  
+  const { t, i18n } = useTranslation();
 
   const [selected, setSelected] = useState<number[]>([]);
   console.log(selected,"DEFAULT SELECTED");
@@ -73,15 +73,12 @@ const LineChart = (props: Props) => {
       const newData: ChartDataType = {
         xAxis: props.testResult.map(
           (item) =>
-            `${getNumberByLanguage(item["year"])} ${getMonthByLanguageAndScheme(
-              item["month"],
-              props.scheme?.system_date_format
-            )}`
+            `${getNumberByLanguage(item["year"])} ${getMonthName(item["month"], i18n.language)}`
         ),
       };
       setChartData(newData);
     }
-  }, [props.testResult]);
+  }, [props.testResult, i18n.language]);
 
   const handleSelect = (id: number) => {
     if (selected?.includes(id)) {
