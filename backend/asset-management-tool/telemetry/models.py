@@ -123,7 +123,6 @@ class DailyUsage(models.Model):
 
     device = models.ForeignKey(Device, on_delete=models.CASCADE, related_name='daily_usage')
     date = models.DateField(help_text='The UTC day.')
-    date_np = models.CharField(max_length=13, null=True, blank=True)  # no longer written; dropped in step 4
     counter_start = models.BigIntegerField(null=True, blank=True)
     counter_end = models.BigIntegerField(null=True, blank=True)
     dispenses = models.PositiveIntegerField(default=0)

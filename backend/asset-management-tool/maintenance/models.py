@@ -73,7 +73,6 @@ class ComponentInfo(m.Model):
 	mitigation = m.CharField(max_length=50, choices=Mitigation.choices)
 	responsible = m.CharField(max_length=50)
 	next_action = m.DateField(blank=True, null=True)
-	next_action_np = m.CharField(max_length=13, blank=True, null=True)  # no longer written; dropped in step 4
 	componant_picture = m.ImageField(upload_to = generate_path, null=True, blank=True)
 	apply_date = m.DateField()
 	created_at = m.DateTimeField(auto_now_add=True)
@@ -323,7 +322,6 @@ class ComponentInfoLog(m.Model):
 	component = m.ForeignKey(ComponentInfo, on_delete = m.PROTECT, related_name='asset_component_log', null=True, blank=True)
 	component1 = m.ForeignKey(Components, on_delete=m.PROTECT, related_name='asset_component1', null=True, blank=True)
 	maintenance_date = m.DateField()
-	maintenance_date_np = m.CharField(max_length=13, null=True, blank=True)  # no longer written; dropped in step 4
 	possible_failure = m.CharField(max_length=200)
 	maintenance_action = m.CharField(max_length=250)
 	duration = m.IntegerField()#help_text='Duration in days'

@@ -24,7 +24,6 @@ class ExpenseCategory(m.Model):
 class Income(m.Model):
 	category = m.ForeignKey(IncomeCategory, on_delete = m.PROTECT, related_name='income_category')
 	date = m.DateField()
-	date_np = m.CharField(null=True, blank=True, max_length=12)  # no longer written; dropped in step 4
 	title = m.CharField(max_length=150)
 	income_amount = m.FloatField()
 	water_supplied = m.FloatField(null=True, blank=True)
@@ -38,7 +37,6 @@ class Income(m.Model):
 class Expenditure(m.Model):
 	category = m.ForeignKey(ExpenseCategory, on_delete = m.PROTECT, related_name='expenditure_category')
 	date = m.DateField()
-	date_np = m.CharField(null=True, blank=True, max_length=12)  # no longer written; dropped in step 4
 	title = m.CharField(max_length=150)
 	income_amount = m.FloatField()
 	labour_cost = m.FloatField(blank=True, null=True)

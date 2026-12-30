@@ -124,8 +124,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    # Until step 4 of docs/plan-remove-nepali-calendar.md: old apps may send BS dates.
-    'asset_management_system.middleware.RejectBikramSambatDatesMiddleware',
 ]
 
 ROOT_URLCONF = 'asset_management_system.urls'

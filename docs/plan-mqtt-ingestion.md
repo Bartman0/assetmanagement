@@ -36,7 +36,7 @@
   - `telemetry_dailyusage`;
   - `telemetry_alert`.
 - 2 changed tables:
-  - `config_pannel_waterscheme` gets `timezone` and `supply_from_telemetry`;
+  - `config_pannel_waterscheme` gets `supply_from_telemetry` (and `timezone`, dropped again in `config_pannel/0067`);
   - `config_pannel_watersupplyrecord` gets `source` and a unique constraint on `(water_scheme, supply_date)`.
 - 2 seeded `django_celery_beat` tasks.
 - Everything else stays the same.
@@ -80,7 +80,7 @@ The broker doesn't timestamp messages, and neither does MQTT 5. When `ts` is unu
 5. **Duplicates.** With QoS 1 the broker can deliver a message twice.
    - Rows with a device time: a partial unique index on `(device, sid, name, ts_raw)` where `event_at_source = 'device'` makes the second insert a no-op.
    - Rows with a received time have no key to deduplicate on, so the rollup has to tolerate duplicates. That works if `tach` is a cumulative counter: the day's volume is the counter's increase over the day, and a repeated value adds nothing. If `tach` turns out to be a count per interval, duplicates would be counted twice. We would then need Practica to fill `ts` or a message ID (see *Decisions*).
-6. **Day boundaries** use the scheme's time zone, `WaterScheme.timezone`, default `Asia/Kathmandu` (UTC+5:45), not UTC.
+6. **Day boundaries** are UTC days. (This plan first used the scheme's time zone, `WaterScheme.timezone`; docs/plan-remove-nepali-calendar.md switched to UTC and dropped the field.)
 
 Once Practica fills `ts`, rule 1 starts applying by itself. No code or data change is needed.
 
@@ -158,7 +158,7 @@ At most one open alert per `(device, kind)`, enforced with a partial unique inde
 
 | Table | Change | Migration notes |
 |---|---|---|
-| `WaterScheme` | Add `timezone` (`TimeZoneField`, default `Asia/Kathmandu`). `django-timezone-field` is already in `requirement.txt`. | Nullable-free with a default, so it's safe on existing rows. |
+| `WaterScheme` | ~~Add `timezone`~~: added in 0063, dropped in 0067 when telemetry days became UTC days. | — |
 | `WaterScheme` | Add `supply_from_telemetry` (Bool, default False). | Opt-in per scheme. |
 | `WaterSupplyRecord` | Add `source` (`manual` or `telemetry`, default `manual`). | All existing rows become `manual`. |
 | `WaterSupplyRecord` | Add a unique constraint on `(water_scheme, supply_date)`. `is_daily` is left out on purpose: the caretaker's save code finds a scheme's record by date alone and reads it back with `.get()`, so it already assumes one record per scheme and date. With `is_daily` in the key, a telemetry record and a manual range record could exist side by side and break that save. | Migration `0064` checks for duplicates first. If it finds any, it stops and lists them instead of deleting data. The scoping bug fixed in Phase 0 can have created duplicates or moved rows to the wrong scheme. |
@@ -232,7 +232,7 @@ Each phase can be merged on its own and leaves the system working.
 - **Existing tables: done.**
   - Migration `config_pannel/0063` adds `WaterScheme.timezone` (default `Asia/Kathmandu`), `WaterScheme.supply_from_telemetry` and `WaterSupplyRecord.source`.
   - Migration `0064` adds the one-record-per-scheme-and-date constraint, after checking for duplicates.
-  - The scheme API (`WaterSchemeListSerializer`) sends `timezone` as text, e.g. `"Asia/Kathmandu"`. Without that, the time zone object would have broken the API's JSON output.
+  - `config_pannel/0067` drops `timezone` again: telemetry days are UTC days (docs/plan-remove-nepali-calendar.md).
   - The scheme form and admin page show both new fields.
 - **Admin: done.**
   - Devices have an *assigned to a scheme* filter, can be searched on part of their UUID or on their label, and get their scheme and label edited straight from the list. A device ID can be typed in when registering a device ahead of time, but not changed afterwards.

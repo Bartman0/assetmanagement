@@ -1,6 +1,6 @@
 # Plan: remove the Nepali calendar from server, web app and Android app
 
-**Status: steps 1 to 3 done on the server, the web app and the Android app (2026-12-30); not yet released; step 4 not started.** Written on 2026-12-30. See "Implementation notes" at the end for what was decided and where the implementation differs from the plan. Goal: no Bikram Sambat (BS) dates anywhere in the application. Wherever a date is modelled and used today, a date stays there, but it is the Gregorian date based on UTC.
+**Status: all four steps implemented (2026-12-30); not yet released.** Step 4 is a separate commit: deploy it only after the step 1–3 release, once no older Android versions are in use. Written on 2026-12-30. See "Implementation notes" at the end for what was decided and where the implementation differs from the plan. Goal: no Bikram Sambat (BS) dates anywhere in the application. Wherever a date is modelled and used today, a date stays there, but it is the Gregorian date based on UTC.
 
 ## Summary
 
@@ -301,6 +301,12 @@ Steps 1 and 3 were done together on the server, in one change, with step 2 for t
 
 **Web app**
 - The changes listed in step 2. Also: the Devanagari zero in `ENG_NEP_NUMBERS` was a Latin `o`. It now shows as `०`, which matters now that dates are shown in Devanagari digits.
+
+**Step 4**
+- Migrations `config_pannel/0067`, `finance/0015`, `maintenance/0048` and `telemetry/0005` drop `system_date_format`, `WaterScheme.timezone` and all `*_np` date columns. Back the `*_np` columns up first if the BS text may be wanted later.
+- The login response no longer has `system_date_format`, the scheme API no longer has `system_date_format` and `timezone`, and the BS guard middleware is gone. An app from before the switch, still in use at that point, would send BS dates that are stored as Gregorian dates far in the future.
+- `django-timezone-field` stays: `django-celery-beat` needs it, and migration 0063 imports it.
+- The configuration user manual (`.docx`) no longer describes the "System Date Format" setting. Its PDF still has to be exported again from Word, and a screenshot on the same page still shows the field.
 
 ## Data
 

@@ -25,14 +25,13 @@ class MobileUserLoginSerializer(serializers.ModelSerializer):
     water_scheme_slug =serializers.CharField(max_length=50, read_only=True)
     tokens = serializers.ReadOnlyField()
     water_scheme= serializers.ReadOnlyField()
-    system_date_format = serializers.ReadOnlyField()
     user_lang =  serializers.ReadOnlyField()
     currency =  serializers.ReadOnlyField()
     dis_allow_edit=serializers.ReadOnlyField()
     help_url = serializers.ReadOnlyField()
     class Meta:
         model = Users
-        fields = ['id','phone_number','name','password','tokens','water_scheme','water_scheme_slug','user_lang','system_date_format','currency','dis_allow_edit',"help_url"]
+        fields = ['id','phone_number','name','password','tokens','water_scheme','water_scheme_slug','user_lang','currency','dis_allow_edit',"help_url"]
 
     def validate(self, attrs):
         phone_number = attrs.get('phone_number','')
@@ -61,7 +60,6 @@ class MobileUserLoginSerializer(serializers.ModelSerializer):
             'phone_number':user.phone_number,
             'water_scheme':user.water_scheme.scheme_name,
             'water_scheme_slug':user.water_scheme.slug,
-            'system_date_format':user.water_scheme.system_date_format,
             'user_lang':user.user_lang,
             'currency':user.water_scheme.currency,
             'dis_allow_edit':dis_allow_edit,

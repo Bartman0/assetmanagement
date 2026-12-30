@@ -1,6 +1,4 @@
 import datetime
-import os
-from unittest import mock
 
 from django.test import TestCase, TransactionTestCase
 from rest_framework.test import APIClient
@@ -79,19 +77,7 @@ class TelemetryFieldTests(TestCase):
 	def test_scheme_defaults(self):
 		scheme = CreateWaterSupplyRecordTests.make_scheme('Scheme A')
 		scheme.refresh_from_db()
-		self.assertEqual(str(scheme.timezone), 'Asia/Kathmandu')
 		self.assertFalse(scheme.supply_from_telemetry)
-
-	def test_scheme_api_shows_timezone_as_text(self):
-		from rest_framework.renderers import JSONRenderer
-		from rest_framework.test import APIRequestFactory
-		from config_pannel.api.serializers import WaterSchemeListSerializer
-
-		scheme = CreateWaterSupplyRecordTests.make_scheme('Scheme A')
-		request = APIRequestFactory().get('/')
-		with mock.patch.dict(os.environ, {'FRONTEND_DOMAIN_URL': 'http://frontend.test'}):
-			data = WaterSchemeListSerializer(scheme, context={'request': request}).data
-		self.assertIn(b'"timezone":"Asia/Kathmandu"', JSONRenderer().render(data))
 
 	def test_supply_record_source_defaults_to_manual(self):
 		scheme = CreateWaterSupplyRecordTests.make_scheme('Scheme A')
@@ -111,20 +97,19 @@ class TelemetryFieldTests(TestCase):
 		with self.assertRaises(IntegrityError):
 			WaterSupplyRecord.objects.create(water_scheme=scheme, is_daily=False, **fields)
 
-	def test_scheme_form_and_admin_offer_the_timezone(self):
+	def test_scheme_form_and_admin_offer_supply_from_telemetry(self):
 		from config_pannel.forms import WaterSchemeForm
 
 		form = WaterSchemeForm(data={
 			'scheme_name': 'Scheme C', 'location': 'Test', 'tool_start_date': '2026-01-01', 'period': 1,
-			'daily_target': 0, 'currency': 'Rs', 'timezone': 'Asia/Kathmandu'})
+			'daily_target': 0, 'currency': 'Rs', 'supply_from_telemetry': True})
 		self.assertTrue(form.is_valid(), form.errors)
-		self.assertEqual(str(form.save().timezone), 'Asia/Kathmandu')
+		self.assertTrue(form.save().supply_from_telemetry)
 
 		admin_user = Users.objects.create_superuser(
 			username='admin', password='pw', name='Admin', email='admin@example.com')
 		self.client.force_login(admin_user)
 		response = self.client.get('/admin/config_pannel/waterscheme/add/')
-		self.assertContains(response, 'name="timezone"')
 		self.assertContains(response, 'name="supply_from_telemetry"')
 
 class MigrationTestCase(TransactionTestCase):

@@ -7,14 +7,10 @@ from django.db.models import Sum, Avg
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from config_pannel.api.utils import str_to_datetime
-from timezone_field import TimeZoneField
 # Create your models here.
 
 
 class WaterScheme(m.Model):
-	class Types(m.TextChoices):
-		ENGLISH = 'en','ENGLISH-AD'
-
 	scheme_name = m.CharField(_("Name of Water Scheme"), max_length = 250, unique=True)
 	water_source = m.CharField(max_length=200, null=True, blank=True)
 	slug = m.CharField(max_length=250, unique=True)
@@ -25,12 +21,7 @@ class WaterScheme(m.Model):
 	daily_target = m.FloatField(default=0)
 	tool_start_date = m.DateField()
 	period = m.IntegerField()
-	# Always 'en' since the Nepali calendar was removed (docs/plan-remove-nepali-calendar.md).
-	# Kept, read-only, for app versions that still read it at login; dropped in step 4.
-	system_date_format = m.CharField(choices=Types.choices, max_length=50, default=Types.ENGLISH, editable=False)
 	currency=m.CharField(max_length=20, default='Rs')
-	# TokenTap telemetry: local days for daily volume are counted in this time zone.
-	timezone = TimeZoneField(default='Asia/Kathmandu')
 	supply_from_telemetry = m.BooleanField(
 		default=False,
 		help_text='Write the daily supply from TokenTap telemetry instead of asking the caretaker.')
@@ -215,7 +206,6 @@ class WaterSupplyRecord(m.Model):
 
 	water_scheme = m.ForeignKey(WaterScheme, on_delete = m.CASCADE, related_name='water_supply_record')
 	supply_date = m.DateField()
-	supply_date_np = m.CharField(max_length=13, null=True, blank=True)  # no longer written; dropped in step 4
 	total_supply = m.FloatField()
 	# estimated_household = m.IntegerField()
 	# estimated_beneficiaries = m.IntegerField()
@@ -249,7 +239,6 @@ class QualityTestParameter(m.Model):
 class WaterTestResults(m.Model):
 	water_scheme = m.ForeignKey(WaterScheme, on_delete = m.CASCADE, related_name='water_test_results')
 	date = m.DateField()
-	date_np = m.CharField(max_length=13, null=True, blank=True)  # no longer written; dropped in step 4
 	created_at = m.DateTimeField(auto_now_add=True)
 
 class WaterTestResultParamters(m.Model):

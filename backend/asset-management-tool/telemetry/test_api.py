@@ -211,7 +211,7 @@ class ReadingTests(ApiTestCase):
         self.assertEqual(self.ok(self.path)['count'], 3)
 
     def test_days_are_utc_days(self):
-        # Also for a scheme in Asia/Kathmandu (UTC+5:45): the scheme's time zone plays no part.
+        # A day runs from midnight to midnight UTC, wherever the scheme is.
         inside = [datetime.datetime(2026, 12, 29, 0, 0, tzinfo=UTC), datetime.datetime(2026, 12, 29, 23, 59, tzinfo=UTC)]
         outside = [datetime.datetime(2026, 12, 28, 23, 59, tzinfo=UTC), datetime.datetime(2026, 12, 30, 0, 0, tzinfo=UTC)]
         for at in inside + outside:
