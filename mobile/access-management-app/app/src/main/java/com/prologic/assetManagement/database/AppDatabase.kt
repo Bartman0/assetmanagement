@@ -28,13 +28,37 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.prologic.assetManagement.cashbook.data.Cashbook
 import com.prologic.assetManagement.cashbook.data.local.CashbookDao
+import com.prologic.assetManagement.tap.data.TapStatus
+import com.prologic.assetManagement.tap.data.local.TapStatusDao
 
-@Database(entities = [Cashbook::class],version = 3)
+/**
+ * The SQL that creates the TapStatus table, exactly as Room creates it for the entity (Room
+ * checks this on open). DatabaseMigrationTest compares it with the exported schema in
+ * app/schemas/.
+ */
+const val CREATE_TAP_STATUS_TABLE =
+    "CREATE TABLE IF NOT EXISTS `TapStatus` (`deviceId` TEXT NOT NULL, `name` TEXT NOT NULL, " +
+        "`label` TEXT NOT NULL, `status` TEXT NOT NULL, `openAlerts` TEXT NOT NULL, " +
+        "`lastSeenAt` INTEGER, `bat` REAL, `solar` REAL, `rssi` REAL, `lat` REAL, `lon` REAL, " +
+        "`dispensesToday` INTEGER, `litresToday` REAL, `fetchedAt` INTEGER NOT NULL, " +
+        "PRIMARY KEY(`deviceId`))"
+
+/** Version 4 adds the TapStatus cache (TokenTap taps, phase 6) and keeps the cashbook cache. */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL(CREATE_TAP_STATUS_TABLE)
+    }
+}
+
+@Database(entities = [Cashbook::class, TapStatus::class], version = 4)
 @TypeConverters(Converter::class)
 abstract class AppDatabase:RoomDatabase() {
     abstract val cashbookDao: CashbookDao
+    abstract val tapStatusDao: TapStatusDao
 
     companion object {
         private const val DB_NAME = "asset_management_database"
@@ -53,7 +77,11 @@ abstract class AppDatabase:RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     DB_NAME
-                ).fallbackToDestructiveMigration().build()
+                )
+                    // A real migration from 3, so the cached cashbook survives; older versions
+                    // (and anything unexpected) still fall back to a fresh database.
+                    .addMigrations(MIGRATION_3_4)
+                    .fallbackToDestructiveMigration().build()
 
                 INSTANCE = instance
                 return instance

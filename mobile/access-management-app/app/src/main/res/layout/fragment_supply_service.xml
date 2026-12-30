@@ -103,6 +103,21 @@
                 android:hint="@string/service_total_supply"
                 app:layout_constraintTop_toBottomOf="@id/btnShowToDate" />
 
+            <!-- Shown when the day's supply is measured by TokenTap; the form is then read-only. -->
+            <TextView
+                android:id="@+id/tvMeasuredByTokenTap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/view_margin"
+                android:drawableLeft="@drawable/ic_tab_bar_tap"
+                android:drawablePadding="@dimen/view_padding_small"
+                android:gravity="center_vertical"
+                android:text="@string/supply_measured_by_tokentap"
+                android:textAppearance="@style/TextAppearance.Body2"
+                android:textColor="@color/gray_500"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/etTotalSupply" />
+
 
             <Spinner
                 android:id="@+id/spinnerSupplyBelt"
@@ -112,7 +127,7 @@
                 android:background="@drawable/bg_spinner"
                 android:padding="@dimen/view_padding_small"
                 android:visibility="gone"
-                app:layout_constraintTop_toBottomOf="@id/etTotalSupply" />
+                app:layout_constraintTop_toBottomOf="@id/tvMeasuredByTokenTap" />
 
             <EditText
                 android:id="@+id/etEstimatedHouseholds"

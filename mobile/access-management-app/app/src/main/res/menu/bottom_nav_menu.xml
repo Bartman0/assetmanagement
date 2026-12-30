@@ -39,4 +39,9 @@
         android:icon="@drawable/ic_tab_bar_service"
         android:title="@string/title_service" />
 
+    <item
+        android:id="@+id/navigation_taps"
+        android:icon="@drawable/ic_tab_bar_tap"
+        android:title="@string/title_taps" />
+
 </menu>

@@ -76,6 +76,13 @@ android {
 
 }
 
+// Export Room's schema, so the migrations can be checked against it (DatabaseMigrationTest).
+kapt {
+    arguments {
+        arg("room.schemaLocation", "$projectDir/schemas")
+    }
+}
+
 dependencies {
 
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))

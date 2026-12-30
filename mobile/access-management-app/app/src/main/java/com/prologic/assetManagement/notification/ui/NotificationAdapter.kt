@@ -36,10 +36,12 @@ import com.prologic.assetManagement.auth.data.LANGUAGE
 import com.prologic.assetManagement.databinding.ItemNotificationBinding
 import com.prologic.assetManagement.databinding.ItemNotificationGroupBinding
 import com.prologic.assetManagement.notification.data.Notification
+import com.prologic.assetManagement.notification.data.isTapAlert
 import com.prologic.assetManagement.util.getServerDateFormat
 
 
-class NotificationAdapter :
+/** [onTapAlertClick] is called when a TokenTap alert is tapped. */
+class NotificationAdapter(private val onTapAlertClick: () -> Unit = {}) :
     ListAdapter<Notification, NotificationAdapter.NotificationViewHolder>(object :
         DiffUtil.ItemCallback<Notification>() {
         override fun areItemsTheSame(oldItem: Notification, newItem: Notification): Boolean {
@@ -62,7 +64,7 @@ class NotificationAdapter :
         class NotificationBodyViewHolder(val binding: ItemNotificationBinding) :
             NotificationViewHolder(binding.root) {
 
-            fun bind(notification: Notification, position: Int) {
+            fun bind(notification: Notification, position: Int, onTapAlertClick: () -> Unit) {
 
                 if (position % 2 != 0) {
                     binding.clParent.setBackgroundColor(Color.parseColor("#F5F5F6"))
@@ -70,7 +72,16 @@ class NotificationAdapter :
                     binding.clParent.setBackgroundColor(Color.parseColor("#ffffff"))
                 }
 
-                when (notification.title) {
+                if (notification.isTapAlert) {
+                    binding.ivNotificationCategory.setImageResource(R.drawable.ic_tap_round)
+                    binding.root.setOnClickListener { onTapAlertClick() }
+                } else {
+                    binding.root.setOnClickListener(null)
+                    binding.root.isClickable = false
+                    // The layout's default; a recycled row may still show the tap icon.
+                    binding.ivNotificationCategory.setImageResource(R.drawable.ic_cashbook_round)
+                }
+                if (!notification.isTapAlert) when (notification.title) {
                    "SERVICE","Service" -> binding.ivNotificationCategory.setImageResource(
                         R.drawable.ic_service_round
                     )
@@ -126,7 +137,7 @@ class NotificationAdapter :
             is NotificationViewHolder.NotificationBodyViewHolder -> {
                 val item = getItem(position - 1)
                 item?.let {
-                    holder.bind(it, position)
+                    holder.bind(it, position, onTapAlertClick)
                 }
             }
         }

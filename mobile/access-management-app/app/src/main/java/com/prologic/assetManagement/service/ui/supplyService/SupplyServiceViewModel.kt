@@ -36,6 +36,7 @@ import com.prologic.assetManagement.service.data.CreateWaterSupplyParam
 import com.prologic.assetManagement.service.data.SupplyBelt
 import com.prologic.assetManagement.service.data.WaterServiceRepository
 import com.prologic.assetManagement.service.data.WaterSupplyRecordResponse
+import com.prologic.assetManagement.service.data.isMeasuredByTokenTap
 import com.prologic.assetManagement.util.getServerDateFormat
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
@@ -53,8 +54,20 @@ class SupplyServiceViewModel @Inject constructor(val supplyRepository:WaterServi
     val supplyBelts:LiveData<List<SupplyBelt>> = _supplybelts
 
 
-    val _actionResponse = MutableLiveData<ResponseWrapper<WaterSupplyRecordResponse>>()
-    val actionResponse :LiveData<ResponseWrapper<WaterSupplyRecordResponse>> = _actionResponse
+    /** The answer to saving a record. */
+    val _actionResponse = MutableLiveData<ResponseWrapper<WaterSupplyRecordResponse>?>()
+    val actionResponse :LiveData<ResponseWrapper<WaterSupplyRecordResponse>?> = _actionResponse
+
+    /** The record already stored for the picked date(s), if any. */
+    val _lookupResponse = MutableLiveData<ResponseWrapper<WaterSupplyRecordResponse>?>()
+    val lookupResponse: LiveData<ResponseWrapper<WaterSupplyRecordResponse>?> = _lookupResponse
+
+    /**
+     * True when the picked day's supply is measured by TokenTap: the server refuses manual
+     * changes, so the form is read-only.
+     */
+    private val _measuredByTokenTap = MutableLiveData(false)
+    val measuredByTokenTap: LiveData<Boolean> = _measuredByTokenTap
 
 
     var selectedSupplyBelt :String? = null
@@ -66,6 +79,7 @@ class SupplyServiceViewModel @Inject constructor(val supplyRepository:WaterServi
 
 
     fun createWaterSupply(){
+        if (_measuredByTokenTap.value == true) return
         viewModelScope.launch {
             val createWaterSupplyParam = CreateWaterSupplyParam(
                 dateFrom = fromDate!!,
@@ -81,12 +95,15 @@ class SupplyServiceViewModel @Inject constructor(val supplyRepository:WaterServi
 
     fun getWaterSupplyForSelectedDate(){
         viewModelScope.launch {
-           _actionResponse.postValue( supplyRepository.getWaterSupplySource(
-                fromDate!!,
-                toDate
-            )
-           )
+            val response = supplyRepository.getWaterSupplySource(fromDate!!, toDate)
+            _measuredByTokenTap.value = response.isMeasuredByTokenTap()
+            _lookupResponse.value = response
         }
+    }
+
+    /** After a successful save the form starts again, for a new date. */
+    fun clearMeasured() {
+        _measuredByTokenTap.value = false
     }
 
   init {
@@ -116,3 +133,7 @@ class SupplyServiceViewModel @Inject constructor(val supplyRepository:WaterServi
 
 
 }
+
+/** Whether a supply lookup found a record measured by TokenTap. */
+fun ResponseWrapper<WaterSupplyRecordResponse>.isMeasuredByTokenTap(): Boolean =
+    this is ResponseWrapper.Success && value.isMeasuredByTokenTap

@@ -185,4 +185,44 @@
     <string name="loader_saving">Saving...</string>
     <string name="loader_updating">Updating...</string>
 
+    <!-- Taps (TokenTap), docs/plan-mqtt-ingestion.md phase 6 -->
+    <string name="title_taps">TAPS</string>
+    <string name="tap_status_ok">OK</string>
+    <string name="tap_status_warning">Warning</string>
+    <string name="tap_status_silent">Silent</string>
+    <string name="tap_status_unassigned">Not assigned</string>
+    <string name="tap_status_unknown">Unknown</string>
+    <string name="tap_last_seen">Last seen: %1$s</string>
+    <string name="tap_last_seen_never">never</string>
+    <string name="tap_last_seen_just_now">just now</string>
+    <string name="tap_last_seen_minutes">%1$d min ago</string>
+    <string name="tap_last_seen_hours">%1$d h ago</string>
+    <string name="tap_last_seen_days">%1$d days ago</string>
+    <string name="tap_battery">Battery</string>
+    <string name="tap_solar">Solar panel</string>
+    <string name="tap_signal">Signal</string>
+    <string name="tap_litres_today">Litres today</string>
+    <string name="tap_dispenses_today">Tokens today</string>
+    <string name="tap_battery_value">Battery: %1$s</string>
+    <string name="tap_signal_value">Signal: %1$s</string>
+    <string name="tap_litres_today_value">Today: %1$s</string>
+    <string name="tap_refresh">Refresh</string>
+    <string name="tap_list_empty">No taps for this scheme yet</string>
+    <string name="tap_list_empty_offline">No connection, and no saved list of taps yet</string>
+    <string name="tap_list_offline">No connection.</string>
+    <string name="tap_list_cached_at">List from %1$s</string>
+    <string name="error_something_went_wrong">Something went wrong</string>
+    <string name="tap_not_cached">This tap is not in the saved list. Refresh when you have a connection.</string>
+    <string name="tap_alerts_title">Open alerts</string>
+    <string name="tap_alerts_none">No open alerts</string>
+    <string name="tap_alert_since">since %1$s</string>
+    <string name="tap_offline_section">No connection. Try again when you are online.</string>
+    <string name="tap_chart_title">Litres per day, last 30 days (UTC)</string>
+    <string name="tap_chart_max">Max %1$s</string>
+    <string name="tap_chart_incomplete_legend">Hatched bar: data for that day is not complete</string>
+    <string name="tap_chart_empty">No data in the last 30 days</string>
+    <string name="tap_chart_description">Litres per day over the last 30 days: %1$s in total, at most %2$s on one day</string>
+    <string name="supply_measured_by_tokentap">Measured by TokenTap</string>
+    <string name="supply_save_error_title">Not saved</string>
+
 </resources>

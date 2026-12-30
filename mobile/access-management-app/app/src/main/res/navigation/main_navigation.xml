@@ -185,6 +185,35 @@
 
     </navigation>
 
+    <navigation
+        android:id="@+id/navigation_taps"
+        app:startDestination="@id/fragmentTapList">
+
+        <fragment
+            android:id="@+id/fragmentTapList"
+            android:name="com.prologic.assetManagement.tap.ui.TapListFragment"
+            android:label="@string/title_taps"
+            tools:layout="@layout/fragment_tap_list">
+            <action
+                android:id="@+id/action_show_tap_detail"
+                app:destination="@id/fragmentTapDetail" />
+        </fragment>
+
+        <fragment
+            android:id="@+id/fragmentTapDetail"
+            android:name="com.prologic.assetManagement.tap.ui.TapDetailFragment"
+            android:label="{name}"
+            tools:layout="@layout/fragment_tap_detail">
+            <argument
+                android:name="deviceId"
+                app:argType="string" />
+            <argument
+                android:name="name"
+                app:argType="string" />
+        </fragment>
+
+    </navigation>
+
 
     <action
         android:id="@+id/action_navigate_notification_from_main"

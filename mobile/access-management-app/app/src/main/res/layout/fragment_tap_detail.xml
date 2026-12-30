@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    tools:context=".tap.ui.TapDetailFragment">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/view_padding">
+
+        <TextView
+            android:id="@+id/tvTapNotCached"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/tap_not_cached"
+            android:textAppearance="@style/TextAppearance.Body2"
+            android:visibility="gone"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/btnRefreshTap"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvTapDetailName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto_medium"
+            android:textAppearance="@style/TextAppearance.Body"
+            android:textColor="@color/gray_500"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/btnRefreshTap"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Tap 1, school" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRefreshTap"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tap_refresh"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/barrierTapDetailTop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="tvTapNotCached,tvTapDetailName,btnRefreshTap" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipTapDetailStatus"
+            style="@style/Widget.MaterialComponents.Chip.Action"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/barrierTapDetailTop"
+            tools:text="OK" />
+
+        <TextView
+            android:id="@+id/tvTapDetailLastSeen"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/view_margin"
+            android:textAppearance="@style/TextAppearance.Caption"
+            android:textColor="@color/gray_500"
+            app:layout_constraintBottom_toBottomOf="@id/chipTapDetailStatus"
+            app:layout_constraintLeft_toRightOf="@id/chipTapDetailStatus"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@id/chipTapDetailStatus"
+            tools:text="Last seen: 12 min ago" />
+
+        <TableLayout
+            android:id="@+id/tableTapValues"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/view_margin"
+            android:stretchColumns="1"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/chipTapDetailStatus">
+
+            <TableRow>
+                <TextView
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:text="@string/tap_battery"
+                    android:textAppearance="@style/TextAppearance.Body2" />
+                <TextView
+                    android:id="@+id/tvTapDetailBattery"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.Body2" />
+            </TableRow>
+
+            <TableRow>
+                <TextView
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:text="@string/tap_solar"
+                    android:textAppearance="@style/TextAppearance.Body2" />
+                <TextView
+                    android:id="@+id/tvTapDetailSolar"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.Body2" />
+            </TableRow>
+
+            <TableRow>
+                <TextView
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:text="@string/tap_signal"
+                    android:textAppearance="@style/TextAppearance.Body2" />
+                <TextView
+                    android:id="@+id/tvTapDetailSignal"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.Body2" />
+            </TableRow>
+
+            <TableRow>
+                <TextView
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:text="@string/tap_litres_today"
+                    android:textAppearance="@style/TextAppearance.Body2" />
+                <TextView
+                    android:id="@+id/tvTapDetailLitres"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.Body2" />
+            </TableRow>
+
+            <TableRow>
+                <TextView
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
+                    android:text="@string/tap_dispenses_today"
+                    android:textAppearance="@style/TextAppearance.Body2" />
+                <TextView
+                    android:id="@+id/tvTapDetailDispenses"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.Body2" />
+            </TableRow>
+        </TableLayout>
+
+        <TextView
+            android:id="@+id/tvTapDetailFetchedAt"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Caption"
+            android:textColor="@color/gray_200"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tableTapValues"
+            tools:text="List from 2026-12-30 08:15 UTC" />
+
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/groupTapValues"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:constraint_referenced_ids="tvTapDetailName,chipTapDetailStatus,tvTapDetailLastSeen,tableTapValues,tvTapDetailFetchedAt" />
+
+        <TextView
+            android:id="@+id/labelTapAlerts"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/view_margin_large"
+            android:fontFamily="@font/roboto_medium"
+            android:text="@string/tap_alerts_title"
+            android:textAppearance="@style/TextAppearance.Body2"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/pbTapAlerts"
+            app:layout_constraintTop_toBottomOf="@id/tvTapDetailFetchedAt"
+            app:layout_goneMarginTop="@dimen/view_margin_large" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/pbTapAlerts"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/blue_500"
+            app:indicatorSize="16dp"
+            app:layout_constraintBottom_toBottomOf="@id/labelTapAlerts"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@id/labelTapAlerts" />
+
+        <LinearLayout
+            android:id="@+id/llTapAlerts"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/labelTapAlerts" />
+
+        <TextView
+            android:id="@+id/labelTapDaily"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/view_margin_large"
+            android:fontFamily="@font/roboto_medium"
+            android:text="@string/tap_chart_title"
+            android:textAppearance="@style/TextAppearance.Body2"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/pbTapDaily"
+            app:layout_constraintTop_toBottomOf="@id/llTapAlerts" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/pbTapDaily"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/blue_500"
+            app:indicatorSize="16dp"
+            app:layout_constraintBottom_toBottomOf="@id/labelTapDaily"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@id/labelTapDaily" />
+
+        <TextView
+            android:id="@+id/tvTapDailyStatus"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Caption"
+            android:textColor="@color/gray_500"
+            android:visibility="gone"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/labelTapDaily" />
+
+        <com.prologic.assetManagement.tap.ui.DailyBarChartView
+            android:id="@+id/chartTapDaily"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/view_margin"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvTapDailyStatus" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

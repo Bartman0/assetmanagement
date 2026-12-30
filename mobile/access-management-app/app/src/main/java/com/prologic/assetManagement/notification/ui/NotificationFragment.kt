@@ -31,6 +31,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.ConcatAdapter
+import com.prologic.assetManagement.MainActivity
 import com.prologic.assetManagement.R
 import com.prologic.assetManagement.databinding.FragmentCashbookBinding
 import com.prologic.assetManagement.databinding.FragmentNotificationBinding
@@ -67,7 +68,9 @@ class NotificationFragment : Fragment() {
                     binding.tvNotificationError.hide()
                     val items = it.groupBy { it.categoryId }
                     val adapters: List<NotificationAdapter> = items.entries.map {
-                        val notificationAdapter = NotificationAdapter()
+                        val notificationAdapter = NotificationAdapter {
+                            (activity as? MainActivity)?.openTapsTab()
+                        }
                         notificationAdapter.submitList(it.value)
                         notificationAdapter
                     }

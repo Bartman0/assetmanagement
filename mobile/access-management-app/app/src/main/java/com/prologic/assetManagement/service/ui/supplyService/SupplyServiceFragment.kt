@@ -40,7 +40,9 @@ import com.prologic.assetManagement.R
 import com.prologic.assetManagement.auth.data.LANGUAGE
 import com.prologic.assetManagement.databinding.FragmentSupplyServiceBinding
 import com.prologic.assetManagement.network.ResponseWrapper
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.prologic.assetManagement.service.data.SupplyBelt
+import com.prologic.assetManagement.service.data.WaterSupplyRecordResponse
 import com.prologic.assetManagement.util.*
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.*
@@ -139,49 +141,47 @@ class SupplyServiceFragment : Fragment(), AdapterView.OnItemSelectedListener {
             }
         }
 
-        serviceViewModel.actionResponse.observe(viewLifecycleOwner, Observer {
+        serviceViewModel.lookupResponse.observe(viewLifecycleOwner, Observer {
             if (it != null) {
-                serviceViewModel._actionResponse.postValue(null)
+                serviceViewModel._lookupResponse.value = null
                 hideProgressDialog()
                 resetForm()
                 when (it) {
-                    is ResponseWrapper.Success -> {
-                        if (serviceViewModel.estimatedBeneficiaries == null || serviceViewModel.estimatedHouseholds == null) {
-                            binding.etEstimatedHouseholds.setText(it.value.estimatedHouseholds.toString())
-                            binding.etEstimatedBeneficiaries.setText(it.value.estimatedBeneficiaries.toString())
-                            binding.etTotalSupply.setText(it.value.totalSupply.toString())
-
-                            val belts = serviceViewModel.supplyBelts.value
-                            val item = belts?.find { belt -> belt.id == it.value.supplyBelts }
-                            val pos = belts?.indexOf(item)
-                            pos?.let {
-                                binding.spinnerSupplyBelt.setSelection(it+1)
-                            }
-
-                            serviceViewModel.estimatedBeneficiaries =
-                                it.value.estimatedBeneficiaries
-                            serviceViewModel.estimatedHouseholds = it.value.estimatedHouseholds
-                            serviceViewModel.totalSupply = it.value.totalSupply
-                            serviceViewModel.selectedSupplyBelt = it.value.supplyBelts
-
-
-                        } else {
-                            showToast(getString(R.string.response_save_data_success))
-                            serviceViewModel.fromDate = null
-                            serviceViewModel.toDate = null
-
-                            binding.btnShowToDate.setText("")
-                            binding.btnShowFromDate.setText("")
-                        }
-                    }
+                    is ResponseWrapper.Success -> fillForm(it.value)
                     is ResponseWrapper.GenericError -> {
-                        showToast(it.error?.message)
+                        // 404: nothing stored for that date yet, so the form stays empty.
+                        if (it.error?.responseCode != 404) showToast(it.error?.message)
                     }
-                    is ResponseWrapper.NetworkError -> {
-                        showToast("Error")
-                    }
+                    is ResponseWrapper.NetworkError -> showToast(getString(R.string.error_something_went_wrong))
                     is ResponseWrapper.NoConnectionError -> requireContext().showNoConnectionErrorDialog()
+                }
+            }
+        })
 
+        serviceViewModel.measuredByTokenTap.observe(viewLifecycleOwner, Observer {
+            setMeasuredByTokenTap(it == true)
+        })
+
+        serviceViewModel.actionResponse.observe(viewLifecycleOwner, Observer {
+            if (it != null) {
+                serviceViewModel._actionResponse.value = null
+                hideProgressDialog()
+                when (it) {
+                    is ResponseWrapper.Success -> {
+                        resetForm()
+                        showToast(getString(R.string.response_save_data_success))
+                        serviceViewModel.fromDate = null
+                        serviceViewModel.toDate = null
+                        serviceViewModel.clearMeasured()
+
+                        binding.btnShowToDate.setText("")
+                        binding.btnShowFromDate.setText("")
+                    }
+                    // Shown in a dialog, so a long message (such as the server refusing to change
+                    // a day measured by TokenTap) can be read in full.
+                    is ResponseWrapper.GenericError -> showSaveError(it.error?.message)
+                    is ResponseWrapper.NetworkError -> showSaveError(null)
+                    is ResponseWrapper.NoConnectionError -> requireContext().showNoConnectionErrorDialog()
                 }
             }
         })
@@ -201,6 +201,43 @@ class SupplyServiceFragment : Fragment(), AdapterView.OnItemSelectedListener {
 
 
         }
+    }
+
+    /** Fills the form with the record stored for the picked date(s). */
+    private fun fillForm(record: WaterSupplyRecordResponse) {
+        binding.etTotalSupply.setText(record.totalSupply ?: "")
+        record.estimatedHouseholds?.let { binding.etEstimatedHouseholds.setText(it) }
+        record.estimatedBeneficiaries?.let { binding.etEstimatedBeneficiaries.setText(it) }
+
+        val belts = serviceViewModel.supplyBelts.value
+        val item = belts?.find { belt -> belt.id == record.supplyBelts }
+        if (belts != null && item != null) {
+            binding.spinnerSupplyBelt.setSelection(belts.indexOf(item) + 1)
+        }
+
+        serviceViewModel.estimatedBeneficiaries = record.estimatedBeneficiaries
+        serviceViewModel.estimatedHouseholds = record.estimatedHouseholds
+        serviceViewModel.totalSupply = record.totalSupply
+        serviceViewModel.selectedSupplyBelt = record.supplyBelts
+    }
+
+    /** A day measured by TokenTap is shown, not edited: the server refuses manual changes. */
+    private fun setMeasuredByTokenTap(measured: Boolean) {
+        val editable = !measured
+        binding.etTotalSupply.isEnabled = editable
+        binding.etEstimatedHouseholds.isEnabled = editable
+        binding.etEstimatedBeneficiaries.isEnabled = editable
+        binding.spinnerSupplyBelt.isEnabled = editable
+        binding.btnSaveRecord.isEnabled = editable
+        if (measured) binding.tvMeasuredByTokenTap.show() else binding.tvMeasuredByTokenTap.hide()
+    }
+
+    private fun showSaveError(message: String?) {
+        MaterialAlertDialogBuilder(requireContext(), R.style.MaterialAlertDialog)
+            .setTitle(getString(R.string.supply_save_error_title))
+            .setMessage(message ?: getString(R.string.error_something_went_wrong))
+            .setNeutralButton(getString(R.string.action_close)) { dialog, _ -> dialog.dismiss() }
+            .show()
     }
 
     private fun resetForm() {

@@ -187,4 +187,45 @@
     <string name="error_supply_total_units">कुल आपूर्ति एकाइ प्रविष्ट गर्नुहोस्</string>
     <string name="error_supply_estimated_household_empty">अनुमानित घर प्रविष्ट गर्नुहोस्</string>
     <string name="error_supply_estimated_beneficiaries_empty">अनुमानित लाभार्थीहरु प्रविष्ट गर्नुहोस्</string>
+
+    <!-- Taps (TokenTap), docs/plan-mqtt-ingestion.md phase 6 -->
+    <string name="title_taps">धाराहरू</string>
+    <string name="tap_status_ok">ठीक छ</string>
+    <string name="tap_status_warning">चेतावनी</string>
+    <string name="tap_status_silent">सम्पर्क छैन</string>
+    <string name="tap_status_unassigned">तोकिएको छैन</string>
+    <string name="tap_status_unknown">अज्ञात</string>
+    <string name="tap_last_seen">अन्तिम सम्पर्क: %1$s</string>
+    <string name="tap_last_seen_never">कहिल्यै भएको छैन</string>
+    <string name="tap_last_seen_just_now">भर्खरै</string>
+    <string name="tap_last_seen_minutes">%1$d मिनेट अघि</string>
+    <string name="tap_last_seen_hours">%1$d घण्टा अघि</string>
+    <string name="tap_last_seen_days">%1$d दिन अघि</string>
+    <string name="tap_battery">ब्याट्री</string>
+    <string name="tap_solar">सोलार प्यानल</string>
+    <string name="tap_signal">सिग्नल</string>
+    <string name="tap_litres_today">आजको लिटर</string>
+    <string name="tap_dispenses_today">आजका टोकन</string>
+    <string name="tap_battery_value">ब्याट्री: %1$s</string>
+    <string name="tap_signal_value">सिग्नल: %1$s</string>
+    <string name="tap_litres_today_value">आज: %1$s</string>
+    <string name="tap_refresh">रिफ्रेस गर्नुहोस्</string>
+    <string name="tap_list_empty">यो योजनामा अहिलेसम्म कुनै धारा छैन</string>
+    <string name="tap_list_empty_offline">इन्टरनेट छैन, र धाराहरूको सुरक्षित सूची पनि छैन</string>
+    <string name="tap_list_offline">इन्टरनेट छैन।</string>
+    <string name="tap_list_cached_at">%1$s को सूची</string>
+    <string name="error_something_went_wrong">केही गडबड भयो</string>
+    <string name="tap_not_cached">यो धारा सुरक्षित सूचीमा छैन। इन्टरनेट हुँदा रिफ्रेस गर्नुहोस्।</string>
+    <string name="tap_alerts_title">खुला सतर्कताहरू</string>
+    <string name="tap_alerts_none">कुनै खुला सतर्कता छैन</string>
+    <string name="tap_alert_since">%1$s देखि</string>
+    <string name="tap_offline_section">इन्टरनेट छैन। अनलाइन हुँदा फेरि प्रयास गर्नुहोस्।</string>
+    <string name="tap_chart_title">दैनिक लिटर, पछिल्लो ३० दिन (UTC)</string>
+    <string name="tap_chart_max">अधिकतम %1$s</string>
+    <string name="tap_chart_incomplete_legend">धर्का भएको बार: त्यो दिनको डाटा पूरा छैन</string>
+    <string name="tap_chart_empty">पछिल्लो ३० दिनमा कुनै डाटा छैन</string>
+    <string name="tap_chart_description">पछिल्लो ३० दिनको दैनिक लिटर: जम्मा %1$s, एक दिनमा बढीमा %2$s</string>
+    <string name="supply_measured_by_tokentap">TokenTap ले मापन गरेको</string>
+    <string name="supply_save_error_title">सुरक्षित भएन</string>
+
 </resources>

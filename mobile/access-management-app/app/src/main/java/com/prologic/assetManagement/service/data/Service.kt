@@ -30,13 +30,24 @@ enum class ServiceType {
     SUPPLY, QUALITY_TESTS
 }
 
+/**
+ * A supply record. The server's get and create responses only hold id, total_supply, is_daily and
+ * (get only) source, so the other fields are nullable.
+ */
 data class WaterSupplyRecordResponse(
-    @SerializedName("total_supply") val totalSupply: String,
-    @SerializedName("estimated_household") val estimatedHouseholds: String,
-    @SerializedName("estimated_beneficiaries") val estimatedBeneficiaries: String,
+    @SerializedName("total_supply") val totalSupply: String?,
+    @SerializedName("estimated_household") val estimatedHouseholds: String?,
+    @SerializedName("estimated_beneficiaries") val estimatedBeneficiaries: String?,
     @SerializedName("is_daily") val isDaily: Boolean,
-    @SerializedName("supply_belts") val supplyBelts: String?
+    @SerializedName("supply_belts") val supplyBelts: String?,
+    /** "manual" or "telemetry"; null in the create response. */
+    @SerializedName("source") val source: String? = null
 )
+
+/** source of a supply record measured by TokenTap; the app can't change those. */
+const val SUPPLY_SOURCE_TELEMETRY = "telemetry"
+
+val WaterSupplyRecordResponse.isMeasuredByTokenTap: Boolean get() = source == SUPPLY_SOURCE_TELEMETRY
 
 data class WaterSupplySource(
     val estimatedHouseholds: Int,

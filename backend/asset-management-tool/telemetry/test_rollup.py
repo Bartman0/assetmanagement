@@ -194,7 +194,8 @@ class ManualEntryTests(TestCase):
 
     def assertRefused(self, response):
         self.assertEqual(response.status_code, 400, response.content)
-        self.assertIn('measured by TokenTap', str(response.content.decode()))
+        # The Android app reads this format (apiErrorMessage in NetworkWrapper.kt).
+        self.assertIn('measured by TokenTap', response.json()['error'][0])
         self.telemetry.refresh_from_db()
         self.assertEqual(self.telemetry.total_supply, 3000)
 
@@ -235,3 +236,20 @@ class SupplyReminderTests(TestCase):
         with mock.patch('time.sleep'):
             supply_record_notify()
         self.assertEqual(list(NotificationStore.objects.values_list('water_scheme__scheme_name', flat=True)), ['Manual'])
+
+
+class SupplySourceInAppTests(TestCase):
+    """The app's supply lookup says whether a day was measured by TokenTap (phase 6)."""
+
+    def test_get_returns_the_source(self):
+        scheme = make_scheme()
+        WaterSupplyRecord.objects.create(water_scheme=scheme, supply_date=DAY, total_supply=3000, is_daily=True,
+                                         source='telemetry')
+        WaterSupplyRecord.objects.create(water_scheme=scheme, supply_date=TODAY, total_supply=5, is_daily=True)
+        client = APIClient()
+        client.force_authenticate(Users.objects.create(
+            username='care-s', name='Caretaker', water_scheme=scheme, is_care_taker=True))
+        for day, source in ((DAY, 'telemetry'), (TODAY, 'manual')):
+            response = client.get('/api/v1/water-supply-record/en/get/', {'date_from': str(day)})
+            self.assertEqual(response.status_code, 200, response.content)
+            self.assertEqual(response.json()['source'], source)

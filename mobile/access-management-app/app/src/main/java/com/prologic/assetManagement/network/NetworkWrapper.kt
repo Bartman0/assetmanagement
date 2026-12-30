@@ -25,7 +25,9 @@ package com.prologic.assetManagement.network
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
+import com.google.gson.JsonElement
+import com.google.gson.JsonParseException
+import com.google.gson.JsonParser
 import retrofit2.HttpException
 import timber.log.Timber
 import java.io.IOException
@@ -74,18 +76,46 @@ suspend fun <T> safeApiCall(
 }
 
 private fun convertErrorBody(throwable: HttpException): ApiError? {
-    return try {
-        val jsonObject = JSONObject(throwable.response()?.errorBody()?.string())
-        return when {
-            jsonObject.has("detail") -> ApiError(jsonObject.getString("detail"), throwable.code())
-            jsonObject.has("error") -> ApiError(jsonObject.getString("error"), throwable.code())
-            jsonObject.has("message") -> ApiError(jsonObject.getString("message"), throwable.code())
-            jsonObject.has("maintenance_date") -> ApiError("maintenance_date "+jsonObject.getJSONArray("maintenance_date").get(0).toString(), throwable.code())
-            else -> ApiError("Something wrong happened", throwable.code())
-        }
+    val body = try {
+        throwable.response()?.errorBody()?.string()
     } catch (exception: Exception) {
         null
+    } ?: return null
+    return ApiError(apiErrorMessage(body) ?: "Something wrong happened", throwable.code())
+}
+
+/**
+ * The message in an error body from the server, or null if there is none. Looks at "detail",
+ * "error" (the server's key for non-field errors), "message" and "maintenance_date" first, then
+ * at any other field ("date_from: ..."). DRF sends most messages as a list of strings, e.g.
+ * {"error": ["The supply on 2026-12-30 is measured by TokenTap and can't be changed by hand."]};
+ * the strings are joined, without brackets or quotes.
+ */
+fun apiErrorMessage(body: String?): String? {
+    if (body.isNullOrBlank()) return null
+    val json = try {
+        @Suppress("DEPRECATION") // JsonParser.parseString needs Gson 2.8.6
+        JsonParser().parse(body)
+    } catch (exception: JsonParseException) {
+        return null
     }
+    if (json.isJsonArray) return messageOf(json)
+    if (!json.isJsonObject) return null // e.g. an HTML error page
+    val fields = json.asJsonObject
+    for (key in listOf("detail", "error", "message")) {
+        fields.get(key)?.let { messageOf(it) }?.let { return it }
+    }
+    fields.get("maintenance_date")?.let { messageOf(it) }?.let { return "maintenance_date $it" }
+    for ((key, value) in fields.entrySet()) {
+        messageOf(value)?.let { return "$key: $it" }
+    }
+    return null
+}
+
+private fun messageOf(element: JsonElement): String? = when {
+    element.isJsonPrimitive -> element.asString.takeIf { it.isNotBlank() }
+    element.isJsonArray -> element.asJsonArray.mapNotNull { messageOf(it) }.joinToString(" ").takeIf { it.isNotBlank() }
+    else -> null
 }
 
 data class ApiError(var message: String, var responseCode: Int)

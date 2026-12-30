@@ -43,4 +43,8 @@ class DatabaseModule {
     @Provides
     fun provideCashbookDao(database: AppDatabase) = database.cashbookDao
 
+    @Singleton
+    @Provides
+    fun provideTapStatusDao(database: AppDatabase) = database.tapStatusDao
+
 }

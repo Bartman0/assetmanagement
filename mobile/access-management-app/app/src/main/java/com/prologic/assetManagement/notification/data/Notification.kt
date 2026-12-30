@@ -35,8 +35,13 @@ data class Notification(
     @SerializedName("message") val message:String,
     @SerializedName("message_np") val messageNp:String,
     @SerializedName("water_scheme") val waterScheme:Int,
+    /** "cashbook", "service", "tap_alert", ...; null from servers that don't send it. */
+    @SerializedName("notf_type") val notfType: String?,
     var categoryId:String,
     var categoryName:String
 )
 
+/** notf_type of a TokenTap alert (docs/plan-mqtt-ingestion.md, phase 3). */
+const val NOTIFICATION_TYPE_TAP_ALERT = "tap_alert"
 
+val Notification.isTapAlert: Boolean get() = notfType == NOTIFICATION_TYPE_TAP_ALERT

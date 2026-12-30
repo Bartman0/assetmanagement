@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
+    android:background="#F5F5F6"
+    android:foreground="?attr/selectableItemBackground"
+    android:padding="@dimen/view_padding">
+
+    <TextView
+        android:id="@+id/tvTapName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/view_margin"
+        android:ellipsize="end"
+        android:fontFamily="@font/roboto_medium"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.Body"
+        android:textColor="@color/gray_500"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/chipTapStatus"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Tap 1, school" />
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/chipTapStatus"
+        style="@style/Widget.MaterialComponents.Chip.Action"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="OK" />
+
+    <TextView
+        android:id="@+id/tvTapLastSeen"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.Caption"
+        android:textColor="@color/gray_500"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/chipTapStatus"
+        app:layout_constraintTop_toBottomOf="@id/tvTapName"
+        tools:text="Last seen: 12 min ago" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierTapHeader"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="tvTapLastSeen,chipTapStatus" />
+
+    <TextView
+        android:id="@+id/tvTapBattery"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/view_margin"
+        android:textAppearance="@style/TextAppearance.Caption"
+        android:textColor="@color/gray_500"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/tvTapSignal"
+        app:layout_constraintTop_toBottomOf="@id/barrierTapHeader"
+        tools:text="Battery: 12.60 V" />
+
+    <TextView
+        android:id="@+id/tvTapSignal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.Caption"
+        android:textColor="@color/gray_500"
+        app:layout_constraintLeft_toRightOf="@id/tvTapBattery"
+        app:layout_constraintRight_toLeftOf="@id/tvTapLitresToday"
+        app:layout_constraintTop_toTopOf="@id/tvTapBattery"
+        tools:text="Signal: -71 dBm" />
+
+    <TextView
+        android:id="@+id/tvTapLitresToday"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.Caption"
+        android:textColor="@color/gray_500"
+        app:layout_constraintLeft_toRightOf="@id/tvTapSignal"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tvTapBattery"
+        tools:text="Today: 1,234 L" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

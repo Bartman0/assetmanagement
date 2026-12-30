@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tap (faucet) with a drop: the Taps tab. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="22"
+    android:viewportHeight="22">
+    <group
+        android:scaleX="0.9166"
+        android:scaleY="0.9166">
+        <path
+            android:fillColor="#b0b0b0"
+            android:pathData="M7,3h6v2H7zM9,5h2v3H9zM3,8h12c2.21,0 4,1.79 4,4v2h-4v-2H3zM17,16c0,0 -1.5,2 -1.5,3c0,0.83 0.67,1.5 1.5,1.5s1.5,-0.67 1.5,-1.5c0,-1 -1.5,-3 -1.5,-3z" />
+    </group>
+</vector>

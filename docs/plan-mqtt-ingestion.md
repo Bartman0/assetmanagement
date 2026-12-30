@@ -1,6 +1,6 @@
 # Plan: ingest TokenTap telemetry over MQTT
 
-**Status: phases 0–5 built and tested against the simulator; not yet run against Practica's broker.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
+**Status: phases 0–6 built (0–5 tested against the simulator, 6 built and unit-tested but not yet run on a device); not yet run against Practica's broker.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
 
 ## Summary
 
@@ -434,6 +434,14 @@ The app follows the same structure as the `service` feature: Retrofit service, r
 - **Offline**: a Room entity `TapStatus` holds the last device list, so the screen works without a connection, the way the cashbook does now. This raises `AppDatabase` to version 4 (the Nepali-calendar removal already took it to 3), with a migration.
 - **Supply screen** (`SupplyServiceFragment`): `GET water-supply-record/{lang}/get/` gets a new `source` field, added to `GetWaterSupplyRecordSerializers` and to `WaterSupplyRecordResponse`. When it is `telemetry`, the field is pre-filled and read-only, with the label *measured by TokenTap*.
 - **Notifications**: the API already returns `notf_type`, because `NotificationStoreSerializer` uses `fields = '__all__'`. Add it to `Notification.kt`, so the list can show a tap icon for `tap_alert`. Tapping a tap alert opens the Taps tab. Pushes need no change: `MessagingService` already shows every message on the scheme's topic.
+
+**Built** (branch `feature/mqtt-phase6`):
+- `tap/` package as above, plus a Room cache `TapStatus` (database version 4, with a real `Migration(3, 4)`; the Room schema is exported to `app/schemas/`).
+- **Taps tab:** the list shows each tap's status as a chip with text and an icon (colours from the Okabe-Ito palette only, never red against green), last seen, battery, signal and litres today. The detail screen shows the latest values, open alerts, and a 30-day bar chart drawn on a Canvas (no chart library; JitPack is gone). Days that are not complete get a hatched bar and a legend line.
+- **Supply screen:** `source` is returned by the server; a `telemetry` day is shown filled in and read-only with "Measured by TokenTap". Server errors in DRF's `{"error": [...]}` form are now shown as plain text (`apiErrorMessage` in `NetworkWrapper.kt`).
+- **Notifications:** `notf_type` is read; tap alerts get a tap icon and open the Taps tab.
+- **Tests:** 49 JVM unit tests pass (31 new: mappers, status chips, chart scaling, formatting, the migration SQL against Room's exported schema, error parsing). Built with `cimg/android:2021.10`.
+- **Not yet verified on a device:** layouts and chart drawing, the migration on a real version 3 database, the Nepali UI, and navigation from a notification.
 
 **Done when:** on a test scheme with one assigned device, a caretaker sees the tap, its latest values and today's litres; sees the supply value as measured; and receives a test alert.
 

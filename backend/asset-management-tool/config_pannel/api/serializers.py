@@ -588,7 +588,8 @@ def refuse_telemetry_days(scheme, records):
 class GetWaterSupplyRecordSerializers(serializers.ModelSerializer):
 	class Meta:
 		model = WaterSupplyRecord
-		fields = ['id', 'total_supply', 'is_daily']
+		# source: 'telemetry' when measured by TokenTap; the app then shows the value read-only.
+		fields = ['id', 'total_supply', 'is_daily', 'source']
 
 
 class CreateWaterSupplyRecordSerializers(serializers.ModelSerializer):

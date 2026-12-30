@@ -121,7 +121,8 @@ class MainActivity : AppCompatActivity() {
                         setOf(
                             R.id.navigation_cashbook,
                             R.id.navigation_maintenance,
-                            R.id.navigation_service
+                            R.id.navigation_service,
+                            R.id.navigation_taps
                         )
                     )
                     binding.toolbar.setupWithNavController(navController, appBarConfiguration)
@@ -153,6 +154,11 @@ class MainActivity : AppCompatActivity() {
 
         // Passing each menu ID as a set of Ids because each
         // menu should be considered as top level destinations.
+    }
+
+    /** Switches to the Taps tab, as if it had been picked in the bottom navigation. */
+    fun openTapsTab() {
+        binding.navView.selectedItemId = R.id.navigation_taps
     }
 
     /** to hide the bottom navigation in the Login and showing it while other destinations are selected
