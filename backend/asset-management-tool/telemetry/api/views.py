@@ -12,9 +12,8 @@ from django.db.models import Prefetch, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from django.utils.decorators import method_decorator
-from drf_yasg import openapi
-from drf_yasg.utils import swagger_auto_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
 from rest_framework.pagination import PageNumberPagination
@@ -33,8 +32,8 @@ RECENT_ALERT_DAYS = 30
 
 
 def _date_param(name):
-    return openapi.Parameter(
-        name, openapi.IN_QUERY, type=openapi.TYPE_STRING,
+    return OpenApiParameter(
+        name, OpenApiTypes.STR, OpenApiParameter.QUERY,
         description="YYYY-MM-DD, in Bikram Sambat for schemes that use the Nepali calendar.")
 
 
@@ -84,9 +83,9 @@ class SchemeScoped(ListAPIView):
         return timezone.make_aware(datetime.datetime.combine(date, datetime.time.min), self.scheme().timezone)
 
 
-@method_decorator(name='get', decorator=swagger_auto_schema(
-    tags=[TAG], operation_summary="The scheme's taps",
-    operation_description='Active taps of the logged-in user\'s scheme, with status (ok, warning, silent), '
+@extend_schema_view(get=extend_schema(
+    tags=[TAG], summary="The scheme's taps",
+    description='Active taps of the logged-in user\'s scheme, with status (ok, warning, silent), '
                           'open alerts, latest battery, solar, signal and position, and today\'s volume.'))
 class DeviceListView(SchemeScoped):
     serializer_class = DeviceSerializer
@@ -110,10 +109,10 @@ class DeviceListView(SchemeScoped):
         return {**super().get_serializer_context(), 'now': timezone.now()}
 
 
-@method_decorator(name='get', decorator=swagger_auto_schema(
-    tags=[TAG], operation_summary='Daily volume of one tap',
-    operation_description=f'One row per local day. Without dates: the last {DAILY_DEFAULT_DAYS} days.',
-    manual_parameters=[_date_param('date_from'), _date_param('date_to')]))
+@extend_schema_view(get=extend_schema(
+    tags=[TAG], summary='Daily volume of one tap',
+    description=f'One row per local day. Without dates: the last {DAILY_DEFAULT_DAYS} days.',
+    parameters=[_date_param('date_from'), _date_param('date_to')]))
 class DailyUsageListView(SchemeScoped):
     serializer_class = DailyUsageSerializer
 
@@ -129,11 +128,11 @@ class ReadingPagination(PageNumberPagination):
     max_page_size = 5000
 
 
-@method_decorator(name='get', decorator=swagger_auto_schema(
-    tags=[TAG], operation_summary='Raw readings of one tap, for the detail chart',
-    operation_description=f'Oldest first, paginated. Without dates: the last {READINGS_DEFAULT_DAYS} days.',
-    manual_parameters=[
-        openapi.Parameter('name', openapi.IN_QUERY, type=openapi.TYPE_STRING,
+@extend_schema_view(get=extend_schema(
+    tags=[TAG], summary='Raw readings of one tap, for the detail chart',
+    description=f'Oldest first, paginated. Without dates: the last {READINGS_DEFAULT_DAYS} days.',
+    parameters=[
+        OpenApiParameter('name', OpenApiTypes.STR, OpenApiParameter.QUERY,
                           description='Only this value, e.g. bat, solar, rssi, tach.'),
         _date_param('date_from'), _date_param('date_to')]))
 class ReadingListView(SchemeScoped):
@@ -153,13 +152,13 @@ class ReadingListView(SchemeScoped):
         return readings.order_by('event_at', 'id')
 
 
-@method_decorator(name='get', decorator=swagger_auto_schema(
-    tags=[TAG], operation_summary="The scheme's tap alerts",
-    operation_description=f'Open alerts and those opened in the last {RECENT_ALERT_DAYS} days, newest first. '
+@extend_schema_view(get=extend_schema(
+    tags=[TAG], summary="The scheme's tap alerts",
+    description=f'Open alerts and those opened in the last {RECENT_ALERT_DAYS} days, newest first. '
                           'With open=true only open ones, with open=false only resolved ones.',
-    manual_parameters=[
-        openapi.Parameter('open', openapi.IN_QUERY, type=openapi.TYPE_BOOLEAN),
-        openapi.Parameter('device_id', openapi.IN_QUERY, type=openapi.TYPE_STRING, format=openapi.FORMAT_UUID)]))
+    parameters=[
+        OpenApiParameter('open', OpenApiTypes.BOOL, OpenApiParameter.QUERY),
+        OpenApiParameter('device_id', OpenApiTypes.UUID, OpenApiParameter.QUERY)]))
 class AlertListView(SchemeScoped):
     serializer_class = AlertSerializer
 

@@ -49,7 +49,8 @@ INSTALLED_APPS = [
 
     #third party app
     'rest_framework',
-    'drf_yasg',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',  # serves Swagger UI and ReDoc from this server, not a CDN
     'corsheaders',
     'django_filters',
     'django_celery_beat',
@@ -76,7 +77,7 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.BasicAuthentication',
      ],
 
-    'DEFAULT_SCHEMA_CLASS': 'rest_framework.schemas.coreapi.AutoSchema',
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'EXCEPTION_HANDLER': 'asset_management_system.exceptions.exception_handler',
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend',
      'rest_framework.filters.OrderingFilter',]
@@ -90,6 +91,19 @@ CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap4'
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
+
+# API documentation at /schema/, /swagger/ and /redoc/ (drf-spectacular).
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Asset Management System',
+    'DESCRIPTION': 'REST API v1',
+    'VERSION': 'v1',
+    'LICENSE': {'name': 'GNU License'},
+    'SWAGGER_UI_DIST': 'SIDECAR',
+    'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
+    'REDOC_DIST': 'SIDECAR',
+    # Its notices are about loosely typed API docs, not deployment; keep check --deploy about security.
+    'ENABLE_DJANGO_DEPLOY_CHECK': False,
+}
 
 # Keep integer primary keys as they are; without this, Django proposes BigAutoField migrations.
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'

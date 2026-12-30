@@ -273,11 +273,11 @@ class AlertListTests(ApiTestCase):
 
 class SwaggerTests(ApiTestCase):
     def test_endpoints_are_documented(self):
-        schema = APIClient().get('/swagger/?format=openapi').json()
-        paths = {path: spec for path, spec in schema['paths'].items() if path.startswith('/telemetry/')}
+        schema = APIClient().get('/schema/?format=json').json()
+        paths = {path: spec for path, spec in schema['paths'].items() if path.startswith('/api/v1/telemetry/')}
         self.assertEqual(set(paths), {
-            '/telemetry/devices/', '/telemetry/devices/{device_id}/daily/',
-            '/telemetry/devices/{device_id}/readings/', '/telemetry/alerts/'})
-        params = {p['name'] for p in paths['/telemetry/devices/{device_id}/readings/']['get']['parameters']}
+            '/api/v1/telemetry/devices/', '/api/v1/telemetry/devices/{device_id}/daily/',
+            '/api/v1/telemetry/devices/{device_id}/readings/', '/api/v1/telemetry/alerts/'})
+        params = {p['name'] for p in paths['/api/v1/telemetry/devices/{device_id}/readings/']['get']['parameters']}
         self.assertTrue({'name', 'date_from', 'date_to', 'page', 'page_size'} <= params, params)
-        self.assertEqual(paths['/telemetry/alerts/']['get']['tags'], ['telemetry'])
+        self.assertEqual(paths['/api/v1/telemetry/alerts/']['get']['tags'], ['telemetry'])

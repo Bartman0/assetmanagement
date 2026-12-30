@@ -10,28 +10,14 @@ from django.contrib import admin
 from django.urls import path,include
 from django.conf.urls.static import static
 from django.conf import settings
-from rest_framework import permissions
-from drf_yasg.views import get_schema_view
-from drf_yasg import openapi
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from . views import home_page, return_help_page
-
-schema_view = get_schema_view(
-   openapi.Info(
-      title="Asset Management System",
-      default_version='v1',
-      description="REST API v1",
-      contact=openapi.Contact(email=""),
-      license=openapi.License(name="GNU License"),
-      terms_of_service="http://65.0.18.97/swagger/policies/terms/",
-   ),
-   public=True,
-   permission_classes=(permissions.AllowAny,),
-)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
-    path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
+    path('schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('swagger/', SpectacularSwaggerView.as_view(url_name='schema'), name='schema-swagger-ui'),
+    path('redoc/', SpectacularRedocView.as_view(url_name='schema'), name='schema-redoc'),
     path('api/v1/', include('users.api.urls', namespace='users'), name = 'users'),
     path('api/v1/', include('config_pannel.api.urls', namespace='config_pannel')),
     path('api/v1/', include('finance.api.urls', namespace='finance')),
