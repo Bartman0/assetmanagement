@@ -34,7 +34,7 @@
   - The old code is barely tested: of the 119 tests, 110 are for `telemetry` and 9 for `config_pannel`. `finance`, `maintenance` and `users` have no tests.
   - The Android app and the React frontend depend on the API responses staying the same.
   - So step 1 builds a safety net of API contract tests before anything is upgraded.
-- **Nepali calendar.** nepali-datetime 1.0.8.5 corrects the calendar on 369 days, but the React frontend and the Android app carry the old calendar. Update them too, or deploy after 12 February 2027. See *Nepali calendar*.
+- **Nepali calendar.** *(Superseded: the Nepali calendar and nepali-datetime were removed, see [plan-remove-nepali-calendar.md](plan-remove-nepali-calendar.md).)* nepali-datetime 1.0.8.5 corrected the calendar on 369 days, while the React frontend and the Android app carried the old calendar.
 - **Downtime.** Minutes. Deploy new images, run `migrate`, start.
 
 ## Choice of versions
@@ -245,7 +245,7 @@ The repository and the local development database were not touched. The containe
 
 - **Low test coverage of the old code.** `finance`, `maintenance` and `users` have no tests, and `config_pannel` has 9. Breakage in a rarely used endpoint would show up only in production. Step 1 deals with this.
 - **simplejwt** is outside its declared range (Python 3.14, DRF 3.18) and hasn't had a release since July 2025. See *Support gaps*.
-- **Nepali calendar mismatch** between the server and the clients, until both clients get the new tables. See *Nepali calendar*.
+- ~~**Nepali calendar mismatch** between the server and the clients, until both clients get the new tables.~~ Gone: the Nepali calendar was removed ([plan-remove-nepali-calendar.md](plan-remove-nepali-calendar.md)).
 - **How production runs is unknown**, as in the PostgreSQL plan: the compose file uses `runserver`, and we don't know whether there is an HTTPS proxy. That decides whether the CSRF settings are needed.
 
 ## Steps
@@ -296,7 +296,7 @@ Running the tests with deprecation warnings as errors also catches what Django 6
 ### Step 4: rehearse on a copy of production
 
 On a test server with a copy of the production database, after its PostgreSQL 18 upgrade:
-1. Deploy the new images and run `migrate`. Note what `0065` prints: how many rows it rewrote, and how many it left alone. Look at the rows it left alone.
+1. Deploy the new images and run `migrate`. Migration `0065` is a no-op since the Nepali calendar was removed ([plan-remove-nepali-calendar.md](plan-remove-nepali-calendar.md)), so it changes nothing. Check instead that `config_pannel.0066_gregorian_calendar_only` ran and set every scheme to the Gregorian calendar (`docker compose run --rm web python manage.py showmigrations config_pannel`). The migrations that drop the old columns (`config_pannel.0067` and the other `*_drop_nepali_calendar_fields`) are step 4 of that plan. Every branch from MQTT phase 5 on contains that step, and it was decided on 2026-12-31 to ship it together with the TokenTap work, so they run in the same release. The new Android version is then required from that release on.
 2. Click through `/main-config/`, `/admin/` and the React dashboard.
 3. Point a test build of the Android app at it. Log in with an existing account and an existing token, save a supply record, and upload a maintenance photo.
 4. Send a push notification to a test device with a **new** Firebase key, not the leaked one.
@@ -327,7 +327,7 @@ Not tested: whether the old stack accepts JWT tokens issued by the new one. If i
 ### Step 7: clean up and follow-up
 
 - The READMEs name no Python version, so they need no change.
-- **Nepali calendar in the clients:** replace the calendar tables in the React frontend (`Dateconverter.ts`) and the Android app (`ghadi`) with ones that match nepali-datetime 1.0.8.5. Then decide what to do with dates entered between the deploy and the client update in the changed periods. See *Nepali calendar*.
+- ~~**Nepali calendar in the clients:** replace the calendar tables in the React frontend and the Android app with ones that match nepali-datetime 1.0.8.5.~~ **No longer needed:** the Nepali calendar was removed from the server, the web app and the Android app ([plan-remove-nepali-calendar.md](plan-remove-nepali-calendar.md)). There are no calendar tables left to update and no mismatch to resolve.
 - Plan **Django 6.2 LTS** for the second half of 2027, once simplejwt, django-cors-headers, django-celery-beat and drf-spectacular list it.
 - Outside this upgrade, but worth doing with it:
   - run production on a WSGI server (gunicorn) instead of `runserver`;

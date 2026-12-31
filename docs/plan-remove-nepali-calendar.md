@@ -1,6 +1,6 @@
 # Plan: remove the Nepali calendar from server, web app and Android app
 
-**Status: all four steps implemented (2026-12-30); not yet released.** Step 4 is a separate commit: deploy it only after the step 1–3 release, once no older Android versions are in use. Written on 2026-12-30. See "Implementation notes" at the end for what was decided and where the implementation differs from the plan. Goal: no Bikram Sambat (BS) dates anywhere in the application. Wherever a date is modelled and used today, a date stays there, but it is the Gregorian date based on UTC.
+**Status: all four steps implemented (2026-12-30); not yet released.** Step 4 is a separate commit (`65ef90b`). The plan was to deploy it only after the step 1–3 release, once no older Android versions are in use. **Decided 2026-12-31: steps 1–4 ship together with the TokenTap work** (every MQTT branch from phase 5 on contains step 4), so the new Android version is required from that release on. Written on 2026-12-30. See "Implementation notes" at the end for what was decided and where the implementation differs from the plan. Goal: no Bikram Sambat (BS) dates anywhere in the application. Wherever a date is modelled and used today, a date stays there, but it is the Gregorian date based on UTC.
 
 ## Summary
 
