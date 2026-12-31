@@ -1,24 +1,55 @@
+# Production layout (docs/plan-react-upgrade.md, "Production layout"):
+# - nginx is the only service with published ports (80 and 443) and the only one on `edge`.
+# - `app`: the services nginx forwards to or that need outgoing connections (Firebase, the broker).
+# - `data`: internal, so Postgres and Redis can't reach the internet or be reached from it.
+#
+# Development: docker compose -f docker-compose.yml -f compose.dev.yml up
+# (runserver with the source mounted, the Vite dev server, ports on 127.0.0.1 only).
+
 # Shared by the two TokenTap ingest services below.
 x-mqtt-ingest: &mqtt-ingest
   build:
     context: ./backend/asset-management-tool/
   command: python manage.py run_mqtt_ingest
+  networks: [app, data]
   depends_on:
     - db
     - redis
 
 services:
+  # The way in: the built web app, and a proxy to web for /api/, /admin/, /main-config/ and the
+  # API docs. Certificates: put fullchain.pem and privkey.pem in NGINX_CERT_DIR (default
+  # ./nginx-certs); without them nginx uses a self-signed certificate.
+  nginx:
+    restart: always
+    build:
+      context: ./frontend/react-project/
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ${NGINX_CERT_DIR:-./nginx-certs}:/etc/nginx/certs:ro
+      - static_ams:/srv/static:ro
+      - media_ams:/srv/media:ro
+    networks: [edge, app]
+    depends_on:
+      - web
+
   web:
+    restart: always
     build:
       context: ./backend/asset-management-tool/
       dockerfile: Dockerfile
-    command: python manage.py runserver 0.0.0.0:8000
+    # collectstatic fills the static_ams volume that nginx serves /static/ from.
+    command: >
+      sh -c "python manage.py collectstatic --noinput -v 0
+      && exec python manage.py runserver 0.0.0.0:8000"
     volumes:
-      - ./:/usr/src/asset-management-tool/
-    ports:
-      - 8000:8000
+      - static_ams:/asset-management-tool/static
+      - media_ams:/asset-management-tool/media
     env_file:
       - ./backend/asset-management-tool/.env.dev
+    networks: [app, data]
     depends_on:
       - db
   db:
@@ -31,31 +62,22 @@ services:
       - POSTGRES_USER=amsuser
       - POSTGRES_PASSWORD=amsuser
       - POSTGRES_DB=ams
-
-  frontend:
-    restart: always
-    command: npm start
-    container_name: front
-    build:
-      context: ./frontend/react-project/
-      dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
-    stdin_open: true
-    depends_on:
-      - web
+    networks: [data]
 
   redis:
     image: redis:alpine
+    networks: [data]
+
   celery:
     restart: always
     build:
       context: ./backend/asset-management-tool/
     command: celery -A config_pannel worker -l info
     volumes:
-      - ./:/usr/src/asset-management-tool/
+      - media_ams:/asset-management-tool/media
     env_file:
       - ./backend/asset-management-tool/.env.dev
+    networks: [app, data]
     depends_on:
       - db
       - redis
@@ -71,6 +93,8 @@ services:
     command: celery -A config_pannel beat -l info
     env_file:
       - ./backend/asset-management-tool/.env.dev
+    # Only talks to Postgres and Redis.
+    networks: [data]
     depends_on:
       - db
       - redis
@@ -91,7 +115,7 @@ services:
 
   # ---------- MQTT test broker and TokenTap simulator (see mqtt-sim/README.md) ----------
   # Only started with: docker compose --profile sim up
-  # Run mqtt-sim/make-certs.sh once first.
+  # Run mqtt-sim/make-certs.sh once first. Port 8883 is only published by compose.dev.yml.
   mosquitto:
     profiles: ["sim"]
     image: eclipse-mosquitto:2.0.22
@@ -99,8 +123,7 @@ services:
     command: >
       sh -c "install -m 0700 -o mosquitto -g mosquitto /mqtt-sim/mosquitto/acl /mosquitto/config/acl
       && exec mosquitto -c /mqtt-sim/mosquitto/mosquitto.conf"
-    ports:
-      - 8883:8883
+    networks: [app]
     volumes:
       - ./mqtt-sim/mosquitto:/mqtt-sim/mosquitto:ro
       - ./mqtt-sim/certs:/mqtt-sim/certs:ro
@@ -119,6 +142,7 @@ services:
       - MQTT_CLIENT_CERT=/certs/sim-publisher.crt
       - MQTT_CLIENT_KEY=/certs/sim-publisher.key
       - SIM_INTERVAL=${SIM_INTERVAL:-15m}
+    networks: [app]
     volumes:
       - ./mqtt-sim/certs:/certs:ro
     depends_on:
@@ -149,7 +173,16 @@ services:
       - mosquitto
     restart: unless-stopped
 
+networks:
+  edge:
+  app:
+  data:
+    internal: true
+
 volumes:
+  static_ams:             # Django's collectstatic output, served by nginx
+  media_ams:              # uploaded photos; before switching, copy the old web container's
+                          # /asset-management-tool/media into it (docs/plan-react-upgrade.md)
   postgres_data_ams:      # PostgreSQL 13 data: rollback only. Remove after the upgrade has run two weeks.
   postgres18_data_ams:
   mosquitto_data_ams:

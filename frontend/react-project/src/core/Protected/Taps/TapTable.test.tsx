@@ -42,7 +42,7 @@ describe("TapTable", () => {
         await act(async () => {
             await i18n.changeLanguage("en");
         });
-        const onSelect = jest.fn();
+        const onSelect = vi.fn();
         const { container } = render(
             <TapTable devices={devices} selectedId={null} onSelect={onSelect} language="en" now={now} />
         );

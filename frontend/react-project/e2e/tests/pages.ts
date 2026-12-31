@@ -1,5 +1,5 @@
 // The pages of the web app, from src/routes/routes.ts. The app uses a HashRouter, so every
-// URL is http://frontend:3000/#<path>.
+// URL is http://frontend:5173/#<path>.
 
 export type Lang = 'en' | 'nep';
 export const LANGS: Lang[] = ['en', 'nep'];

@@ -3,15 +3,16 @@
 # A throwaway stack, separate from the development stack in the repo root:
 #   docker compose -p ams-e2e -f frontend/react-project/e2e/compose.yml ...
 # Normally started by frontend/react-project/scripts/check.sh. Nothing is published on the host:
-# Playwright runs on the same compose network and opens http://frontend:3000.
+# Playwright runs on the same compose network and opens http://frontend:5173.
 #
 # - db/redis: empty on every start (tmpfs), so seed_demo always gets an empty database.
 # - web: the backend image built from the working tree, migrated and seeded with the fixed demo
 #   data (asset_management_system/demo_data.py).
-# - frontend: the web app as production runs it today, `react-scripts start` (the development
-#   server) on Node 14, from a copy of the working tree on Linux's case-sensitive file system.
-#   The production build is not used because App.tsx silences console.error there, which would
-#   hide the errors this run is looking for.
+# - frontend: the Vite development server on Node 26, from a copy of the working tree on Linux's
+#   case-sensitive file system. It forwards /api, /media, ... to web:8000 (vite.config.mts), the
+#   way nginx does in production, so the browser only talks to the app's own origin. The
+#   production build is not used because App.tsx silences console.error there, which would hide
+#   the errors this run is looking for.
 # - playwright: started with `docker compose run --rm playwright ...`.
 name: ams-e2e
 
@@ -36,11 +37,9 @@ services:
       - /data
 
   web:
-    # The browser calls it as ams-web: Chromium upgrades http://web:8000 to https on its own
-    # (an internal 307, as for HSTS-preloaded names), and the request then fails.
-    networks:
-      default:
-        aliases: [ams-web]
+    # Only the Vite dev server calls it (no browser does), so the name "web" is fine. Chromium
+    # would upgrade http://web:8000 to https on its own, as for HSTS-preloaded names; when the
+    # browser still called the backend directly, the backend had the alias ams-web for that.
     build:
       context: ../../../backend/asset-management-tool
     command: >
@@ -56,7 +55,7 @@ services:
       - DEBUG=True
       - REDIS_URL=redis://redis:6379
       # Read by the scheme detail serializer (web_dashboard_link); .env.dev doesn't set it.
-      - FRONTEND_DOMAIN_URL=http://frontend:3000
+      - FRONTEND_DOMAIN_URL=http://frontend:5173
     depends_on:
       db:
         condition: service_healthy
@@ -71,26 +70,27 @@ services:
       start_period: 10s
 
   frontend:
-    image: node:14
+    image: node:26
     working_dir: /work
     environment:
-      # .env says http://localhost:8000/. env-cmd overrides existing variables unless
-      # --no-override is given, so the command below passes it.
-      - REACT_APP_API_ENDPOINT=http://ams-web:8000/
-      - BROWSER=none
-      # react-scripts start exits when stdin closes unless CI=true.
-      - CI=true
+      # Where the dev server forwards /api, /media, /static, ... (vite.config.mts). It keeps the
+      # browser's Host header, so Django builds media URLs on http://frontend:5173 as well.
+      - API_PROXY_TARGET=http://web:8000
+      # Vite only answers localhost and IP addresses unless told otherwise.
+      - DEV_ALLOWED_HOSTS=frontend
     command: >
-      bash -c "tar -C /src --warning=no-file-changed --exclude=./node_modules --exclude=./build --exclude=./e2e --exclude=./.check -cf - . | tar -C /work -xf -
-      && exec npx env-cmd --no-override -f .env react-scripts start"
+      bash -c "tar -C /src --warning=no-file-changed --exclude=./node_modules --exclude=./dist --exclude=./e2e --exclude=./.check -cf - . | tar -C /work -xf -
+      && exec npx vite"
     volumes:
       - ..:/src:ro
-      - ams-react-nm:/work/node_modules
+      - ams-react-nm-26:/work/node_modules
     depends_on:
       web:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:3000/"]
+      # The page and the app's entry module: the second waits for Vite's dependency scan and
+      # pre-bundling, so the browser run starts on a ready server.
+      test: ["CMD-SHELL", "curl -fs -o /dev/null http://localhost:5173/ && curl -fs -o /dev/null http://localhost:5173/src/index.tsx"]
       interval: 3s
       timeout: 5s
       retries: 200
@@ -104,8 +104,7 @@ services:
     environment:
       - HOME=/tmp
       - npm_config_cache=/tmp/.npm
-      - BASE_URL=http://frontend:3000
-      - API_URL=http://ams-web:8000
+      - BASE_URL=http://frontend:5173
       - CI=true
     volumes:
       - .:/e2e-src:ro
@@ -118,5 +117,6 @@ services:
     ipc: host
 
 volumes:
-  ams-react-nm:
+  # The app's node_modules for Node 26 (created by scripts/check.sh's hint; see there).
+  ams-react-nm-26:
     external: true

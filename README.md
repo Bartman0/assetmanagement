@@ -19,10 +19,20 @@ How to setup with Docker
 
 Congratulation!! its Done.
 
-	API will run on: localhost:8000
-	Fronted will run on: localhost:3000
+	Everything is served by nginx on ports 80 and 443, the only published ports:
+	the web app on https://localhost/, the API on /api/v1/ and Django's pages on /main-config/ and /admin/.
+	Without a certificate in ./nginx-certs (fullchain.pem and privkey.pem) nginx uses a
+	self-signed one, so the browser warns once.
 
-	Go to localhost:8000/main-config/login to create new water system.
+	Go to https://localhost/main-config/login to create new water system.
+
+For development, add compose.dev.yml (source mounted, hot reload, ports on 127.0.0.1 only):
+
+	docker compose -f docker-compose.yml -f compose.dev.yml up -d
+
+	Web app (Vite, hot reload): http://localhost:5173
+	Django directly:            http://localhost:8000
+	Production image (nginx):   https://localhost:8443
 
 To down the docker containers
 

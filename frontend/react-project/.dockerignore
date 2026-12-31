@@ -1,0 +1,8 @@
+# Keep the build context small and the image reproducible: dependencies are installed by npm ci.
+node_modules
+dist
+build
+e2e
+.check
+.netlify
+*.log

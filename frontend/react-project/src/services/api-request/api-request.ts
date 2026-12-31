@@ -27,8 +27,9 @@ const cancelToken: CancelTokenStatic = Axios.CancelToken;
 const source: CancelTokenSource = cancelToken.source();
 
 export default function initApiRequest(apiDetails: apiDetailType, requestData: any, requestMethod: Method, params?: RequestParam, cancelSource?: CancelTokenSource) {
-    // API URL
-    let url = process.env.REACT_APP_API_ENDPOINT as string;
+    // The API is on the app's own origin: nginx (production) or the Vite dev server forwards
+    // /api/ to Django. The controller names are "api/v1/..." or "/api/v1/...".
+    const url = "/";
     const access_token: string = TokenService.getAccessToken()?.tokens?.access;
 
     const headers = getRequestHeaders(apiDetails, access_token);

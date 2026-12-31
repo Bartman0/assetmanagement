@@ -23,7 +23,7 @@ class ErrorBoundary extends React.Component<{}, IState> {
     }
 
     componentDidCatch(error: Error, info: ErrorInfo) {
-        if(process.env.NODE_ENV === "development"){
+        if (import.meta.env.MODE === "development") {
             console.log({ error: error, errorInfo: info });
         }
     }

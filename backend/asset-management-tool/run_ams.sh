@@ -24,5 +24,8 @@ sleep 30
 # Beat is its own service now (docs/runbook-tokentap.md). Don't also start a worker with -B:
 # two beats send every scheduled task, and so every reminder, twice.
 docker-compose up -d --build celery-beat
+docker-compose up -d --build nginx
 echo "Congratulation!!!"
-echo "Go to browser and open localhost:8000/main-config/login"
+# nginx is the only way in (ports 80 and 443). Without a certificate in ./nginx-certs it uses a
+# self-signed one, so the browser warns once.
+echo "Go to browser and open https://localhost/main-config/login"

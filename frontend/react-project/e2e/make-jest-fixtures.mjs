@@ -1,5 +1,6 @@
 // Turns the API responses recorded by a browser run with RECORD_API=1 (test-results/api/)
-// into the fixtures of the jest page smoke tests (../src/smoke/api-fixtures.json).
+// into the fixtures of the Vitest page smoke tests (../src/smoke/api-fixtures.json). The file
+// name dates from Jest.
 //
 //   node make-jest-fixtures.mjs [recording dir] [output file]
 //

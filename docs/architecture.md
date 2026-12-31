@@ -57,10 +57,10 @@ flowchart TB
 
 ## Notes
 
-- Ports: dashboard on :3000, Django on :8000. The Android app uses Hilt for dependency injection and keeps tokens in DataStore.
+- Ports: since React upgrade step 1, nginx is the only way in, on :80 and :443. It serves the built dashboard and forwards `/api/`, `/admin/`, `/main-config/` and the API docs to Django; Postgres and Redis are on an internal network (`docs/plan-react-upgrade.md`, *Production layout*). Before that: dashboard on :3000, Django on :8000. The Android app uses Hilt for dependency injection and keeps tokens in DataStore.
 - Both clients use the same `/api/v1/` endpoints. Most URLs are scoped by `{water_scheme_slug}` and `{lang}`.
 - The web client keeps its tokens in `localStorage`; the Android client keeps them in DataStore. Neither client uses the refresh token.
-- `CORS_ORIGIN_ALLOW_ALL = True` is what allows the dashboard on :3000 to call the API on :8000.
+- The dashboard calls the relative `/api/v1/` on its own address, so CORS is no longer needed (`CORS_ALLOWED_ORIGINS` is empty by default). Until step 1, `CORS_ALLOW_ALL_ORIGINS = True` let the dashboard on :3000 call the API on :8000.
 - The Android app has its base URL `http://3.110.105.23/api/v1/` written into `network/NetworkModule.kt`.
 - Push notifications only go to Android. Each phone subscribes to the topic named after its water scheme's slug when the user logs in.
 

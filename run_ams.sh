@@ -16,7 +16,7 @@ if [ "$answer" != "${answer#[Yy]}" ] ;then # this grammar (the #[] operator) mea
 else
     echo No
 fi
-docker-compose up -d --build frontend
+docker-compose up -d --build nginx
 sleep 3
 docker-compose up -d --build redis
 sleep 15
@@ -26,4 +26,6 @@ sleep 20
 # two beats send every scheduled task, and so every reminder, twice.
 docker-compose up -d --build celery-beat
 echo "Congratulation!!!"
-echo "Go to browser and open localhost:8000/main-config/login"
+# nginx is the only way in (ports 80 and 443). Without a certificate in ./nginx-certs it uses a
+# self-signed one, so the browser warns once.
+echo "Go to browser and open https://localhost/main-config/login"

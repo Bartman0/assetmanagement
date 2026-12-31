@@ -3,22 +3,31 @@
 // demo-data responses (api-mock.ts). A test fails when the page crashes (error boundary,
 // unhandled rejection), when it redirects away, or on a console.error that is not in
 // known-problems.ts.
+//
+// Every page runs in its own worker process (one Vitest project per page, vite.config.mts): React
+// logs each warning only once per module instance, and Vitest can't load React (a CommonJS
+// package outside the module graph it controls) afresh within one process. So every page reports
+// all of its own warnings. global-setup.ts prints the combined known-problems summary.
+import fs from "fs";
+import path from "path";
 import { format } from "util";
 import appRoutes from "routes/routes";
-import { findKnownProblem, KNOWN_PROBLEMS } from "./known-problems";
+import { findKnownProblem } from "./known-problems";
 
-jest.mock("services/api-request/api-request", () => {
-  const { mockApiRequest } = require("./api-mock");
-  return { __esModule: true, default: mockApiRequest };
+// The mock also exports the api-mock module's apiState, so the test reads the same instance the
+// app's requests count in.
+vi.mock("services/api-request/api-request", async () => {
+  const { mockApiRequest, apiState } = await import("./api-mock");
+  return { default: mockApiRequest, apiState };
 });
 
 // jsdom has no canvas: echarts would fail on getContext. The browser smoke run covers charts.
-jest.mock("echarts", () => {
+vi.mock("echarts", () => {
   const chart = { clear() {}, setOption() {}, dispose() {}, resize() {}, on() {}, off() {} };
-  return { __esModule: true, init: () => chart, registerTheme() {}, getInstanceByDom: () => undefined };
+  return { init: () => chart, registerTheme() {}, getInstanceByDom: () => undefined };
 });
 
-jest.setTimeout(30000);
+vi.setConfig({ testTimeout: 30000 });
 
 // A fixed "now" inside the demo data's period (as in the browser smoke run), so date-dependent
 // requests match the recorded fixtures. Only Date is replaced; timers stay real.
@@ -67,25 +76,33 @@ appRoutes.forEach((route) => {
   }
 });
 
+/** Every page in both languages; SMOKE_PAGE (set per Vitest project) picks one of them. */
+const PAGES = LANGS.flatMap((lang) => routes.map((route) => ({ lang, route })));
+const SMOKE_PAGE = process.env.SMOKE_PAGE;
+if (SMOKE_PAGE !== undefined && PAGES.length !== Number(process.env.SMOKE_PAGES)) {
+  throw new Error(`routes.ts gives ${PAGES.length} pages in ${LANGS.length} languages: set SMOKE_PAGES in vite.config.mts to ${PAGES.length}`);
+}
+const MY_PAGES = SMOKE_PAGE === undefined ? PAGES : [PAGES[Number(SMOKE_PAGE)]];
+
 const seenKnown = new Set<string>();
 const allUnmatched = new Set<string>();
 
 afterAll(() => {
-  const notSeen = KNOWN_PROBLEMS.filter((p) => !seenKnown.has(p.id)).map((p) => p.id);
-  const lines = [`Known problems seen: ${seenKnown.size} of ${KNOWN_PROBLEMS.length}.`];
-  if (notSeen.length) lines.push(`Not seen (fixed? remove them): ${notSeen.join(", ")}`);
-  if (allUnmatched.size) lines.push(`API calls without a fixture (answered 404): ${[...allUnmatched].sort().join(", ")}`);
-  // eslint-disable-next-line no-console
-  console.info(lines.join("\n"));
+  // For the summary of global-setup.ts.
+  if (process.env.SMOKE_RESULTS) {
+    fs.mkdirSync(process.env.SMOKE_RESULTS, { recursive: true });
+    fs.writeFileSync(
+      path.join(process.env.SMOKE_RESULTS, `${SMOKE_PAGE ?? "all"}.json`),
+      JSON.stringify({ seen: [...seenKnown], unmatched: [...allUnmatched] })
+    );
+  }
 });
 
-describe.each(LANGS)("%s", (lang) => {
-  test.each(routes.map((r): [string, typeof r] => [r.path, r]))("route %s", async (_name, route) => {
+describe.each(LANGS.filter((lang) => MY_PAGES.some((p) => p.lang === lang)))("%s", (lang) => {
+  const here = MY_PAGES.filter((p) => p.lang === lang).map((p) => p.route);
+  test.each(here.map((r): [string, typeof r] => [r.path, r]))("route %s", async (_name, route) => {
     const hashPath = route.path.replace(":scheme", SLUG[lang]);
 
-    // A fresh module registry per test: React logs each warning only once per module
-    // instance, so this attributes every warning to each page that causes it.
-    jest.resetModules();
     window.localStorage.clear();
     // The keys and encoding the app uses (store/modules/i18n, services/jwt-token).
     window.localStorage.setItem(btoa(btoa("i18n")), btoa(btoa(lang)));
@@ -95,27 +112,25 @@ describe.each(LANGS)("%s", (lang) => {
     window.location.hash = `#${hashPath}`;
 
     const errors: string[] = [];
-    const consoleError = jest.spyOn(console, "error").mockImplementation((...args: any[]) => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation((...args: any[]) => {
       errors.push(format(...args));
     });
     // The app logs every API response; keep the test output readable.
-    const consoleLog = jest.spyOn(console, "log").mockImplementation(() => {});
-    const consoleWarn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
+    const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const onRejection = (reason: unknown) => errors.push(`Unhandled rejection: ${format(reason)}`);
     process.on("unhandledRejection", onRejection);
 
-    // Used by the JSX below (classic runtime: DISABLE_NEW_JSX_TRANSFORM in .env).
-    const React = require("react");
     // "pure": the main entry would register an afterEach hook, which can't be done inside a test.
-    const { render, act, cleanup } = require("@testing-library/react/pure");
-    const { Provider } = require("react-redux");
-    const { HashRouter } = require("react-router-dom");
-    const { createStore, applyMiddleware } = require("redux");
-    const thunk = require("redux-thunk").default;
-    const SimpleReactLightbox = require("simple-react-lightbox").default;
-    const rootReducer = require("store/root-reducer").default;
-    const App = require("App").default;
-    const { apiState } = require("./api-mock");
+    const { render, act, cleanup } = await import("@testing-library/react/pure");
+    const { Provider } = await import("react-redux");
+    const { HashRouter } = await import("react-router-dom");
+    const { createStore, applyMiddleware } = await import("redux");
+    const thunk = (await import("redux-thunk")).default;
+    const SimpleReactLightbox = (await import("simple-react-lightbox")).default;
+    const rootReducer = (await import("store/root-reducer")).default;
+    const App = (await import("App")).default;
+    const { apiState } = (await import("services/api-request/api-request")) as any;
 
     try {
       const store = createStore(rootReducer, applyMiddleware(thunk));

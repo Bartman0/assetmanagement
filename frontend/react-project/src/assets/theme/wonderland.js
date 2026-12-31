@@ -1,26 +1,8 @@
+// The echarts theme "westeros", used by components/UI/Charts/General. This was a UMD file that
+// registered the theme only through its CommonJS branch (webpack); as an ES module it does the
+// same under Vite.
+import * as echarts from 'echarts';
 
-(function (root, factory) {
-    var define;
-    if (typeof define === 'function' && define.amd) {
-        // AMD. Register as an anonymous module.
-        define(['exports', 'echarts'], factory);
-    } else if (typeof exports === 'object' && typeof exports.nodeName !== 'string') {
-        // CommonJS
-        factory(exports, require('echarts'));
-    } else {
-        // Browser globals
-        factory({}, root.echarts);
-    }
-}(this, function (exports, echarts) {
-    var log = function (msg) {
-        if (typeof console !== 'undefined') {
-            console && console.error && console.error(msg);
-        }
-    };
-    if (!echarts) {
-        log('ECharts is not Loaded');
-        return;
-    }
     echarts.registerTheme('westeros', {
         "color": [
             "#516b91",
@@ -413,4 +395,3 @@
             }
         }
     });
-}));

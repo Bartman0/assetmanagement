@@ -1,4 +1,4 @@
-/// <reference types="react-scripts" />
+/// <reference types="vite/client" />
 
 /**
  * REDUX DEVTOOLS EXTENSION INSTALLED IN BROWSER

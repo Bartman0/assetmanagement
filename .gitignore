@@ -264,3 +264,6 @@ mqttx-cli-options.json
 
 # Database dumps from tools/pg18_upgrade.sh: they contain personal data.
 /backups/
+
+# TLS certificate and key for nginx (docs/plan-react-upgrade.md, "Production layout")
+/nginx-certs/

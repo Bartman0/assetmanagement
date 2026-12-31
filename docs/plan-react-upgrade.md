@@ -1,6 +1,6 @@
 # Plan: upgrade the web app to a current React
 
-**Status: step 0 built (branch `feature/react-upgrade-step0`, 2026-12-31); steps 1–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
+**Status: steps 0 and 1 built (branches `feature/react-upgrade-step0` and `feature/react-upgrade-step1`, 2026-12-31); steps 2–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
 
 ## Summary
 
@@ -267,6 +267,77 @@ Today `docker-compose.yml` publishes three ports on the default network: Django 
 - the Android app works against `http://<host>/api/v1/` through nginx;
 - from another machine, only ports 80 and 443 answer (checked with a port scan);
 - from inside the nginx container, `db:5432` and `redis:6379` can't be reached.
+
+**Built** (branch `feature/react-upgrade-step1`):
+- **Versions:**
+  - **Build and tests:** vite 8.4.6 with @vitejs/plugin-react 6.4.0, sass 1.109.0, vitest 5.1.2 with jsdom 31.3.0.
+  - **Language and linting:** typescript 6.0.3, eslint 10.17.0, typescript-eslint 8.79.0, eslint-plugin-react-hooks 7.1.1.
+  - **Testing Library:** @testing-library/react 12.1.5, jest-dom 8.0.0.
+  - **Leaflet:** react-leaflet 3.2.5 with core 1.1.1; @types/leaflet unpinned (^1.9.23).
+  - **Runtime:** Node 26 and nginx 1.30.9.
+  - The packages listed for removal are gone.
+  - The lockfile moved to npm's v3 format.
+  - An `overrides` entry lets react-datepicker 3.3.0, which declares React 16, install. Step 4 replaces it.
+- **Differences from the plan:**
+  - **No vite-tsconfig-paths:** Vite 8 resolves tsconfig `paths` itself (`resolve.tsconfigPaths`).
+  - **No eslint-plugin-react, jsx-a11y or import:** they don't support ESLint 10 yet.
+    - The other react-app rules are restated in `eslint.config.mjs`.
+    - That is why the warnings dropped from 263 to 252.
+  - **No `"type": "module"` in package.json:** with it, Vite gives default imports of CommonJS packages the whole `module.exports`, so `react-to-print` broke. The config files are `.mts`/`.mjs` instead.
+  - **Shim for simple-react-lightbox:** it reads `process.env`, which Vite doesn't provide, so `src/shims/process-browser.ts` supplies it. It goes when the library is replaced in step 4.
+  - **The echarts theme `wonderland.js`** is now an ES module.
+  - **One Vitest project per page for the smoke tests:** React logs each warning once per process, so the 44 pages each run in their own process. The 62 page/problem pairs are the same as under Jest.
+- **The app calls the relative `/api/v1/`.**
+  - The Vite dev server forwards Django's paths to `API_PROXY_TARGET`.
+  - `.env` keeps only `REACT_APP_SITE_TITLE`.
+  - CORS is no longer needed: `CORS_ALLOWED_ORIGINS` is empty by default.
+- **Production layout:**
+  - **nginx image:** `frontend/react-project/Dockerfile`, a multi-stage build with its configuration in `frontend/react-project/nginx/`.
+  - **`docker-compose.yml`:** the `edge`, `app` and `data` networks. `celery-beat` is only on `data`, and the test broker and simulator are only on `app`.
+  - **`compose.dev.yml` (new):** runserver with the source mounted, the Vite dev server, and every port on 127.0.0.1.
+  - **Certificate:** nginx uses the one in `NGINX_CERT_DIR` (default `./nginx-certs`, gitignored). Without one it makes a self-signed certificate, which suits tests only.
+  - **New Django settings:** `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `CORS_ALLOWED_ORIGINS` come from the environment; `SECURE_PROXY_SSL_HEADER` is set; and `SECURE_COOKIES` makes the session and CSRF cookies HTTPS-only. Set `SECURE_COOKIES=True` on the server.
+  - **`.env.dev` now sets `FRONTEND_DOMAIN_URL`** (step 0 found it missing).
+  - **The `frontend` service is now `nginx`:** in `run_ams.sh`, `tools/pg18_upgrade.sh` and the Postgres plan.
+- **Uploaded photos were not persisted before.** `MEDIA_ROOT` was inside the `web` container, so every recreation lost them. They now live in the `media_ams` volume. **Before switching a server, copy them out of the old container:**
+
+  ```
+  docker cp <old web container>:/asset-management-tool/media ./media-backup
+  ```
+
+  Then copy them into the volume (for example with `docker compose cp`).
+- **Static files:** `web` runs `collectstatic` at start into `static_ams`, and nginx serves that volume.
+- **Checked:**
+  - **`scripts/check.sh --compare e2e/baseline-step0`:**
+    - type check: 0 errors;
+    - ESLint: 0 errors, 252 warnings;
+    - Vitest: 69 tests passing;
+    - build: passes;
+    - browser run: 52 passed, known problems 10 of 10, and 58 of 58 screenshots the same as the step 0 baseline.
+  - **The browser run through the nginx production image**, on a throwaway stack with `DEBUG=False`: 52 passed and 58 of 58 screenshots the same.
+    - Known problems aren't seen there, because the production build silences `console.error`.
+    - Two harness fixes made this run possible: the session preset now also works on `https:`, and the react-select step finds the dropdown by element id, not by development-only class names.
+  - **On the same stack, with curl:**
+    - Port 80 redirects to HTTPS, except `/api/` and `/media/`.
+    - The Android login (`mobile-login/`) and the health endpoint work over HTTP.
+    - The admin and `/main-config/` pages load with their static files.
+    - The `/main-config/` session login works through the proxy (CSRF passes, and a foreign Origin gets 403).
+    - Uploaded photos are served over HTTP and HTTPS.
+    - Index caching is right: `no-cache` for `index.html`, `immutable` for `/assets/`.
+  - **Isolation, on the same stack:**
+    - from nginx, `db:5432` and `redis:6379` can't be reached, but `web:8000` can;
+    - from db, the internet can't be reached;
+    - only nginx has published ports.
+  - **`compose.dev.yml`:** Vite on 5173 forwards the API and `/main-config/`; Django answers on 8000.
+- **Deep links:** the app uses a HashRouter (`/#/auth/taps`), so the server only ever sees `/`. nginx still returns `index.html` for unknown paths.
+- **Not checked yet (needs the test server):**
+  - the port scan from another machine (here only the compose configuration and `docker ps` were checked);
+  - the real Android app against nginx (only its requests were replayed with curl);
+  - a real certificate.
+- **Found on the way, not changed:**
+  - `SECRET_KEY` is written into `settings.py` in this public repository. Move it to the environment and rotate it.
+  - The server's compose file uses `.env.dev` with `DEBUG=True`.
+  - On a fresh database, `celery-beat` crashes until the migrations have run; `restart: always` brings it back.
 
 ### Step 2: React 18
 

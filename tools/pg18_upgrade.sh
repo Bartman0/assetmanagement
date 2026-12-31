@@ -21,7 +21,7 @@ DB_USER=${DB_USER:-amsuser}
 DB_NAME=${DB_NAME:-ams}
 BACKUP_DIR=${BACKUP_DIR:-backups}
 # Services that write to the database. Only those that are running get stopped, and they are started again at the end.
-WRITERS=(mqtt-ingest mqtt-ingest-sim celery celery-beat web frontend)
+WRITERS=(mqtt-ingest mqtt-ingest-sim celery celery-beat web nginx)
 NEW_VOLUME_KEY=postgres18_data_ams
 
 dc() { docker compose "$@"; }

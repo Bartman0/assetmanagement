@@ -1,13 +1,11 @@
 import React from 'react';
 import { createHashHistory } from 'history';
 import { render, screen, waitFor } from './utils/tests/test-wrapper-render';
-import '@testing-library/jest-dom/extend-expect';
 
 import App from './App';
 
 // No backend in this test: every API call fails as if the server were down.
-jest.mock('services/api-request/api-request', () => ({
-    __esModule: true,
+vi.mock('services/api-request/api-request', () => ({
     default: () => Promise.reject({ message: 'Server could not be reached.', data: null, status: 400, noconnection: false, config: {} }),
 }));
 

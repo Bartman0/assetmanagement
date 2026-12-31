@@ -28,7 +28,18 @@ SECRET_KEY = '^1-x%q&my5tuoj0q8!wxv@&yue=lw7vg08yimp!b@^dm^pf!tb'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = ['*']
+# Set the real host name(s) on the server, e.g. ALLOWED_HOSTS=ams.example.org,203.0.113.10
+# (the Android app calls the server by IP address). '*' only suits development.
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='*', cast=Csv())
+
+# Behind nginx (docs/plan-react-upgrade.md, "Production layout"). nginx overwrites
+# X-Forwarded-Proto on every request, so Django can trust it to know HTTPS from HTTP.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# Only needed when a form is posted from another origin than the one serving it.
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
+# The admin and /main-config/ log in with a session cookie, and nginx serves them only over HTTPS.
+# Set SECURE_COOKIES=True on the server; development runs over plain HTTP, so it defaults to off.
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = config('SECURE_COOKIES', default=False, cast=bool)
 
 AUTH_USER_MODEL = "users.Users" 
 
@@ -215,10 +226,9 @@ STATICFILES_DIRS = [
 ]
 
 
-CORS_ALLOW_ALL_ORIGINS = True
-# CORS_ORIGIN_WHITELIST = (
-#        'http://localhost:8000',
-# )
+# The web app is served from the same address as the API (nginx in production, the Vite proxy in
+# development) and the Android app doesn't use CORS, so no other origin is allowed by default.
+CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='', cast=Csv())
 
 LOGIN_URL ='/main-config/login/'
 LOGIN_REDIRECTED_URL = '/main-config/scheme/list/'

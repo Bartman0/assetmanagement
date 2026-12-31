@@ -123,12 +123,13 @@ for (const lang of LANGS) {
             errors.pageId = 'public-quality-test-results';
             await openPage(page, `/scheme/${ADMIN[lang].slug}/quality-test-results`);
             errors.pageId = 'ui-select';
-            const control = page.locator('div[class*="css-"][class*="-control" i]').first();
-            await control.click();
-            const menu = page.locator('div[class*="css-"][class*="-menu" i]').first();
-            await expect(menu).toBeVisible();
+            // By react-select's element ids: the emotion class labels (css-…-control) only exist in
+            // development builds, and this also runs against the production build behind nginx.
+            await page.locator('input[id^="react-select-"][id$="-input"]').first().click();
+            const option = page.locator('[id^="react-select-"][id*="-option-"]').first();
+            await expect(option).toBeVisible();
             await screenshot(page, lang, 'ui-select');
-            await menu.locator('div[class*="css-"][class*="-option" i]').first().click();
+            await option.click();
             await settle(page);
 
             errors.check(testInfo);

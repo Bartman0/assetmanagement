@@ -4,7 +4,9 @@ import * as path from 'path';
 import { findKnownProblem } from './known-problems';
 import { ADMIN, FIXED_TIME, Lang, PASSWORD } from './pages';
 
-export const API_URL = process.env.API_URL || 'http://ams-web:8000';
+// The API is on the app's own origin: the Vite dev server forwards /api/ to the backend, as nginx
+// does in production. So the browser and these helpers never call the backend directly.
+export const APP_URL = process.env.BASE_URL || 'http://frontend:5173';
 export const CONSOLE_DIR = path.join(__dirname, '..', 'test-results', 'console');
 export const API_RECORD_DIR = path.join(__dirname, '..', 'test-results', 'api');
 export const SCREENSHOT_DIR = path.join(__dirname, '..', 'screenshots');
@@ -59,7 +61,7 @@ type LoginData = Record<string, unknown>;
 const loginCache = new Map<string, LoginData>();
 
 export async function apiLogin(request: APIRequestContext, username: string) {
-    const response = await request.post(`${API_URL}/api/v1/web-login/`, { data: { username, password: PASSWORD } });
+    const response = await request.post(`${APP_URL}/api/v1/web-login/`, { data: { username, password: PASSWORD } });
     return response;
 }
 
@@ -77,8 +79,8 @@ async function adminLoginData(request: APIRequestContext, lang: Lang): Promise<L
 export async function presetStorage(page: Page, lang: Lang, login?: LoginData) {
     await page.addInitScript(
         ([langKey, langValue, tokenKey, token]) => {
-            // Also runs on about:blank, which has no localStorage.
-            if (window.location.protocol !== 'http:') return;
+            // Also runs on about:blank, which has no localStorage. https: for runs against nginx.
+            if (!['http:', 'https:'].includes(window.location.protocol)) return;
             window.localStorage.setItem(langKey, langValue);
             if (token) window.localStorage.setItem(tokenKey, token);
         },
@@ -121,7 +123,7 @@ function recordApi(page: Page) {
     fs.mkdirSync(API_RECORD_DIR, { recursive: true });
     page.on('response', async (response) => {
         const request = response.request();
-        if (!response.url().startsWith(API_URL) || request.method() === 'OPTIONS') return;
+        if (!response.url().startsWith(`${APP_URL}/api/`) || request.method() === 'OPTIONS') return;
         let body: unknown = null;
         try {
             body = await response.json();
@@ -131,7 +133,7 @@ function recordApi(page: Page) {
         const name = `${Date.now()}-${Math.random().toString(36).slice(2)}.json`;
         fs.writeFileSync(
             path.join(API_RECORD_DIR, name),
-            JSON.stringify({ method: request.method(), url: response.url().slice(API_URL.length), status: response.status(), body }),
+            JSON.stringify({ method: request.method(), url: response.url().slice(APP_URL.length), status: response.status(), body }),
         );
     });
 }

@@ -45,7 +45,7 @@ function App() {
   // Disable Console
   useEffect(() => {
     // Disable Console during production
-    if (process.env.NODE_ENV === "production") {
+    if (import.meta.env.PROD) {
       console.log = function () {};
       window.console.log =
         window.console.debug =

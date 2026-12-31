@@ -209,7 +209,7 @@ The commands below are what it runs, for reference or for running by hand. `<net
 **3.1 Announce and stop the writers**
 
 ```sh
-docker compose stop mqtt-ingest web celery celery-beat frontend
+docker compose stop mqtt-ingest web celery celery-beat nginx
 docker compose ps    # only db and redis may still be running
 ```
 
@@ -290,7 +290,7 @@ docker compose run --rm web python manage.py migrate --plan    # expect: No plan
 **3.8 Start the application and do a smoke test**
 
 ```sh
-docker compose up -d web celery celery-beat frontend    # beat is its own service; never also start a worker with -B
+docker compose up -d web celery celery-beat nginx    # beat is its own service; never also start a worker with -B
 docker compose --profile ingest up -d mqtt-ingest
 docker compose logs -f mqtt-ingest    # expect "resumed session: queued messages follow", then a message count
 ```

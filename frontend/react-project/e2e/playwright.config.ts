@@ -15,7 +15,7 @@ export default defineConfig({
     reporter: [['list'], ['json', { outputFile: './test-results/results.json' }]],
     use: {
         ...devices['Desktop Chrome'],
-        baseURL: process.env.BASE_URL || 'http://frontend:3000',
+        baseURL: process.env.BASE_URL || 'http://frontend:5173',
         viewport: { width: 1366, height: 900 },
         locale: 'en-GB',
         timezoneId: 'UTC',
