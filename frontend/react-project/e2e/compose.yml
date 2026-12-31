@@ -1,0 +1,122 @@
+# Browser smoke run of the web app (docs/plan-react-upgrade.md, step 0).
+#
+# A throwaway stack, separate from the development stack in the repo root:
+#   docker compose -p ams-e2e -f frontend/react-project/e2e/compose.yml ...
+# Normally started by frontend/react-project/scripts/check.sh. Nothing is published on the host:
+# Playwright runs on the same compose network and opens http://frontend:3000.
+#
+# - db/redis: empty on every start (tmpfs), so seed_demo always gets an empty database.
+# - web: the backend image built from the working tree, migrated and seeded with the fixed demo
+#   data (asset_management_system/demo_data.py).
+# - frontend: the web app as production runs it today, `react-scripts start` (the development
+#   server) on Node 14, from a copy of the working tree on Linux's case-sensitive file system.
+#   The production build is not used because App.tsx silences console.error there, which would
+#   hide the errors this run is looking for.
+# - playwright: started with `docker compose run --rm playwright ...`.
+name: ams-e2e
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      - POSTGRES_USER=amsuser
+      - POSTGRES_PASSWORD=amsuser
+      - POSTGRES_DB=ams
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amsuser -d ams"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:alpine
+    tmpfs:
+      - /data
+
+  web:
+    # The browser calls it as ams-web: Chromium upgrades http://web:8000 to https on its own
+    # (an internal 307, as for HSTS-preloaded names), and the request then fails.
+    networks:
+      default:
+        aliases: [ams-web]
+    build:
+      context: ../../../backend/asset-management-tool
+    command: >
+      sh -c "python manage.py migrate --noinput
+      && python manage.py seed_demo --not-production
+      && exec python manage.py runserver 0.0.0.0:8000"
+    environment:
+      - DATABASE_NAME=ams
+      - DATABASE_USER=amsuser
+      - DATABASE_PASSWORD=amsuser
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432
+      - DEBUG=True
+      - REDIS_URL=redis://redis:6379
+      # Read by the scheme detail serializer (web_dashboard_link); .env.dev doesn't set it.
+      - FRONTEND_DOMAIN_URL=http://frontend:3000
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      # Any HTTP answer means runserver is up (the seed runs before it starts).
+      test: ["CMD", "python", "-c", "import urllib.request as u, urllib.error as e\ntry: u.urlopen('http://localhost:8000/admin/login/', timeout=5)\nexcept e.HTTPError: pass"]
+      interval: 3s
+      timeout: 6s
+      retries: 100
+      start_period: 10s
+
+  frontend:
+    image: node:14
+    working_dir: /work
+    environment:
+      # .env says http://localhost:8000/. env-cmd overrides existing variables unless
+      # --no-override is given, so the command below passes it.
+      - REACT_APP_API_ENDPOINT=http://ams-web:8000/
+      - BROWSER=none
+      # react-scripts start exits when stdin closes unless CI=true.
+      - CI=true
+    command: >
+      bash -c "tar -C /src --warning=no-file-changed --exclude=./node_modules --exclude=./build --exclude=./e2e --exclude=./.check -cf - . | tar -C /work -xf -
+      && exec npx env-cmd --no-override -f .env react-scripts start"
+    volumes:
+      - ..:/src:ro
+      - ams-react-nm:/work/node_modules
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:3000/"]
+      interval: 3s
+      timeout: 5s
+      retries: 200
+      start_period: 20s
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    profiles: ["run"]
+    user: "${E2E_UID:-0}:${E2E_GID:-0}"
+    working_dir: /e2e
+    environment:
+      - HOME=/tmp
+      - npm_config_cache=/tmp/.npm
+      - BASE_URL=http://frontend:3000
+      - API_URL=http://ams-web:8000
+      - CI=true
+    volumes:
+      - .:/e2e-src:ro
+      - ./screenshots:/e2e/screenshots
+      - ./test-results:/e2e/test-results
+      - ${E2E_BASELINE:-./screenshots}:/baseline:ro
+      - ./screenshot-report:/e2e/screenshot-report
+    tmpfs:
+      - /e2e:uid=${E2E_UID:-0},gid=${E2E_GID:-0},exec
+    ipc: host
+
+volumes:
+  ams-react-nm:
+    external: true

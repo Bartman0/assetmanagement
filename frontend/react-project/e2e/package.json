@@ -1,0 +1,14 @@
+{
+    "name": "ams-web-e2e",
+    "private": true,
+    "description": "Browser smoke run and screenshot baseline for the web app (docs/plan-react-upgrade.md, step 0). Runs in Docker, see ../scripts/check.sh.",
+    "scripts": {
+        "test": "playwright test",
+        "compare": "node compare.mjs"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.66.1",
+        "pixelmatch": "8.0.0",
+        "pngjs": "7.0.0"
+    }
+}

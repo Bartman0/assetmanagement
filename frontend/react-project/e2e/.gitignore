@@ -1,0 +1,7 @@
+# Outputs of the browser smoke run (scripts/check.sh)
+node_modules/
+screenshots/
+test-results/
+screenshot-report/
+# Saved screenshot baselines, e.g. baseline-step0/
+baseline*/

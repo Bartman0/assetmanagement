@@ -1,0 +1,1779 @@
+{
+  "GET api/v1/config-component-log/list/en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "component1": 1,
+        "component_name": "Intake pipe",
+        "maintenance_date": "2025-08-15",
+        "possible_failure": "Blockage",
+        "maintenance_action": "Cleaned the screen",
+        "duration": 2,
+        "interval_unit": "Day",
+        "cost_total": 400,
+        "labour_cost": 200,
+        "material_cost": 200,
+        "replacement_cost": 0,
+        "componant_picture": null,
+        "remarks": "Leaves",
+        "is_cost_seggregated": false,
+        "log_type": "Maintenance",
+        "total": 400,
+        "log_status": true,
+        "component_image": []
+      }
+    ]
+  },
+  "GET api/v1/config-component-log/list/nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "component1": 2,
+        "component_name": "Intake pipe",
+        "maintenance_date": "२०२५-०८-१५",
+        "possible_failure": "Blockage",
+        "maintenance_action": "Cleaned the screen",
+        "duration": "२",
+        "interval_unit": "Day",
+        "cost_total": "४००.०",
+        "labour_cost": "२००.०",
+        "material_cost": "२००.०",
+        "replacement_cost": "०.०",
+        "componant_picture": null,
+        "remarks": "Leaves",
+        "is_cost_seggregated": false,
+        "log_type": "Maintenance",
+        "total": 400,
+        "log_status": true,
+        "component_image": []
+      }
+    ]
+  },
+  "GET api/v1/config/water-supply-record/list/en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "supply_date": "2025-08-01",
+        "total_supply": 4000,
+        "source": "manual"
+      },
+      {
+        "id": 2,
+        "supply_date": "2025-08-02",
+        "total_supply": 4100,
+        "source": "manual"
+      },
+      {
+        "id": 3,
+        "supply_date": "2025-08-03",
+        "total_supply": 4200,
+        "source": "manual"
+      },
+      {
+        "id": 4,
+        "supply_date": "2025-08-04",
+        "total_supply": 4300,
+        "source": "manual"
+      },
+      {
+        "id": 5,
+        "supply_date": "2025-08-05",
+        "total_supply": 4400,
+        "source": "manual"
+      }
+    ]
+  },
+  "GET api/v1/config/water-supply-record/list/nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 6,
+        "supply_date": "2025-08-01",
+        "total_supply": 4000,
+        "source": "manual"
+      },
+      {
+        "id": 7,
+        "supply_date": "2025-08-02",
+        "total_supply": 4100,
+        "source": "manual"
+      },
+      {
+        "id": 8,
+        "supply_date": "2025-08-03",
+        "total_supply": 4200,
+        "source": "manual"
+      },
+      {
+        "id": 9,
+        "supply_date": "2025-08-04",
+        "total_supply": 4300,
+        "source": "manual"
+      },
+      {
+        "id": 10,
+        "supply_date": "2025-08-05",
+        "total_supply": 4400,
+        "source": "manual"
+      }
+    ]
+  },
+  "GET api/v1/config/water-test-results/list/en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "date": "2025-08-10",
+        "test_result_parameter": [
+          {
+            "parameter": 1,
+            "value": 7.2,
+            "name": "pH",
+            "unit": "-",
+            "NDWQS": "6.5-8.5"
+          },
+          {
+            "parameter": 2,
+            "value": 1.5,
+            "name": "Turbidity",
+            "unit": "NTU",
+            "NDWQS": "5"
+          }
+        ]
+      }
+    ]
+  },
+  "GET api/v1/config/water-test-results/list/nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "date": "2025-08-10",
+        "test_result_parameter": [
+          {
+            "parameter": 3,
+            "value": 7.2,
+            "name": "pH",
+            "unit": "-",
+            "NDWQS": "6.5-8.5"
+          },
+          {
+            "parameter": 4,
+            "value": 1.5,
+            "name": "Turbidity",
+            "unit": "NTU",
+            "NDWQS": "5"
+          }
+        ]
+      }
+    ]
+  },
+  "GET api/v1/income-category/list/contract-en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "name": "Water Sales",
+        "e_name": "Water Sales"
+      },
+      {
+        "id": 2,
+        "name": "Connection fees",
+        "e_name": "Connection fees"
+      }
+    ]
+  },
+  "GET api/v1/income-category/list/contract-nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 3,
+        "name": "Water Sales",
+        "e_name": "Water Sales"
+      },
+      {
+        "id": 4,
+        "name": "Connection fees",
+        "e_name": "Connection fees"
+      }
+    ]
+  },
+  "GET api/v1/income-expense/image-by-month/en/contract-en/?date=2025-09-30": {
+    "status": 200,
+    "body": []
+  },
+  "GET api/v1/income-expense/image-by-month/nep/contract-nep/?date=2025-09-30": {
+    "status": 200,
+    "body": []
+  },
+  "GET api/v1/income/en/list/contract-en/?month=09&year=2025": {
+    "status": 200,
+    "body": [
+      {
+        "id": 3,
+        "category": {
+          "id": 1,
+          "name": "Water Sales",
+          "e_name": "Water Sales"
+        },
+        "date": "2025-09-05",
+        "title": "September tariffs",
+        "income_amount": 16000,
+        "water_supplied": 100
+      }
+    ]
+  },
+  "GET api/v1/income/nep/list/contract-nep/?month=09&year=2025": {
+    "status": 200,
+    "body": [
+      {
+        "id": 6,
+        "category": {
+          "id": 3,
+          "name": "पानी बिक्री",
+          "e_name": "Water Sales"
+        },
+        "date": "2025-09-05",
+        "title": "September tariffs",
+        "income_amount": "१६०००.०",
+        "water_supplied": "१००.०"
+      }
+    ]
+  },
+  "GET api/v1/inflation-parameter/list/en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "rate": 5,
+        "dis_allow_edit": false
+      }
+    ]
+  },
+  "GET api/v1/inflation-parameter/list/nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "rate": "५.०",
+        "dis_allow_edit": false
+      }
+    ]
+  },
+  "GET api/v1/maintenance/component-category/list/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "name": "Intake"
+      }
+    ]
+  },
+  "GET api/v1/maintenance/component/list/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "name": "Intake pipe",
+        "category": {
+          "id": 2,
+          "name": "Intake"
+        }
+      }
+    ]
+  },
+  "GET api/v1/maintenance/dashboard-componant-info/en/contract-en/": {
+    "status": 200,
+    "body": [
+      {
+        "component": {
+          "id": 1,
+          "name": "Intake pipe",
+          "category": {
+            "id": 1,
+            "name": "Intake"
+          }
+        },
+        "id": 1,
+        "possible_failure": "Blockage",
+        "description": "Main intake pipe",
+        "component_numbers": 1,
+        "maintenance_cost": 500,
+        "maintenance_action": "Clean the screen",
+        "next_action": "2025-10-17",
+        "mitigation": "Preventive",
+        "componant_picture": null,
+        "resulting_risk_score": 12,
+        "maintenance_interval": 3,
+        "interval_unit": "Month",
+        "log_entry": 1,
+        "responsible": "Caretaker",
+        "impact_of_failure": "Total Loss Of Function",
+        "possibility_of_failure": "Medium",
+        "apply_date": "2025-07-17",
+        "labour_cost": 200,
+        "material_cost": 300,
+        "replacement_cost": 0,
+        "seggregated_or_unseggregated_cost": 500
+      }
+    ]
+  },
+  "GET api/v1/maintenance/dashboard-componant-info/nep/contract-nep/": {
+    "status": 200,
+    "body": [
+      {
+        "component": {
+          "id": 2,
+          "name": "Intake pipe",
+          "category": {
+            "id": 2,
+            "name": "Intake"
+          }
+        },
+        "id": 2,
+        "possible_failure": "Blockage",
+        "description": "Main intake pipe",
+        "component_numbers": 1,
+        "maintenance_cost": "५००.०",
+        "maintenance_action": "Clean the screen",
+        "next_action": "२०२५-१०-१७",
+        "mitigation": "Preventive",
+        "componant_picture": null,
+        "resulting_risk_score": "१२.०",
+        "maintenance_interval": "३.०",
+        "interval_unit": "Month",
+        "log_entry": "१",
+        "responsible": "Caretaker",
+        "impact_of_failure": "Total Loss Of Function",
+        "possibility_of_failure": "Medium",
+        "apply_date": "२०२५-०७-१७",
+        "labour_cost": 200,
+        "material_cost": 300,
+        "replacement_cost": 0,
+        "seggregated_or_unseggregated_cost": 500
+      }
+    ]
+  },
+  "GET api/v1/notification/period/contract-en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "initial_date": "2025-07-17",
+        "income_notification_period": 7,
+        "expenditure_notification_period": 7,
+        "test_result_notification_period": 30,
+        "supply_record_notification_period": 1,
+        "maintenance_notify_before": 0,
+        "maintenance_notify_after": 0
+      }
+    ]
+  },
+  "GET api/v1/notification/period/contract-nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "initial_date": "2025-07-17",
+        "income_notification_period": 7,
+        "expenditure_notification_period": 7,
+        "test_result_notification_period": 30,
+        "supply_record_notification_period": 1,
+        "maintenance_notify_before": 0,
+        "maintenance_notify_after": 0
+      }
+    ]
+  },
+  "GET api/v1/other-expenses/list/en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "apply_date": "2025-07-17",
+        "category": "Expenditure",
+        "title": "Chlorine",
+        "yearly_expense": 12000,
+        "apply_for_specific_date": false,
+        "one_time_cost": false
+      }
+    ]
+  },
+  "GET api/v1/other-expenses/list/nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "apply_date": "२०२५-०७-१७",
+        "category": "Expenditure",
+        "title": "Chlorine",
+        "yearly_expense": "१२०००.०",
+        "apply_for_specific_date": false,
+        "one_time_cost": false
+      }
+    ]
+  },
+  "GET api/v1/present-previous-month/income-total/en/contract-en/?month=09&year=2025": {
+    "status": 200,
+    "body": {
+      "previous_month_data": [
+        {
+          "income_category_name": "Connection fees",
+          "total_income_amount": 3000
+        },
+        {
+          "income_category_name": "Water Sales",
+          "total_income_amount": 15000
+        }
+      ],
+      "present_month_data": [
+        {
+          "income_category_name": "Water Sales",
+          "total_income_amount": 16000
+        }
+      ]
+    }
+  },
+  "GET api/v1/present-previous-month/income-total/nep/contract-nep/?month=09&year=2025": {
+    "status": 200,
+    "body": {
+      "previous_month_data": [
+        {
+          "income_category_name": "Connection fees",
+          "total_income_amount": "३०००"
+        },
+        {
+          "income_category_name": "पानी बिक्री",
+          "total_income_amount": "१५०००"
+        }
+      ],
+      "present_month_data": [
+        {
+          "income_category_name": "पानी बिक्री",
+          "total_income_amount": "१६०००"
+        }
+      ]
+    }
+  },
+  "GET api/v1/report/expected-income-expense-cumulative-cash/contract-en/": {
+    "status": 200,
+    "body": {
+      "expected_income": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "income_amount": 132671
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "income_amount": 144732
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "income_amount": 144732
+        }
+      ],
+      "expected_expense": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "expense_amount": 14000,
+          "maintenance_cost": 2000
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "expense_amount": 16800,
+          "maintenance_cost": 4000
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "expense_amount": 17640,
+          "maintenance_cost": 4000
+        }
+      ],
+      "expected_cf": [
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "cf": 118671
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "cf": 246603
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "cf": 373695
+        }
+      ]
+    }
+  },
+  "GET api/v1/report/expected-income-expense-cumulative-cash/contract-nep/": {
+    "status": 200,
+    "body": {
+      "expected_income": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "income_amount": 132671
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "income_amount": 144732
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "income_amount": 144732
+        }
+      ],
+      "expected_expense": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "expense_amount": 14000,
+          "maintenance_cost": 2000
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "expense_amount": 16800,
+          "maintenance_cost": 4000
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "expense_amount": 17640,
+          "maintenance_cost": 4000
+        }
+      ],
+      "expected_cf": [
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "cf": 118671
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "cf": 246603
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "cf": 373695
+        }
+      ]
+    }
+  },
+  "GET api/v1/report/expense-by-category/contract-en/": {
+    "status": 200,
+    "body": {
+      "expense_this_year": [],
+      "expense_all_time": [
+        {
+          "category__name": "Maintenance",
+          "total_amount": 800
+        },
+        {
+          "category__name": "Salaries",
+          "total_amount": 16000
+        }
+      ],
+      "total_expense": 16800
+    }
+  },
+  "GET api/v1/report/expense-by-category/contract-nep/": {
+    "status": 200,
+    "body": {
+      "expense_this_year": [],
+      "expense_all_time": [
+        {
+          "category__name": "Maintenance",
+          "total_amount": 800
+        },
+        {
+          "category__name": "Salaries",
+          "total_amount": 16000
+        }
+      ],
+      "total_expense": 16800
+    }
+  },
+  "GET api/v1/report/income-by-category/contract-en/": {
+    "status": 200,
+    "body": {
+      "income_this_year": [],
+      "income_all_time": [
+        {
+          "category__name": "Connection fees",
+          "total_amount": 3000
+        },
+        {
+          "category__name": "Water Sales",
+          "total_amount": 31000
+        }
+      ],
+      "total_income": 34000
+    }
+  },
+  "GET api/v1/report/income-by-category/contract-nep/": {
+    "status": 200,
+    "body": {
+      "income_this_year": [],
+      "income_all_time": [
+        {
+          "category__name": "Connection fees",
+          "total_amount": 3000
+        },
+        {
+          "category__name": "Water Sales",
+          "total_amount": 31000
+        }
+      ],
+      "total_income": 34000
+    }
+  },
+  "GET api/v1/report/income-expense/en/contract-en/": {
+    "status": 200,
+    "body": {
+      "income": [
+        {
+          "year_from": "2025-07-17",
+          "year_to": "2026-07-16",
+          "year_num": 1,
+          "total_amount": 34000
+        },
+        {
+          "year_from": "2026-07-17",
+          "year_to": "2027-07-16",
+          "year_num": 2,
+          "total_amount": 0
+        },
+        {
+          "year_from": "2027-07-17",
+          "year_to": "2028-07-16",
+          "year_num": 3,
+          "total_amount": 0
+        }
+      ],
+      "expense": [
+        {
+          "year_from": "2025-07-17",
+          "year_to": "2026-07-16",
+          "year_num": 1,
+          "total_amount": 16800
+        },
+        {
+          "year_from": "2026-07-17",
+          "year_to": "2027-07-16",
+          "year_num": 2,
+          "total_amount": 0
+        },
+        {
+          "year_from": "2027-07-17",
+          "year_to": "2028-07-16",
+          "year_num": 3,
+          "total_amount": 0
+        }
+      ],
+      "cf": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "cf": 17200
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "cf": 17200
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "cf": 17200
+        }
+      ],
+      "net_income": 34000,
+      "net_expense": 16800,
+      "net_balance": 17200,
+      "house_hold": 120,
+      "public_connection": 4,
+      "instutions": 2,
+      "commercial_connection": 6,
+      "daily_avg_supply": 5000
+    }
+  },
+  "GET api/v1/report/income-expense/en/contract-nep/": {
+    "status": 200,
+    "body": {
+      "income": [
+        {
+          "year_from": "2025-07-17",
+          "year_to": "2026-07-16",
+          "year_num": 1,
+          "total_amount": 34000
+        },
+        {
+          "year_from": "2026-07-17",
+          "year_to": "2027-07-16",
+          "year_num": 2,
+          "total_amount": 0
+        },
+        {
+          "year_from": "2027-07-17",
+          "year_to": "2028-07-16",
+          "year_num": 3,
+          "total_amount": 0
+        }
+      ],
+      "expense": [
+        {
+          "year_from": "2025-07-17",
+          "year_to": "2026-07-16",
+          "year_num": 1,
+          "total_amount": 16800
+        },
+        {
+          "year_from": "2026-07-17",
+          "year_to": "2027-07-16",
+          "year_num": 2,
+          "total_amount": 0
+        },
+        {
+          "year_from": "2027-07-17",
+          "year_to": "2028-07-16",
+          "year_num": 3,
+          "total_amount": 0
+        }
+      ],
+      "cf": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "cf": 17200
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "cf": 17200
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "cf": 17200
+        }
+      ],
+      "net_income": 34000,
+      "net_expense": 16800,
+      "net_balance": 17200,
+      "house_hold": 120,
+      "public_connection": 4,
+      "instutions": 2,
+      "commercial_connection": 6,
+      "daily_avg_supply": 5000
+    }
+  },
+  "GET api/v1/report/income-expense/nep/contract-en/": {
+    "status": 200,
+    "body": {
+      "income": [
+        {
+          "year_from": "2025-07-17",
+          "year_to": "2026-07-16",
+          "year_num": 1,
+          "total_amount": 34000
+        },
+        {
+          "year_from": "2026-07-17",
+          "year_to": "2027-07-16",
+          "year_num": 2,
+          "total_amount": 0
+        },
+        {
+          "year_from": "2027-07-17",
+          "year_to": "2028-07-16",
+          "year_num": 3,
+          "total_amount": 0
+        }
+      ],
+      "expense": [
+        {
+          "year_from": "2025-07-17",
+          "year_to": "2026-07-16",
+          "year_num": 1,
+          "total_amount": 16800
+        },
+        {
+          "year_from": "2026-07-17",
+          "year_to": "2027-07-16",
+          "year_num": 2,
+          "total_amount": 0
+        },
+        {
+          "year_from": "2027-07-17",
+          "year_to": "2028-07-16",
+          "year_num": 3,
+          "total_amount": 0
+        }
+      ],
+      "cf": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "cf": 17200
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "cf": 17200
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "cf": 17200
+        }
+      ],
+      "net_income": "३४०००.०",
+      "net_expense": "१६८००.०",
+      "net_balance": "१७२००.०",
+      "house_hold": "१२०",
+      "public_connection": "४",
+      "instutions": "२",
+      "commercial_connection": "६",
+      "daily_avg_supply": "५०००.०"
+    }
+  },
+  "GET api/v1/report/income-expense/nep/contract-nep/": {
+    "status": 200,
+    "body": {
+      "income": [
+        {
+          "year_from": "2025-07-17",
+          "year_to": "2026-07-16",
+          "year_num": 1,
+          "total_amount": 34000
+        },
+        {
+          "year_from": "2026-07-17",
+          "year_to": "2027-07-16",
+          "year_num": 2,
+          "total_amount": 0
+        },
+        {
+          "year_from": "2027-07-17",
+          "year_to": "2028-07-16",
+          "year_num": 3,
+          "total_amount": 0
+        }
+      ],
+      "expense": [
+        {
+          "year_from": "2025-07-17",
+          "year_to": "2026-07-16",
+          "year_num": 1,
+          "total_amount": 16800
+        },
+        {
+          "year_from": "2026-07-17",
+          "year_to": "2027-07-16",
+          "year_num": 2,
+          "total_amount": 0
+        },
+        {
+          "year_from": "2027-07-17",
+          "year_to": "2028-07-16",
+          "year_num": 3,
+          "total_amount": 0
+        }
+      ],
+      "cf": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "cf": 17200
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "cf": 17200
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "cf": 17200
+        }
+      ],
+      "net_income": "३४०००.०",
+      "net_expense": "१६८००.०",
+      "net_balance": "१७२००.०",
+      "house_hold": "१२०",
+      "public_connection": "४",
+      "instutions": "२",
+      "commercial_connection": "६",
+      "daily_avg_supply": "५०००.०"
+    }
+  },
+  "GET api/v1/report/maintenance-cost-by-cost/contract-en/": {
+    "status": 200,
+    "body": {
+      "this_year_actual_cost": {
+        "labour_cost__sum": null,
+        "material_cost__sum": null,
+        "replacement_cost__sum": null,
+        "cost_total__sum": null,
+        "this_year_actual_cost_total": 0
+      },
+      "this_year_expected_cost": {
+        "labour_cost": 840,
+        "material_cost": 1260,
+        "replacement_cost": 0,
+        "unsegregated_cost": 2100,
+        "all_time_expected_cost_total": 4200
+      },
+      "all_time_actual_cost": {
+        "labour_cost__sum": 200,
+        "material_cost__sum": 200,
+        "replacement_cost__sum": 0,
+        "cost_total__sum": 400,
+        "all_time_actual_cost_total": 800
+      },
+      "all_time_expected_cost": {
+        "labour_cost": 2122,
+        "material_cost": 3183,
+        "replacement_cost": 0,
+        "unsegregated_cost": 5305,
+        "all_time_expected_cost_total": 10610
+      }
+    }
+  },
+  "GET api/v1/report/maintenance-cost-by-cost/contract-nep/": {
+    "status": 200,
+    "body": {
+      "this_year_actual_cost": {
+        "labour_cost__sum": null,
+        "material_cost__sum": null,
+        "replacement_cost__sum": null,
+        "cost_total__sum": null,
+        "this_year_actual_cost_total": 0
+      },
+      "this_year_expected_cost": {
+        "labour_cost": 840,
+        "material_cost": 1260,
+        "replacement_cost": 0,
+        "unsegregated_cost": 2100,
+        "all_time_expected_cost_total": 4200
+      },
+      "all_time_actual_cost": {
+        "labour_cost__sum": 200,
+        "material_cost__sum": 200,
+        "replacement_cost__sum": 0,
+        "cost_total__sum": 400,
+        "all_time_actual_cost_total": 800
+      },
+      "all_time_expected_cost": {
+        "labour_cost": 2122,
+        "material_cost": 3183,
+        "replacement_cost": 0,
+        "unsegregated_cost": 5305,
+        "all_time_expected_cost_total": 10610
+      }
+    }
+  },
+  "GET api/v1/report/maintenance-cost/contract-en/": {
+    "status": 200,
+    "body": {
+      "actual_cost": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "labour_cost": 200,
+          "material_cost": 200,
+          "replacement_cost": 0,
+          "unsegregated_cost": 400,
+          "actual_cost_total": 800
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "labour_cost": 0,
+          "material_cost": 0,
+          "replacement_cost": 0,
+          "unsegregated_cost": 0,
+          "actual_cost_total": 0
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "labour_cost": 0,
+          "material_cost": 0,
+          "replacement_cost": 0,
+          "unsegregated_cost": 0,
+          "actual_cost_total": 0
+        }
+      ],
+      "expected_cost": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "labour_cost": 400,
+          "material_cost": 600,
+          "replacement_cost": 0,
+          "unsegregated_cost": 1000,
+          "expected_total_cost": 2000
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "labour_cost": 840,
+          "material_cost": 1260,
+          "replacement_cost": 0,
+          "unsegregated_cost": 2100,
+          "expected_total_cost": 4200
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "labour_cost": 882,
+          "material_cost": 1323,
+          "replacement_cost": 0,
+          "unsegregated_cost": 2205,
+          "expected_total_cost": 4410
+        }
+      ]
+    }
+  },
+  "GET api/v1/report/maintenance-cost/contract-nep/": {
+    "status": 200,
+    "body": {
+      "actual_cost": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "labour_cost": 200,
+          "material_cost": 200,
+          "replacement_cost": 0,
+          "unsegregated_cost": 400,
+          "actual_cost_total": 800
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "labour_cost": 0,
+          "material_cost": 0,
+          "replacement_cost": 0,
+          "unsegregated_cost": 0,
+          "actual_cost_total": 0
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "labour_cost": 0,
+          "material_cost": 0,
+          "replacement_cost": 0,
+          "unsegregated_cost": 0,
+          "actual_cost_total": 0
+        }
+      ],
+      "expected_cost": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "labour_cost": 400,
+          "material_cost": 600,
+          "replacement_cost": 0,
+          "unsegregated_cost": 1000,
+          "expected_total_cost": 2000
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "labour_cost": 840,
+          "material_cost": 1260,
+          "replacement_cost": 0,
+          "unsegregated_cost": 2100,
+          "expected_total_cost": 4200
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "labour_cost": 882,
+          "material_cost": 1323,
+          "replacement_cost": 0,
+          "unsegregated_cost": 2205,
+          "expected_total_cost": 4410
+        }
+      ]
+    }
+  },
+  "GET api/v1/report/water-supply/contract-en/": {
+    "status": 200,
+    "body": {
+      "supply": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "total_supply_avg": 4200,
+          "total_supply": 21000,
+          "data_count": 5,
+          "revenue_water": 200,
+          "non_revenue_water": 20800,
+          "total_supply_average": 21000
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "total_supply_avg": 0,
+          "total_supply": 0,
+          "data_count": 0,
+          "revenue_water": 0,
+          "non_revenue_water": 0,
+          "total_supply_average": 0
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "total_supply_avg": 0,
+          "total_supply": 0,
+          "data_count": 0,
+          "revenue_water": 0,
+          "non_revenue_water": 0,
+          "total_supply_average": 0
+        }
+      ]
+    }
+  },
+  "GET api/v1/report/water-supply/contract-nep/": {
+    "status": 200,
+    "body": {
+      "supply": [
+        {
+          "date_from": "2025-07-17",
+          "date_to": "2026-07-16",
+          "total_supply_avg": 4200,
+          "total_supply": 21000,
+          "data_count": 5,
+          "revenue_water": 200,
+          "non_revenue_water": 20800,
+          "total_supply_average": 21000
+        },
+        {
+          "date_from": "2026-07-17",
+          "date_to": "2027-07-16",
+          "total_supply_avg": 0,
+          "total_supply": 0,
+          "data_count": 0,
+          "revenue_water": 0,
+          "non_revenue_water": 0,
+          "total_supply_average": 0
+        },
+        {
+          "date_from": "2027-07-17",
+          "date_to": "2028-07-16",
+          "total_supply_avg": 0,
+          "total_supply": 0,
+          "data_count": 0,
+          "revenue_water": 0,
+          "non_revenue_water": 0,
+          "total_supply_average": 0
+        }
+      ]
+    }
+  },
+  "GET api/v1/report/water-test-results/contract-en/": {
+    "status": 200,
+    "body": [
+      {
+        "year_from": "2025-07-17",
+        "year_to": "2026-07-16",
+        "data": [
+          {
+            "parameter__parameter_name": "Turbidity",
+            "parameter__types": "Physical",
+            "total_value": 2
+          },
+          {
+            "parameter__parameter_name": "pH",
+            "parameter__types": "Chemical",
+            "total_value": 7
+          }
+        ],
+        "data_count": 2
+      },
+      {
+        "year_from": "2026-07-17",
+        "year_to": "2027-07-16",
+        "data": [],
+        "data_count": 0
+      },
+      {
+        "year_from": "2027-07-17",
+        "year_to": "2028-07-16",
+        "data": [],
+        "data_count": 0
+      }
+    ]
+  },
+  "GET api/v1/report/water-test-results/contract-nep/": {
+    "status": 200,
+    "body": [
+      {
+        "year_from": "2025-07-17",
+        "year_to": "2026-07-16",
+        "data": [
+          {
+            "parameter__parameter_name": "Turbidity",
+            "parameter__types": "Physical",
+            "total_value": 2
+          },
+          {
+            "parameter__parameter_name": "pH",
+            "parameter__types": "Chemical",
+            "total_value": 7
+          }
+        ],
+        "data_count": 2
+      },
+      {
+        "year_from": "2026-07-17",
+        "year_to": "2027-07-16",
+        "data": [],
+        "data_count": 0
+      },
+      {
+        "year_from": "2027-07-17",
+        "year_to": "2028-07-16",
+        "data": [],
+        "data_count": 0
+      }
+    ]
+  },
+  "GET api/v1/tariff/get-list/contract-en/": {
+    "status": 200,
+    "body": {
+      "income": 144732,
+      "estimated_paying_connection_household": 100,
+      "rate_for_household": 100,
+      "estimated_paying_connection_institution": 2,
+      "rate_for_institution": 200,
+      "estimated_paying_connection_public": 4,
+      "rate_for_public": 50,
+      "estimated_paying_connection_commercial": 5,
+      "rate_for_commercial": 150,
+      "total_income": 144732,
+      "household_connection": 120,
+      "institutional_connection": 2,
+      "public_connection": 4,
+      "commercial_connection": 6,
+      "total_connection": 132,
+      "other_income": 0
+    }
+  },
+  "GET api/v1/tariff/get-list/contract-nep/": {
+    "status": 200,
+    "body": {
+      "income": 144732,
+      "estimated_paying_connection_household": 100,
+      "rate_for_household": 100,
+      "estimated_paying_connection_institution": 2,
+      "rate_for_institution": 200,
+      "estimated_paying_connection_public": 4,
+      "rate_for_public": 50,
+      "estimated_paying_connection_commercial": 5,
+      "rate_for_commercial": 150,
+      "total_income": 144732,
+      "household_connection": 120,
+      "institutional_connection": 2,
+      "public_connection": 4,
+      "commercial_connection": 6,
+      "total_connection": 132,
+      "other_income": 0
+    }
+  },
+  "GET api/v1/telemetry/alerts/?device_id=00000000-0000-0000-0000-000000000102&open=true": {
+    "status": 200,
+    "body": []
+  },
+  "GET api/v1/telemetry/alerts/?device_id=00000000-0000-0000-0000-000000000103&open=true": {
+    "status": 200,
+    "body": []
+  },
+  "GET api/v1/telemetry/devices/": {
+    "status": 200,
+    "body": [
+      {
+        "device_id": "00000000-0000-0000-0000-000000000103",
+        "name": "Tap nep",
+        "label": "Tap nep",
+        "status": "silent",
+        "open_alerts": [],
+        "last_seen_at": null,
+        "bat": 3.9,
+        "solar": null,
+        "rssi": null,
+        "lat": null,
+        "lon": null,
+        "dispenses_today": null,
+        "litres_today": null
+      }
+    ]
+  },
+  "GET api/v1/telemetry/devices/00000000-0000-0000-0000-000000000102/daily/?date_from=2025-09-01&date_to=2025-09-30": {
+    "status": 200,
+    "body": []
+  },
+  "GET api/v1/telemetry/devices/00000000-0000-0000-0000-000000000103/daily/?date_from=2025-09-01&date_to=2025-09-30": {
+    "status": 200,
+    "body": []
+  },
+  "GET api/v1/test-parameter/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 3,
+        "parameter_name": "pH",
+        "unit": "-",
+        "types": "Chemical",
+        "NDWQS_standard": "6.5-8.5",
+        "ndwqs1": 6.5,
+        "ndwqs2": 8.5
+      },
+      {
+        "id": 4,
+        "parameter_name": "Turbidity",
+        "unit": "NTU",
+        "types": "Physical",
+        "NDWQS_standard": "5",
+        "ndwqs1": 5
+      }
+    ]
+  },
+  "GET api/v1/test-parameter/?water_scheme_slug=contract-en": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "parameter_name": "pH",
+        "unit": "-",
+        "types": "Chemical",
+        "NDWQS_standard": "6.5-8.5",
+        "ndwqs1": 6.5,
+        "ndwqs2": 8.5
+      },
+      {
+        "id": 2,
+        "parameter_name": "Turbidity",
+        "unit": "NTU",
+        "types": "Physical",
+        "NDWQS_standard": "5",
+        "ndwqs1": 5
+      }
+    ]
+  },
+  "GET api/v1/test-parameter/?water_scheme_slug=contract-nep": {
+    "status": 200,
+    "body": [
+      {
+        "id": 3,
+        "parameter_name": "pH",
+        "unit": "-",
+        "types": "Chemical",
+        "NDWQS_standard": "6.5-8.5",
+        "ndwqs1": 6.5,
+        "ndwqs2": 8.5
+      },
+      {
+        "id": 4,
+        "parameter_name": "Turbidity",
+        "unit": "NTU",
+        "types": "Physical",
+        "NDWQS_standard": "5",
+        "ndwqs1": 5
+      }
+    ]
+  },
+  "GET api/v1/user/care-taker/list/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 4,
+        "is_care_taker": false,
+        "username": "admin_nep",
+        "phone_number": "9800000021",
+        "name": "Admin nep",
+        "is_administrative_staff": true,
+        "general_manager": false,
+        "Other": false
+      },
+      {
+        "id": 5,
+        "is_care_taker": true,
+        "username": "care_nep",
+        "phone_number": "9800000022",
+        "name": "Caretaker nep",
+        "is_administrative_staff": false,
+        "general_manager": false,
+        "Other": false
+      }
+    ]
+  },
+  "GET api/v1/water-scheme-data/list/en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "household_connection": 120,
+        "public_connection": 4,
+        "commercial_connection": 6,
+        "institutional_connection": 2,
+        "apply_date": "2025-07-17"
+      }
+    ]
+  },
+  "GET api/v1/water-scheme-data/list/nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "household_connection": 120,
+        "public_connection": 4,
+        "commercial_connection": 6,
+        "institutional_connection": 2,
+        "apply_date": "2025-07-17"
+      }
+    ]
+  },
+  "GET api/v1/water-scheme/detail/contract-en/": {
+    "status": 200,
+    "body": {
+      "id": 1,
+      "scheme_name": "Contract EN",
+      "water_source": "Spring",
+      "slug": "contract-en",
+      "location": "Lamjung",
+      "system_built_date": "2015-03-01",
+      "longitude": null,
+      "latitude": null,
+      "daily_target": 5000,
+      "tool_start_date": "2025-07-17",
+      "period": 3,
+      "currency": "Rs",
+      "supply_from_telemetry": false,
+      "web_dashboard_link": "http://frontend:3000/#/scheme/contract-en/home",
+      "help_url": "http://ams-web:8000/help/"
+    }
+  },
+  "GET api/v1/water-scheme/detail/contract-nep/": {
+    "status": 200,
+    "body": {
+      "id": 2,
+      "scheme_name": "Contract NEP",
+      "water_source": "Spring",
+      "slug": "contract-nep",
+      "location": "Lamjung",
+      "system_built_date": "2015-03-01",
+      "longitude": null,
+      "latitude": null,
+      "daily_target": 5000,
+      "tool_start_date": "2025-07-17",
+      "period": 3,
+      "currency": "Rs",
+      "supply_from_telemetry": false,
+      "web_dashboard_link": "http://frontend:3000/#/scheme/contract-nep/home",
+      "help_url": "http://ams-web:8000/help/"
+    }
+  },
+  "GET api/v1/water-supply-schedule/list/en/contract-en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "day": "Sunday",
+        "time_from": "06:00:00",
+        "time_to": "08:00:00",
+        "comment": "Morning"
+      }
+    ]
+  },
+  "GET api/v1/water-supply-schedule/list/en/contract-nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "day": "Sunday",
+        "time_from": "06:00:00",
+        "time_to": "08:00:00",
+        "comment": "Morning"
+      }
+    ]
+  },
+  "GET api/v1/water-supply-schedule/list/nep/contract-en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "day": "Sunday",
+        "time_from": "06:00:00",
+        "time_to": "08:00:00",
+        "comment": "Morning"
+      }
+    ]
+  },
+  "GET api/v1/water-supply-schedule/list/nep/contract-nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "day": "Sunday",
+        "time_from": "06:00:00",
+        "time_to": "08:00:00",
+        "comment": "Morning"
+      }
+    ]
+  },
+  "GET api/v1/water-tariff/list/en/contract-en/?tariff_type=fixed": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "terif_type": "Fixed",
+        "rate_for_institution": 200,
+        "rate_for_household": 100,
+        "rate_for_public": 50,
+        "rate_for_commercial": 150,
+        "apply_date": "2025-07-17",
+        "estimated_paying_connection_household": 100,
+        "estimated_paying_connection_institution": 2,
+        "estimated_paying_connection_public": 4,
+        "estimated_paying_connection_commercial": 5
+      }
+    ]
+  },
+  "GET api/v1/water-tariff/list/en/contract-en/?tariff_type=use": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "terif_type": "Use Based",
+        "apply_date": "2025-07-17",
+        "used_based_units": [
+          {
+            "id": 1,
+            "unit_from": 0,
+            "unit_to": 10,
+            "rate": 10,
+            "estimated_paying_connection": 60,
+            "tariff": 2
+          },
+          {
+            "id": 2,
+            "unit_from": 11,
+            "unit_to": 30,
+            "rate": 15,
+            "estimated_paying_connection": 40,
+            "tariff": 2
+          }
+        ]
+      }
+    ]
+  },
+  "GET api/v1/water-tariff/list/en/contract-nep/?tariff_type=fixed": {
+    "status": 200,
+    "body": [
+      {
+        "id": 3,
+        "terif_type": "Fixed",
+        "rate_for_institution": 200,
+        "rate_for_household": 100,
+        "rate_for_public": 50,
+        "rate_for_commercial": 150,
+        "apply_date": "2025-07-17",
+        "estimated_paying_connection_household": 100,
+        "estimated_paying_connection_institution": 2,
+        "estimated_paying_connection_public": 4,
+        "estimated_paying_connection_commercial": 5
+      }
+    ]
+  },
+  "GET api/v1/water-tariff/list/en/contract-nep/?tariff_type=use": {
+    "status": 200,
+    "body": [
+      {
+        "id": 4,
+        "terif_type": "Use Based",
+        "apply_date": "2025-07-17",
+        "used_based_units": [
+          {
+            "id": 3,
+            "unit_from": 0,
+            "unit_to": 10,
+            "rate": 10,
+            "estimated_paying_connection": 60,
+            "tariff": 4
+          },
+          {
+            "id": 4,
+            "unit_from": 11,
+            "unit_to": 30,
+            "rate": 15,
+            "estimated_paying_connection": 40,
+            "tariff": 4
+          }
+        ]
+      }
+    ]
+  },
+  "GET api/v1/water-tariff/list/nep/contract-en/?tariff_type=fixed": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "terif_type": "Fixed",
+        "rate_for_institution": 200,
+        "rate_for_household": 100,
+        "rate_for_public": 50,
+        "rate_for_commercial": 150,
+        "apply_date": "2025-07-17",
+        "estimated_paying_connection_household": 100,
+        "estimated_paying_connection_institution": 2,
+        "estimated_paying_connection_public": 4,
+        "estimated_paying_connection_commercial": 5
+      }
+    ]
+  },
+  "GET api/v1/water-tariff/list/nep/contract-en/?tariff_type=use": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "terif_type": "Use Based",
+        "apply_date": "2025-07-17",
+        "used_based_units": [
+          {
+            "id": 1,
+            "unit_from": 0,
+            "unit_to": 10,
+            "rate": 10,
+            "estimated_paying_connection": 60,
+            "tariff": 2
+          },
+          {
+            "id": 2,
+            "unit_from": 11,
+            "unit_to": 30,
+            "rate": 15,
+            "estimated_paying_connection": 40,
+            "tariff": 2
+          }
+        ]
+      }
+    ]
+  },
+  "GET api/v1/water-tariff/list/nep/contract-nep/?tariff_type=fixed": {
+    "status": 200,
+    "body": [
+      {
+        "id": 3,
+        "terif_type": "Fixed",
+        "rate_for_institution": 200,
+        "rate_for_household": 100,
+        "rate_for_public": 50,
+        "rate_for_commercial": 150,
+        "apply_date": "2025-07-17",
+        "estimated_paying_connection_household": 100,
+        "estimated_paying_connection_institution": 2,
+        "estimated_paying_connection_public": 4,
+        "estimated_paying_connection_commercial": 5
+      }
+    ]
+  },
+  "GET api/v1/water-tariff/list/nep/contract-nep/?tariff_type=use": {
+    "status": 200,
+    "body": [
+      {
+        "id": 4,
+        "terif_type": "Use Based",
+        "apply_date": "2025-07-17",
+        "used_based_units": [
+          {
+            "id": 3,
+            "unit_from": 0,
+            "unit_to": 10,
+            "rate": 10,
+            "estimated_paying_connection": 60,
+            "tariff": 4
+          },
+          {
+            "id": 4,
+            "unit_from": 11,
+            "unit_to": 30,
+            "rate": 15,
+            "estimated_paying_connection": 40,
+            "tariff": 4
+          }
+        ]
+      }
+    ]
+  },
+  "GET api/v1/year-intervals/en/contract-en/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "start_date": "2025-07-17",
+        "end_date": "2026-07-16",
+        "year_num": 1,
+        "is_present_year": false
+      },
+      {
+        "id": 2,
+        "start_date": "2026-07-17",
+        "end_date": "2027-07-16",
+        "year_num": 2,
+        "is_present_year": true
+      },
+      {
+        "id": 3,
+        "start_date": "2027-07-17",
+        "end_date": "2028-07-16",
+        "year_num": 3,
+        "is_present_year": false
+      }
+    ]
+  },
+  "GET api/v1/year-intervals/en/contract-nep/": {
+    "status": 200,
+    "body": [
+      {
+        "id": 4,
+        "start_date": "2025-07-17",
+        "end_date": "2026-07-16",
+        "year_num": 1,
+        "is_present_year": false
+      },
+      {
+        "id": 5,
+        "start_date": "2026-07-17",
+        "end_date": "2027-07-16",
+        "year_num": 2,
+        "is_present_year": true
+      },
+      {
+        "id": 6,
+        "start_date": "2027-07-17",
+        "end_date": "2028-07-16",
+        "year_num": 3,
+        "is_present_year": false
+      }
+    ]
+  }
+}

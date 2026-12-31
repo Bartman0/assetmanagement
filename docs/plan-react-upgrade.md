@@ -1,6 +1,6 @@
 # Plan: upgrade the web app to a current React
 
-**Status: plan only, written on 2026-12-31. Nothing is implemented yet.** Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
+**Status: step 0 built (branch `feature/react-upgrade-step0`, 2026-12-31); steps 1–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
 
 ## Summary
 
@@ -127,7 +127,7 @@ Counted in `frontend/react-project/src` on 2026-12-31:
 2. **Bootstrap 5 look. Decided 2026-12-31:** small visual differences are fine (spacing, form controls, focus rings). No restyling to match Bootstrap 4 pixel for pixel; the screenshot review looks for broken layouts, missing elements and unreadable text, not for small changes.
 3. **React Router mode.** Use v7's declarative mode (`<BrowserRouter>`, `<Routes>`), which is the smallest change from v5 (recommended). Data routers and react-router 8 can come later.
 4. **Redux.** Keep `connect()` and the current store pattern (recommended); react-redux 9 still supports both. Moving to Redux Toolkit is a separate project.
-5. **One lockfile.** Keep `package-lock.json` and npm, and delete `yarn.lock` (recommended).
+5. **One lockfile.** Keep `package-lock.json` and npm, and delete `yarn.lock`. Done in step 0, following the recommendation; not separately confirmed.
 6. **Who clicks through.** Automated checks can't judge layout. Each release needs one person to click through the main pages in English and Nepali, using the screenshots from step 0 as the reference.
 
 ## Production layout (decision 1)
@@ -202,6 +202,37 @@ Today `docker-compose.yml` publishes three ports on the default network: Django 
 - **One check script** (`frontend/react-project/scripts/check.sh`) that runs the type check, ESLint, the tests, the build and the browser smoke run.
 
 **Done when:** the check script passes on the current versions and the baseline screenshots are stored.
+
+**Built** (branch `feature/react-upgrade-step0`):
+- **Repairs:**
+  - the three missing packages are in `package.json` and `package-lock.json`, pinned at the installed versions; the lockfile diff only adds lines;
+  - `yarn.lock` is deleted;
+  - the `App.scss` imports are fixed, so the build works on Linux without workarounds;
+  - `App.test.tsx` now tests that the login page shows without a session.
+- **Demo data:** `manage.py seed_demo --not-production` fills an empty database with the API contract test's fixed data: two schemes, plus `contract_super`, `admin_en`, `admin_nep`, `care_en` and `care_nep` with one known password. It refuses a database that has schemes or users.
+- **Page smoke tests** (`src/smoke/`): every route in English and Nepali (44 tests), rendered with API responses recorded from the demo backend (`api-fixtures.json`, no tokens). echarts is a stub there, because jsdom has no canvas.
+- **Browser run** (`e2e/`, Playwright 1.66 in Docker):
+  - **Stack:** compose project `ams-e2e` with Postgres 18, Redis, the backend (migrate, seed_demo) and the web app's development server, as production runs it today. Nothing is published on the host. A production build would hide errors, because `App.tsx` silences `console.error` in production.
+  - **Coverage:** logs in as a scheme admin and opens 23 pages per language, plus 6 interactive parts per language (dropdown, collapse, modal, date picker, tooltip, react-select).
+  - **Clock:** the browser starts at 2025-09-30 09:00 UTC with `page.clock.install`. `setFixedTime` stopped echarts at its first frame, so the charts stayed empty.
+  - **Screenshots:** 58 full-page screenshots go to `e2e/screenshots/` (gitignored). **The baseline is what this run produces at the step 0 commit**; anyone can regenerate it. Two runs in a row gave 58 identical screenshots.
+- **Check script:** `scripts/check.sh` runs the type check, ESLint, jest, the build and the browser run; `--no-browser` skips the browser run, and `--compare <dir>` diffs the screenshots against a saved baseline. About 2 minutes. Result at step 0:
+  - type check: 0 errors;
+  - ESLint: 263 warnings, 0 errors;
+  - jest: 69 tests, 0 failing (was 1 failing);
+  - build: passes (it failed on Linux before);
+  - browser run: 52 passed.
+- **Known problems, recorded and not fixed** (`e2e/tests/known-problems.ts`, `src/smoke/known-problems.ts`). New errors fail the run; entries that stop occurring are reported.
+  - Missing React keys in six places: the sidebar, the tariff card, the cost-visualisation table, the asset table and the use-based tariff form.
+  - `<tr>` directly in `<table>` in the maintenance cost chart.
+  - An array passed to `StyledSelect`, where its propTypes expect an object.
+  - `null` input values in the water test form and in the General Information modal.
+  - Both `value` and `defaultValue` on the supply record input.
+- **Found on the way, not fixed here:**
+  - **The superuser can't log in to the panel.** Web login returns 500 for `contract_super`, because it reads the user's scheme name and a superuser has none. The superuser part of the browser run is skipped with that note.
+  - **`FRONTEND_DOMAIN_URL` is missing from `backend/.env.dev`.** Without it, the scheme detail endpoint returns 500 and every page breaks. The e2e stack sets it.
+  - **Chromium upgrades the host name `web` to HTTPS,** so the e2e stack calls the backend as `ams-web`.
+  - **The pages load Google Fonts from the internet,** so an offline run renders differently.
 
 ### Step 1: build chain (React stays 17)
 

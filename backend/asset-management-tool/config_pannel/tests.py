@@ -160,3 +160,22 @@ class SupplyRecordConstraintMigrationTests(MigrationTestCase):
 		extra.delete()
 		self.migrate(self.after)
 		self.assertTrue(Record.objects.filter(pk=keep.pk).exists())
+
+
+class SeedDemoTests(TestCase):
+    """manage.py seed_demo (docs/plan-react-upgrade.md, step 0)."""
+
+    def test_needs_the_flag_and_an_empty_database(self):
+        from io import StringIO
+
+        from django.core.management import CommandError, call_command
+
+        with self.assertRaises(CommandError):
+            call_command('seed_demo')
+        out = StringIO()
+        call_command('seed_demo', '--not-production', stdout=out)
+        self.assertEqual(WaterScheme.objects.count(), 2)
+        self.assertTrue(Users.objects.filter(username='admin_en', water_scheme__isnull=False).exists())
+        self.assertIn('admin_nep', out.getvalue())
+        with self.assertRaises(CommandError):
+            call_command('seed_demo', '--not-production')

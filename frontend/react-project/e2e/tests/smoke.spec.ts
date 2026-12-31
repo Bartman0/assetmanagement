@@ -1,0 +1,157 @@
+// Browser smoke run (docs/plan-react-upgrade.md, step 0): every page in English and Nepali,
+// the main interactive parts once, a full-page screenshot of each, and no console errors or
+// uncaught exceptions beyond tests/known-problems.ts.
+
+import { KNOWN_BACKEND_PROBLEMS } from './known-problems';
+import { apiLogin, expect, openPage, presetStorage, screenshot, settle, storedLang, test } from './fixtures';
+import { ADMIN, ALL_PAGES, AUTH_PAGES, fillPath, LANGS, SUPERUSER } from './pages';
+
+/** The first sidebar entry in each language (src/i18n/locale/sidebar). */
+const SIDEBAR_HOME = { en: 'Home', nep: 'होम' };
+
+for (const lang of LANGS) {
+    test.describe(`${lang}`, () => {
+        test.use({ lang });
+
+        for (const appPage of ALL_PAGES) {
+            test(`page ${appPage.id}`, async ({ page, errors, adminLogin }, testInfo) => {
+                await presetStorage(page, lang, appPage.auth ? adminLogin : undefined);
+                errors.pageId = appPage.id;
+                const hashPath = fillPath(appPage.path, lang);
+                await openPage(page, hashPath);
+
+                // Still on the page asked for (no redirect to the login or not-found page),
+                // and no error boundary.
+                expect(new URL(page.url()).hash).toBe(`#${hashPath}`);
+                await expect(page.locator('.error-boundary--container')).toHaveCount(0);
+                if (appPage.id !== 'login') {
+                    await expect(page.locator('aside.sidebar')).toBeVisible();
+                }
+                // Every API call uses this page's language in its <lang> segment.
+                const otherLang = lang === 'en' ? 'nep' : 'en';
+                const wrongLang = await page.evaluate(
+                    (other) => performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.includes(`/${other}/`)),
+                    otherLang,
+                );
+                expect(wrongLang, `API calls with /${otherLang}/`).toEqual([]);
+
+                await screenshot(page, lang, appPage.id);
+                errors.check(testInfo);
+            });
+        }
+
+        test('login through the login page', async ({ page, errors }, testInfo) => {
+            await presetStorage(page, lang);
+            errors.pageId = 'login';
+            await openPage(page, '/login');
+            await page.fill('input[name=username]', ADMIN[lang].username);
+            await page.fill('input[name=password]', 'Contract-pass-123');
+            await page.click('form button');
+            await expect(page).toHaveURL(/#\/auth\/home$/);
+            errors.pageId = 'auth-home';
+            await settle(page);
+            await expect(page.locator('header .username')).toHaveText(`Admin ${lang}`);
+            errors.check(testInfo);
+        });
+
+        test('language switch in the header', async ({ page, errors }, testInfo) => {
+            // Start in the other language and switch to this one with the app's own flag button.
+            const from = lang === 'en' ? 'nep' : 'en';
+            await presetStorage(page, from);
+            errors.pageId = 'public-home';
+            await openPage(page, `/scheme/${ADMIN[lang].slug}/home`);
+            const langCalls: string[] = [];
+            page.on('request', (r) => {
+                if (r.url().includes(`/${lang}/`)) langCalls.push(r.url());
+            });
+            await page.locator('header img.header-img').click();
+            await settle(page);
+            expect(await storedLang(page)).toBe(lang);
+            expect(langCalls.length, `API calls with /${lang}/ after switching`).toBeGreaterThan(0);
+            await expect(page.locator('aside.sidebar .list-sidebar li').first()).toHaveText(SIDEBAR_HOME[lang]);
+            errors.check(testInfo);
+        });
+
+        test('interactive parts', async ({ page, errors, adminLogin }, testInfo) => {
+            await presetStorage(page, lang, adminLogin);
+
+            // Errors while a page loads belong to that page; errors after a click to the ui-* part.
+            errors.pageId = 'auth-home';
+            await openPage(page, '/auth/home');
+
+            // Dropdown: the user menu in the header.
+            errors.pageId = 'ui-dropdown';
+            await page.locator('header .auth').click();
+            await expect(page.locator('header .dropdown-menu.show')).toBeVisible();
+            await screenshot(page, lang, 'ui-dropdown');
+            await page.locator('header .auth').click();
+            await expect(page.locator('header .dropdown-menu.show')).toHaveCount(0);
+
+            // UncontrolledCollapse: the Finance group in the sidebar.
+            errors.pageId = 'ui-collapse';
+            await page.locator('aside.sidebar #finance').click();
+            await expect(page.locator('aside.sidebar .menu__collapsable-sub.show').first()).toBeVisible();
+            await page.waitForTimeout(500);
+            await screenshot(page, lang, 'ui-collapse');
+
+            // Modal: edit the general information; date picker inside it.
+            errors.pageId = 'ui-modal';
+            await page.locator('.generalCard', { has: page.locator('.generalCard-header .action') }).first()
+                .locator('.generalCard-header .action').click();
+            const modal = page.locator('.modal.show');
+            await expect(modal).toBeVisible();
+            await page.waitForTimeout(500);
+            await screenshot(page, lang, 'ui-modal');
+
+            errors.pageId = 'ui-datepicker';
+            await modal.locator('.react-datepicker__input-container input').first().click();
+            await expect(page.locator('.react-datepicker')).toBeVisible();
+            await screenshot(page, lang, 'ui-datepicker');
+            await page.keyboard.press('Escape');
+
+            // Tooltip: the print button on the public supply visualization.
+            errors.pageId = 'public-supply-visualization';
+            await openPage(page, `/scheme/${ADMIN[lang].slug}/supply-visualization`);
+            errors.pageId = 'ui-tooltip';
+            await page.locator('#printData').first().hover();
+            await expect(page.locator('.tooltip.show')).toBeVisible();
+            await expect(page.locator('.tooltip.show')).toContainText('Print');
+            await screenshot(page, lang, 'ui-tooltip');
+            await page.mouse.move(0, 0);
+
+            // react-select: the parameter selects on the public quality test results.
+            errors.pageId = 'public-quality-test-results';
+            await openPage(page, `/scheme/${ADMIN[lang].slug}/quality-test-results`);
+            errors.pageId = 'ui-select';
+            const control = page.locator('div[class*="css-"][class*="-control" i]').first();
+            await control.click();
+            const menu = page.locator('div[class*="css-"][class*="-menu" i]').first();
+            await expect(menu).toBeVisible();
+            await screenshot(page, lang, 'ui-select');
+            await menu.locator('div[class*="css-"][class*="-option" i]').first().click();
+            await settle(page);
+
+            errors.check(testInfo);
+        });
+    });
+}
+
+test.describe('superuser', () => {
+    test('pages as the superuser', async ({ page, request, errors }, testInfo) => {
+        const response = await apiLogin(request, SUPERUSER);
+        if (response.status() === 500) {
+            testInfo.annotations.push({ type: 'known problem', description: KNOWN_BACKEND_PROBLEMS.superuserWebLogin });
+            test.skip(true, KNOWN_BACKEND_PROBLEMS.superuserWebLogin);
+        }
+        // If the backend lets the superuser in one day, the panel pages must work for it too.
+        expect(response.status()).toBe(200);
+        await presetStorage(page, 'en', await response.json());
+        for (const appPage of AUTH_PAGES) {
+            errors.pageId = appPage.id;
+            await openPage(page, appPage.path);
+            await expect(page.locator('.error-boundary--container')).toHaveCount(0);
+            await screenshot(page, 'en', `superuser-${appPage.id}`);
+        }
+        errors.check(testInfo);
+    });
+});

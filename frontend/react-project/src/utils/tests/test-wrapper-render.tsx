@@ -1,25 +1,27 @@
 // @ts-nocheck
-import { Suspense } from 'react'
+import React, { Suspense } from 'react'
 import { Provider } from 'react-redux'
 import { Router } from 'react-router-dom'
-import { createMemoryHistory } from 'history'
+import { createMemoryHistory, History } from 'history'
 import { applyMiddleware, createStore } from 'redux';
 import thunk from 'redux-thunk';
+import { render as rtlRender } from '@testing-library/react';
 
-import initialReduxState from '../../store/helper/default-state';
 import rootReducer from '../../store/root-reducer';
 
+/**
+ * Renders ui inside the app's providers: a fresh Redux store and a router.
+ * Pass history (e.g. createHashHistory()) to control or inspect the location.
+ */
 function render(
     ui,
     {
-        initialState = initialReduxState,
         store = createStore(rootReducer, applyMiddleware(thunk)),
+        history = createMemoryHistory() as History,
         ...renderOptions
-    }
+    } = {}
 ) {
     function Wrapper({ children }) {
-        const history = createMemoryHistory();
-
         return (
             <Provider store={store}>
                 <Router history={history}>
@@ -31,7 +33,7 @@ function render(
         )
     }
 
-    return rtlRender(ui, {wrapper: Wrapper, ...renderOptions})
+    return { ...rtlRender(ui, { wrapper: Wrapper, ...renderOptions }), store, history }
 }
 
 export * from '@testing-library/react'
