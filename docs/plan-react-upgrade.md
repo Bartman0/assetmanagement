@@ -1,0 +1,360 @@
+# Plan: upgrade the web app to a current React
+
+**Status: plan only, written on 2026-12-31. Nothing is implemented yet.** Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
+
+## Summary
+
+- Today the web app uses React 17.0 from 2020, built with Create React App 4 (webpack 4), TypeScript 4.5 and node-sass 4.14. node-sass only works on Node 14 or older; the Dockerfile uses Node 13. Most libraries are three to six major versions behind.
+- The target is React 19.3 built with Vite, TypeScript 6.0, Sass 1.x and Node 26 LTS, with every library at a version that supports React 19.
+- **React 19 forces Bootstrap 5.** The app's UI kit, reactstrap 8, crashes under React 19 (it uses `findDOMNode`, which React 19 removed). reactstrap 9 works, but is built for Bootstrap 5. See *What was checked*.
+- The work is split into eight steps. Each one is a separate branch and release, and the app works after each step. Every step after step 0 has to keep the step 0 checks green.
+- The largest steps are the build chain (step 1), React Router 5 → 7 (step 3) and Bootstrap 4 → 5 (step 5).
+- **Not in scope:** rewriting Redux to Redux Toolkit, replacing Formik, or a redesign.
+
+## What exists now
+
+Counted in `frontend/react-project/src` on 2026-12-31:
+
+- **Code size:** 347 TypeScript files and 54 SCSS files.
+- **Entry point:** `src/index.tsx` uses `ReactDOM.render`. That still works in React 18 (with a warning), but React 19 removed it.
+- **Components:**
+  - 3 class components, among them `ErrorBoundary`.
+  - `defaultProps` on 2 function components (`StyledSelect`, `CreatableSelect`).
+  - `propTypes` in 2 files.
+  - No string refs, no `findDOMNode`, and no legacy lifecycles in the app's own code.
+- **Redux:**
+  - `connect()` in 94 files and `useSelector`/`useDispatch` in 22.
+  - The store, reducers and thunks follow one pattern (`initDefaultAction`, `actionNames`).
+- **React Router 5:**
+  - Route config in `src/routes/routes.ts`, plus a `PrivateRoute`.
+  - Router APIs appear in 18 files: `Switch`/`Redirect`, `useHistory`, `withRouter`, `RouteComponentProps`, `Link`, `NavLink`, `useLocation`.
+  - `PrivateRoute` doesn't pass route parameters, which is why phase 7 of the MQTT plan used `?device=` and not `/:deviceId`.
+- **reactstrap 8 on Bootstrap 4:**
+  - Imported in 35 files: Table, Nav, NavItem, NavLink, TabContent, TabPane, Row, Col, UncontrolledCollapse, UncontrolledTooltip, Modal, Dropdown, Button and Alert.
+  - Bootstrap 4 classes that change in Bootstrap 5:
+
+    | Class | Hits | Files |
+    |---|---|---|
+    | `ml-`/`mr-`/`pl-`/`pr-` | 236 | 46 |
+    | `text-left`/`text-right` | 67 | 37 |
+    | `form-group` | 170 | 37 |
+    | `custom-select`/`custom-control`/… | 19 | 5 |
+    | `form-row` | 2 | 2 |
+    | `sr-only` | 1 | 1 |
+    | `font-weight-` | 2 | 1 |
+
+  - 18 SCSS files use Bootstrap variables or mixins, and `App.scss` imports Bootstrap's SCSS with `~bootstrap/...`.
+- **Other libraries in use:**
+
+  | Library | Files |
+  |---|---|
+  | i18next | 123 |
+  | yup | 31 |
+  | formik | 26 |
+  | simple-react-lightbox | 4 |
+  | react-select | 2 |
+  | echarts | 2 |
+  | axios | 2 |
+  | react-datepicker | 1 |
+  | react-toastify | 1 |
+  | react-helmet | 1 |
+  | react-to-print | 1 |
+
+  - `hoist-non-react-statics` is installed but not used.
+- **Environment:** `REACT_APP_API_ENDPOINT` and `REACT_APP_ENDPOINT` from `.env`, read through `env-cmd`. There are no `require()` calls and no `ReactComponent` SVG imports, which are the two usual problems when leaving Create React App.
+- **Known defects before any upgrade:**
+  - `react-helmet`, `react-to-print` and `simple-react-lightbox` are used but missing from `package.json` and the lockfiles.
+  - `App.scss` imports `customCheckbox` and `customRadio` with the wrong case, which fails on Linux.
+  - `App.test.tsx` fails (`rtlRender is not defined`).
+  - There are two lockfiles: `package-lock.json` is current and `yarn.lock` is stale.
+- **Tests:** only the four test suites from MQTT phase 7. Nothing covers the other pages.
+- **Production:** `docker-compose.yml` runs the frontend container with `npm start`, the development server, on `node:13.12.0-alpine`. No optimised build is served.
+
+## What was checked (2026-12-31)
+
+- **Current versions** come from the npm registry: see the *Target versions* table.
+- **reactstrap under React 19:**
+  - I rendered the components the app uses in a throwaway container, with jsdom.
+  - **reactstrap 8.10.1 on React 19.3:** Modal, Alert and UncontrolledCollapse crash with `findDOMNode is not a function`. Dropdown, Nav, Tabs and Table work.
+  - **reactstrap 9.2.3 on React 19.3:** all of them work.
+  - **UncontrolledTooltip:** it failed in every combination, React 18 included, so that's a limit of the test, not of React. Check it in a browser.
+- **Sass:**
+  - Sass 2.3 can't compile Bootstrap 4.6 or 5.3: Bootstrap's own SCSS fails with "Undefined operation". Sass 1.109 compiles both.
+  - So the plan uses Sass 1.x until Bootstrap supports Sass 2.
+- **Node:** Node 26 is the current LTS ("Lithium", 26.15). Node 24 is the previous one.
+- **TypeScript:**
+  - TypeScript 7.1 is the latest, but typescript-eslint 8 supports TypeScript up to 6.0. The plan uses 6.0.
+  - TypeScript 6 deprecates `target: es5`, `baseUrl` and `moduleResolution: node`, which `tsconfig.json` uses now.
+- **React Router:**
+  - react-router 8 needs React 19.2.7 or later and Node 22.22 or later.
+  - react-router-dom 7 works with React 18 and 19, so it can come before React 19.
+- **react-leaflet:** 3.x is for React 17, 4.x for React 18 and 5.x for React 19.
+  - Phase 7 pinned 3.1.0 only because webpack 4 can't parse newer code, so that pin goes away with step 1.
+- **simple-react-lightbox:** it only accepts React 17 and has not changed since 2022, so it needs a replacement.
+
+## Target versions
+
+| Package | Now | Target | Step |
+|---|---|---|---|
+| Node (Docker and development) | 13 / 14 | 26 LTS | 1 |
+| react-scripts (Create React App) | 4.0.2 | removed; Vite 8 + @vitejs/plugin-react 6 | 1 |
+| node-sass | 4.14.1 | removed; sass 1.109 (not 2.x) | 1 |
+| typescript | 4.5 | 6.0 (not 7 until typescript-eslint supports it) | 1 |
+| Jest (via react-scripts) | 26 | Vitest 5 + jsdom | 1 |
+| ESLint (eslint-config-react-app) | 7 | ESLint 10 flat config, typescript-eslint 8, eslint-plugin-react-hooks 7 | 1 |
+| env-cmd, chalk, progress-bar-webpack-plugin, webpack-bundle-analyzer, web-vitals, hoist-non-react-statics | various | removed | 1 |
+| react, react-dom, @types/react(-dom) | 17.0 / types 16 | 18.3, then 19.3 | 2, 6 |
+| @testing-library/react | 11 | 16 (+ @testing-library/dom 10) | 2 |
+| react-redux / redux / redux-thunk | 7 / 4 / 2 | 9 / 5 / 3 | 2 |
+| react-i18next / i18next | 11 / 19 | 18 / 27 | 2 |
+| react-leaflet / @react-leaflet/core | 3.1.0 / 1.0.2 | 4 / 2, then 5 / 3 | 2, 6 |
+| react-router-dom | 5.2 | 7.18 | 3 |
+| axios | 0.21 | 1.23 | 4 |
+| react-toastify | 6 | 11 | 4 |
+| react-select (+ @types/react-select) | 4 | 5 (has its own types) | 4 |
+| react-datepicker | 3.3 | 9 | 4 |
+| react-to-print | 2 | 3 | 4 |
+| react-helmet | 6 | react-helmet-async 3 | 4 |
+| simple-react-lightbox | 3.6.9-0 | yet-another-react-lightbox 3 | 4 |
+| yup | 0.32 | 1.7 | 4 |
+| echarts | 5 | 6 | 4 |
+| formik, classnames, leaflet | 2.4 / 2.3 / 1.9 | stay | none |
+| bootstrap / reactstrap | 4.5 / 8.7 | 5.3 / 9.2 | 5 |
+
+## Decisions to make
+
+1. **How production serves the app. Decided 2026-12-31:** an nginx container, which is also the only way in from outside. All other traffic stays on Docker's own internal networks, and only the ports that are really needed are published. See *Production layout*.
+2. **Bootstrap 5 look. Decided 2026-12-31:** small visual differences are fine (spacing, form controls, focus rings). No restyling to match Bootstrap 4 pixel for pixel; the screenshot review looks for broken layouts, missing elements and unreadable text, not for small changes.
+3. **React Router mode.** Use v7's declarative mode (`<BrowserRouter>`, `<Routes>`), which is the smallest change from v5 (recommended). Data routers and react-router 8 can come later.
+4. **Redux.** Keep `connect()` and the current store pattern (recommended); react-redux 9 still supports both. Moving to Redux Toolkit is a separate project.
+5. **One lockfile.** Keep `package-lock.json` and npm, and delete `yarn.lock` (recommended).
+6. **Who clicks through.** Automated checks can't judge layout. Each release needs one person to click through the main pages in English and Nepali, using the screenshots from step 0 as the reference.
+
+## Production layout (decision 1)
+
+Today `docker-compose.yml` publishes three ports on the default network: Django on 8000, the web app's development server on 3000, and the test broker on 8883 (`sim` profile only). Every container can reach every other one, including the database.
+
+### Containers and networks
+
+| Service | Networks | Published ports | Needs the internet for |
+|---|---|---|---|
+| `nginx` (new; replaces `frontend`) | `edge`, `app` | **80** and **443**, nothing else | nothing |
+| `web` (Django) | `app`, `data` | none (was 8000) | Firebase pushes |
+| `celery` | `app`, `data` | none | Firebase pushes |
+| `mqtt-ingest` | `app`, `data` | none | Practica's broker (outgoing only) |
+| `db` (Postgres) | `data` | none | nothing |
+| `redis` | `data` | none | nothing |
+
+- **`edge`:** an ordinary bridge network that only nginx uses. Requests from outside arrive here and nowhere else.
+- **`app`:** a bridge network for the services that nginx forwards to, or that need outgoing connections (Firebase, Practica's broker). It has no published ports, so nothing outside can open a connection to `web`, `celery` or `mqtt-ingest`.
+- **`data`:** `internal: true`. Postgres and Redis can't reach the internet and can't be reached from it. Only `web`, `celery` and `mqtt-ingest` are on it, and nginx is not.
+
+### What nginx does
+
+| Path | Goes to |
+|---|---|
+| `/` | The built web app (`dist/` copied into the image). Unknown paths return `index.html`, so reloading `/auth/taps` works. |
+| `/api/` | `web:8000`, used by the web app and the Android app |
+| `/admin/` | `web:8000` |
+| `/static/` | Django's `collectstatic` output (admin and API-docs assets), from a read-only shared volume |
+| `/media/` | Uploaded photos, from a read-only shared volume. Django only serves these itself while `DEBUG` is on (`static(settings.MEDIA_URL, …)` in `urls.py`). |
+
+- **Port 443:** HTTPS. Where the certificate comes from (Let's Encrypt or supplied) depends on the server; decide that when deploying.
+- **Port 80:**
+  - It redirects the web app to HTTPS.
+  - It keeps serving `/api/` over plain HTTP for now. The Android app calls `http://<host>/api/v1/`, and redirecting would break the installed apps: POST requests don't survive a redirect, and cleartext would still be needed for the first request.
+  - Switch `/api/` on port 80 to a redirect once an Android release uses HTTPS and older versions are no longer in use.
+- **Security headers and limits:** `client_max_body_size` matching the photo uploads, `X-Forwarded-For`/`X-Forwarded-Proto` towards Django, and long caching for the hashed files in `dist/assets/` but none for `index.html`.
+
+### Consequences for the apps
+
+- **The API address is no longer needed at build time.** The web app and the API are served from the same address, so the web app calls the relative `/api/v1/`. `REACT_APP_API_ENDPOINT` goes away, and one image works for every environment. This removes the build-time address problem that the first version of this plan had.
+- **Django settings:**
+  - `CORS_ALLOW_ALL_ORIGINS` can go: same origin for the web app, and the Android app doesn't use CORS.
+  - `ALLOWED_HOSTS = ['*']` becomes the real host name(s).
+  - Add `SECURE_PROXY_SSL_HEADER` and `CSRF_TRUSTED_ORIGINS` for HTTPS behind the proxy.
+- **Gunicorn:** Django still runs `runserver`. Running it on gunicorn behind nginx is already an open item in `plan-python-django-upgrade.md`. nginx works with either, but production should do both.
+
+### Development
+
+- `docker-compose.yml` gets the production layout above.
+- The development extras move to `compose.dev.yml`, used with `docker compose -f docker-compose.yml -f compose.dev.yml up`:
+  - bind mounts of the source;
+  - `runserver`;
+  - the Vite development server with hot reload;
+  - published ports bound to `127.0.0.1` only (Vite 5173, Django 8000, and in the `sim` profile the test broker on 8883), so they aren't reachable from the network.
+- The test broker's certificate is made for `localhost`, so tools on the developer's own machine keep working.
+
+## Steps
+
+### Step 0: safety net (no upgrades)
+
+- **Repair the project:**
+  - Add the three missing packages at the versions now installed (react-helmet 6.1.0, react-to-print 2.14.7, simple-react-lightbox 3.6.9-0).
+  - Fix the case of the `customCheckbox`/`customRadio` imports.
+  - Fix `App.test.tsx`.
+  - Delete `yarn.lock` (decision 5).
+- **Page smoke tests:** a test that renders every route (`/auth/...` and `/scheme/:scheme/...`) in English and Nepali with a mocked API. It fails on a crash or a console error.
+- **Browser smoke run with screenshots:**
+  - Playwright in Docker (`mcr.microsoft.com/playwright`), against the backend from `docker compose` with seeded demo data.
+  - It logs in as a scheme admin, opens every page in both languages, opens the main dialogs (a modal, a collapse, a tooltip, a dropdown, a date picker, a select), and fails on console errors.
+  - It saves screenshots as the visual baseline. This is the main guard for steps 1–7, because the agents doing the work can't see the screen.
+- **One check script** (`frontend/react-project/scripts/check.sh`) that runs the type check, ESLint, the tests, the build and the browser smoke run.
+
+**Done when:** the check script passes on the current versions and the baseline screenshots are stored.
+
+### Step 1: build chain (React stays 17)
+
+- **Create React App 4 → Vite 8:**
+  - Move `public/index.html` to the project root and drop `%PUBLIC_URL%`.
+  - Keep the `.env` variable names with `envPrefix: 'REACT_APP_'`, read through `import.meta.env` (2 places).
+  - Map the `src` base path for imports with `vite-tsconfig-paths`.
+  - The `start`/`build`/`test` scripts become `vite`, `vite build` and `vitest`.
+- **node-sass → sass 1.109:**
+  - Replace `~bootstrap/...` and `~react-toastify/...` with plain package paths.
+  - Silence Sass's `@import` deprecation warnings for dependencies (`quietDeps`) until Bootstrap moves to `@use`.
+- **Jest → Vitest 5 with jsdom:** the phase 7 tests and the step 0 smoke tests move over, with `jest.fn` becoming `vi.fn`. Testing Library stays at the last versions for React 17 (@testing-library/react 12).
+- **ESLint 10:**
+  - A flat config with typescript-eslint 8 and eslint-plugin-react-hooks 7, close to the old `react-app` rules.
+  - The warning count will change; the bar is no errors and no new warnings in changed code.
+- **TypeScript 6.0:**
+  - `tsconfig.json` gets `target: ES2022`, `moduleResolution: bundler`, `jsx: react-jsx`, `types: ["vite/client"]`, and `paths` instead of `baseUrl`.
+  - Fix the type errors that the newer compiler finds.
+- **Node 26 LTS and the production layout:**
+  - A multi-stage Dockerfile: build with `node:26-alpine`, then copy `dist/` into an `nginx` image with the configuration from *Production layout*.
+  - Rework `docker-compose.yml` into the three networks, publish only 80 and 443 on nginx, and move the development extras to `compose.dev.yml`.
+  - The web app calls the relative `/api/v1/`; Django gets the proxy-related settings.
+  - This part doesn't depend on React and can ship before the rest of step 1 if needed. It then serves the Create React App build until Vite replaces it.
+- **Dependencies:**
+  - Remove `react-scripts`, `env-cmd`, `chalk`, `progress-bar-webpack-plugin`, `webpack-bundle-analyzer`, `web-vitals` and `hoist-non-react-statics`.
+  - Lift the react-leaflet 3.1.0 / core 1.0.2 pin to the last 3.x, because Vite parses the newer code.
+  - Keep the @types/leaflet 1.9.13 pin only if TypeScript 6 still needs it.
+
+**Done when:**
+- the check script passes and the screenshots match the baseline;
+- the nginx image serves the app, and reloading a deep link such as `/auth/taps` works;
+- the Android app works against `http://<host>/api/v1/` through nginx;
+- from another machine, only ports 80 and 443 answer (checked with a port scan);
+- from inside the nginx container, `db:5432` and `redis:6379` can't be reached.
+
+### Step 2: React 18
+
+- **React itself:**
+  - react, react-dom and their types go to 18.3. `index.tsx` moves to `createRoot`.
+  - Fix the type errors from @types/react 18 (mainly `React.FC` no longer adding `children`; 5 files).
+- **Libraries that need React 18:**
+  - react-redux 9, redux 5 and redux-thunk 3: thunk becomes a named import, and `createStore` is deprecated, so use `legacy_createStore` for now.
+  - @testing-library/react 16.
+  - react-leaflet 4.
+  - react-i18next 18 with i18next 27: read the changelogs; the `t` calls in 123 files are expected to stay unchanged.
+- **Automatic batching:**
+  - React 18 batches state updates everywhere. Check forms that read state right after setting it.
+  - Run the smoke tests once with `<StrictMode>` switched on to find effects that run twice by mistake. Keep it on if the fixes are small.
+
+**Done when:** the check script passes and the screenshots match.
+
+### Step 3: React Router 5 → 7
+
+- **Route config:**
+  - Rewrite `routes.ts` and the router setup with `<BrowserRouter>` and `<Routes>`.
+  - `PrivateRoute` becomes a layout route that checks the login and renders `<Outlet>`.
+  - Route parameters then reach the pages, so the Taps detail can move to `/auth/taps/:deviceId`. Keep `?device=` working as a redirect.
+- **Code changes in the 18 files:**
+  - `Switch` → `Routes`, `Redirect` → `Navigate`, `component=` → `element=`, and drop `exact`.
+  - `useHistory` → `useNavigate`.
+  - `withRouter` and `RouteComponentProps` → hooks, or a small `withRouter` helper for the class components.
+- **URLs:** every URL stays the same, so bookmarks and the links in notifications keep working. The smoke run visits each one.
+
+**Done when:** the check script passes and every old URL still opens the same page.
+
+### Step 4: other libraries (on React 18)
+
+One commit per library, each with its own check-script run:
+
+- **axios 1.x:** fixes security issues; the request and error types change in `api-request.ts`.
+- **react-toastify 11:** the CSS import path changes; check the toast options used.
+- **react-select 5:** uses emotion and ships its own types, so remove `@types/react-select` and check the custom styles in `StyledSelect` and `CreatableSelect`.
+- **react-datepicker 9:** uses date-fns 4. Recheck that picked dates stay UTC days (`getTodayUTC`, `formatDate`), with a test around midnight in a non-UTC browser time zone.
+- **react-to-print 3:** `content={() => ref.current}` becomes `contentRef={ref}`.
+- **react-helmet → react-helmet-async:** wrap the app in `<HelmetProvider>`.
+- **simple-react-lightbox → yet-another-react-lightbox** (4 files).
+- **yup 1.x** (31 files): `.nullable()`, `.optional()`, `mixed()` and transforms changed. Add a form test per schema that changes behaviour; the server still validates everything.
+- **echarts 6:** check `GeneralChart` and the chart options. Also make `GeneralChart` dispose its chart and follow the window size, which it doesn't do now.
+
+**Done when:** the check script passes and the screenshots match.
+
+### Step 5: Bootstrap 4 → 5 and reactstrap 8 → 9
+
+- **Why this step is needed:** React 19 needs reactstrap 9, and reactstrap 9 needs Bootstrap 5 (see *What was checked*).
+- **Versions:** bootstrap 5.3 and reactstrap 9.2.
+- **Classes** (a codemod for the mechanical part, then review):
+
+  | Bootstrap 4 | Bootstrap 5 | Hits (files) |
+  |---|---|---|
+  | `ml-`/`mr-`/`pl-`/`pr-` | `ms-`/`me-`/`ps-`/`pe-` | 236 (46) |
+  | `text-left`/`text-right` | `text-start`/`text-end` | 67 (37) |
+  | `form-group` (removed) | `mb-3` | 170 (37) |
+  | `custom-select`/`custom-control`/… | `form-select`, `form-check`, `form-switch` | 19 (5) |
+  | `sr-only` | `visually-hidden` | 1 |
+  | `font-weight-` | `fw-` | 2 |
+  | `form-row` | `row g-2` | 2 |
+
+- **SCSS:**
+  - The 18 files that use Bootstrap variables and mixins need checking; some are renamed in Bootstrap 5.
+  - The custom checkbox and radio styles need redoing for `form-check`.
+- **reactstrap 9 API changes** for the components used: Modal, Collapse, Tooltip, Dropdown, Alert, Nav/Tabs and Grid. Read the reactstrap 9 migration notes.
+- **Colour-blind check:**
+  - Bootstrap's `success` (green) and `danger` (red) colours become more prominent in Bootstrap 5.
+  - Wherever the app uses them as the only signal (alerts, buttons, badges), add text or an icon, as the Taps pages do.
+
+**Done when:** the check script passes and the screenshot review finds no broken layouts, missing elements or unreadable text. Small visual differences are accepted (decision 2).
+
+### Step 6: React 19
+
+- **Versions:** react, react-dom and their types go to 19.3.
+- **APIs that React 19 removed or changed:**
+  - `propTypes` is ignored, so remove it (2 files).
+  - `defaultProps` on function components is ignored, so use default parameters in `StyledSelect` and `CreatableSelect`.
+  - The global `JSX` namespace → `React.JSX` (1 place).
+  - `useRef()` needs an argument.
+  - `ReactDOM.render` was already replaced in step 2, and `findDOMNode` disappears with reactstrap 9 in step 5.
+- **react-leaflet 5.**
+- **Formik, react-select, react-datepicker and react-toastify:** confirm under React 19 with the smoke tests and the browser run.
+- **`<StrictMode>`:** on.
+- **Router:** react-router-dom 7 works with React 19; react-router 8 is a later, optional step.
+
+**Done when:** the check script passes, the screenshots match step 5, and a person has clicked through the main pages in English and Nepali (decision 6).
+
+### Step 7: tidy-up
+
+- Remove the last pins and workarounds, e.g. `@types/leaflet` if TypeScript allows a newer one.
+- Fix the ESLint warnings in the files touched by steps 1–6.
+- Update the README with how to run, test and build the app.
+
+**Done when:** the check script passes with no pins left that lack a comment saying why.
+
+## Order and size
+
+| Step | Size | Depends on |
+|---|---|---|
+| 0 Safety net | medium | none |
+| 1 Build chain | large | 0 |
+| 2 React 18 | medium | 1 |
+| 3 React Router 7 | medium | 2 |
+| 4 Libraries | medium | 2 |
+| 5 Bootstrap 5 | large | 2 (not 4) |
+| 6 React 19 | medium | 3, 4, 5 |
+| 7 Tidy-up | small | 1–6 |
+
+- Steps 3, 4 and 5 are independent of each other and can run in parallel branches, but merge them one at a time.
+- Steps 1 and 5 carry the most risk: step 1 because the whole toolchain changes at once, step 5 because the look changes.
+
+## Risks
+
+- **Nobody sees the screen during automated work.** The Playwright screenshots catch crashes and large layout breaks, not subtle ones. A person still has to click through each release (decision 6).
+- **Production layout changes** (decision 1). Closing port 8000 breaks every client that still calls Django directly on that port, including any Android build configured with `:8000`. Check the access logs for requests on 8000 first. Test the whole setup on the test server before switching production.
+- **Bootstrap 5 changes the look:** spacing, form controls and focus outlines. Small differences are accepted (decision 2); the screenshot review is there to catch real breakage.
+- **yup 1 can accept or reject different input**, so forms behave differently. The server validates everything, so the risk is confusing messages, not bad data. Add form tests.
+- **Date picker and UTC:** react-datepicker 9 and date-fns 4 work in the browser's time zone. Keep the UTC conversion in `date-converter.ts` and test it around midnight.
+- **Tooltip:** the reactstrap 9 Tooltip could not be tested in jsdom. Check it in the browser run.
+- **Unused or half-used code:** 347 files with few tests. Expect pages that were already broken to show up in the step 0 smoke run; fix those or record them before upgrading, so they aren't blamed on the upgrade.
