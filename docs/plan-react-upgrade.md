@@ -1,6 +1,6 @@
 # Plan: upgrade the web app to a current React
 
-**Status: steps 0–6 built (branches `feature/react-upgrade-step0` to `-step6`, 2026-12-31 and 2027-01-01); step 6 still needs the click-through in English and Nepali (decision 6); step 7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
+**Status: steps 0–7 built (branches `feature/react-upgrade-step0` to `-step7`, 2026-12-31 and 2027-01-01); the React 19 release (steps 6–7) still needs the click-through in English and Nepali (decision 6).** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
 
 ## Summary
 
@@ -626,6 +626,36 @@ One commit per library, each with its own check-script run:
 - Update the README with how to run, test and build the app.
 
 **Done when:** the check script passes with no pins left that lack a comment saying why.
+
+**Built** (branch `feature/react-upgrade-step7`):
+- **Packages:**
+  - Removed: `@types/react-select` (react-select 5 has its own types), `@testing-library/user-event` (not used) and the direct `@react-leaflet/core` (react-leaflet 5 brings it, and the separate entry caused step 6's npm resolver trouble).
+  - Updated within their ranges: classnames 2.5.1 and react-i18next 18.0.6.
+  - `@types/leaflet` is at its latest version (1.9.23), so it's no longer held back.
+  - `npm outdated` now lists only react-router (8 is optional), Sass and TypeScript.
+- **Pins and workarounds that stay,** each with its reason in the web app's `README.md` ("Pinned versions and workarounds"):
+  - TypeScript `~6.0`, because typescript-eslint 8.79 supports TypeScript up to 6.0.
+  - Sass 1.x: Sass 2.3 still can't compile Bootstrap 5.3.9's own SCSS (checked again). The Sass warnings silenced in `vite.config.mts` stay with it.
+  - The react-popper override and the header menu's `inNavbar` (step 6), until reactstrap has a release without react-popper 2.3.
+  - React Router 7 (decision 3), Redux's `legacy_createStore` (decision 4), and Playwright 1.66.1 in both `e2e/package.json` and `e2e/compose.yml` (now with a comment: the image carries the browsers for that version).
+- **ESLint:** 0 warnings in the files that steps 1–6 touched, down from 142, and 99 in the whole app, down from 243. The other 99 are in files the upgrade didn't touch.
+  - All 82 unused-variable warnings fixed: unused imports, variables and state removed, including a `basicAuth` object with a leftover OAuth client id and secret that nothing used.
+  - 17 forms used `Object.values(...).map()` only to show a toast per server error: now `forEach`. The same in `api-request.ts`'s file upload, where a debug loop logged the whole request once per file; that loop is gone.
+  - Hook dependencies: effects call the action creators from `connect()` (all object-form `mapDispatchToProps`, so they don't change) and `dispatch` directly, with those in the dependency lists. No effect runs more often than before, with two deliberate exceptions:
+    - the issue and maintenance log form reloads its component list when the language changes, as the other pages do;
+    - the log list rebuilds its date column label when the language changes.
+  - The cash book pages compute the period's start and end day while rendering, instead of copying them into state in an effect that ran after every render (and logged them). The three forms that copied `initialData` now use functional state updates.
+  - `Dashboard.tsx` keeps its dependency list on purpose (step 2) and now says why; listing `getSchemeDetails`, a new function on every render, would run it after every render.
+  - Also changed, though not touched by steps 1–6: the public cash book tables, the same dependency change as the configuration ones.
+- **README** (`frontend/react-project/README.md`): what the app is, how to run, test and build it, and the pinned versions.
+- **Checked:**
+  - `check.sh --compare e2e/baseline-step5`:
+    - type check: 0 errors;
+    - ESLint: 0 errors, 99 warnings;
+    - Vitest: 100 tests passing, and 8 of 8 smoke known problems;
+    - build: passes;
+    - browser run: 55 passed, 9 of 9 known problems, and 63 of 63 screenshots the same as step 5.
+  - `npm ci` accepts the changed lockfile, which the production image needs.
 
 ## Order and size
 
