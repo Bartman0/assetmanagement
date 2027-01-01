@@ -1,5 +1,4 @@
 import React, { CSSProperties, useRef } from "react";
-import PropTypes from "prop-types";
 import { components, InputActionMeta, OnChangeValue } from "react-select";
 import { convertEngToNepNumber, getTextByLanguage } from "i18n/i18n";
 import Select from "react-select/creatable";
@@ -302,22 +301,39 @@ interface OnInputType {
   actionMeta?: InputActionMeta;
 }
 
+// Same array every render, as defaultProps gave (some callers pass options undefined).
+const NO_OPTIONS: OptionType[] = [];
+
 interface Props {
+  /** touched if select is dirty */
   touched?: boolean;
+  /** on blur action */
   onBlur?: (name: string, active: boolean) => any;
+  /** select placeholder */
   placeholder?: string;
+  /** select id */
   id?: string;
+  /** select name for form */
   name: string;
+  /** enable/disable search */
   isSearchable?: boolean;
+  /** enable/disable data loading animation */
   isLoading?: boolean;
+  /** enable/disable select */
   isDisabled?: boolean;
-  options: OptionType[];
+  /** options list */
+  options?: OptionType[];
+  /** on select change action */
   onChange: ({ name, value }: OnChangeType) => void;
   onInputChange?: ({ newValue, actionMeta }: OnInputType) => void;
+  /** value for select */
   value: OnChangeValue<OptionType, IsMulti>;
+  /** enable/disable multi select */
   multi?: IsMulti;
   multiCheckbox?: IsMulti;
+  /** enable/disable autofocus */
   autoFocus?: boolean | undefined;
+  /** custom classname */
   className?: string;
   searchModule?: boolean;
   filterModule?: boolean;
@@ -327,21 +343,21 @@ interface Props {
 }
 function StyledSelect(props: Props) {
   const {
-    touched,
+    touched = false,
     onBlur,
     placeholder,
     id,
     name,
-    isSearchable,
-    isLoading,
-    isDisabled,
-    options,
+    isSearchable = true,
+    isLoading = false,
+    isDisabled = false,
+    options = NO_OPTIONS,
     onChange,
     onInputChange,
     value,
-    multi,
+    multi = false,
     multiCheckbox,
-    autoFocus,
+    autoFocus = false,
     className,
     searchModule,
     filterModule,
@@ -399,46 +415,5 @@ function StyledSelect(props: Props) {
     />
   );
 }
-
-StyledSelect.propTypes = {
-  /** touched if select is dirty */
-  touched: PropTypes.bool,
-  /** on blur action */
-  onBlur: PropTypes.func,
-  /** select placeholder */
-  placeholder: PropTypes.string,
-  /** select id */
-  id: PropTypes.string,
-  /** select name for form */
-  name: PropTypes.string,
-  /** enable/disable search */
-  isSearchable: PropTypes.bool,
-  /** enable/disable data loading animation */
-  isLoading: PropTypes.bool,
-  /** enable/disable select */
-  isDisabled: PropTypes.bool,
-  /** options list */
-  options: PropTypes.array.isRequired,
-  /** on select change action */
-  onChange: PropTypes.func,
-  /** value for select */
-  value: PropTypes.object || PropTypes.any,
-  /** enable/disable multi select */
-  multi: PropTypes.bool,
-  /** enable/disable autofocus */
-  autoFocus: PropTypes.bool,
-  /** custom classname */
-  className: PropTypes.string,
-};
-
-StyledSelect.defaultProps = {
-  touched: false,
-  isSearchable: true,
-  isLoading: false,
-  isDisabled: false,
-  options: [],
-  multi: false,
-  autoFocus: false,
-};
 
 export default StyledSelect;

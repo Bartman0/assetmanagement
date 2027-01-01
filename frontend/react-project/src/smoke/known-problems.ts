@@ -13,8 +13,9 @@ export interface KnownProblem {
   reason: string;
 }
 
+// React 19: "... Check the render method of `Transition`.  It was passed a child from Sidebar."
 const missingKey = (component: string) =>
-  new RegExp(`unique "key" prop[\\s\\S]*render method of \`${component}\``);
+  new RegExp(`unique "key" prop[\\s\\S]*(render method of \`${component}\`|passed a child from ${component}\\b)`);
 
 export const KNOWN_PROBLEMS: KnownProblem[] = [
   {
@@ -32,7 +33,7 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
   {
     id: "home-maintenance-tr-in-table",
     routes: ["/scheme/:scheme/home"],
-    match: /validateDOMNesting[\s\S]*<tr>[\s\S]*MaintainanceCostChart/,
+    match: /^(?=[\s\S]*cannot be a child of)(?=[\s\S]*<tr>)(?=[\s\S]*MaintainanceCostChart)/,
     reason: "MaintainanceCostChart.tsx puts <tr> directly in <table> without <tbody>.",
   },
   {
@@ -54,12 +55,6 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     reason: "The use-based tariff form (UseBased/Form.tsx) renders its FieldArray rows without keys.",
   },
   {
-    id: "quality-results-select-value-array",
-    routes: ["/scheme/:scheme/quality-test-results"],
-    match: /Invalid prop `value` of type `array` supplied to `StyledSelect`, expected `object`/,
-    reason: "The quality test result charts pass an array as value to the single StyledSelect (propTypes says object).",
-  },
-  {
     id: "water-test-form-null-value",
     routes: ["/auth/water-quality-test"],
     match: /`value` prop on `input` should not be null/,
@@ -70,21 +65,6 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     routes: ["/auth/water-supply-record"],
     match: /contains an input of type \w+ with both value and defaultValue props/,
     reason: "The water supply record form sets both value and defaultValue on the total supply input.",
-  },
-  // New with React 18.3 (step 2): deprecation warnings for existing code, not new defects.
-  // New with reactstrap 9 (step 5).
-  {
-    id: "reactstrap-tooltip-transition",
-    routes: "*",
-    match: /The prop `(transition\.timeout` is marked as required in `PopperContent|timeout` is marked as required in `Fade)`/,
-    reason: "reactstrap 9.2.3 bug: PopperContent copies Fade.defaultProps, which Fade (now a function component) no longer has, and Tooltip can't pass a transition (warned by PopperContent, and by Fade when the tooltip opens). Only effect: tooltips show without their fade. React 19 (step 6) no longer checks propTypes.",
-  },
-
-  {
-    id: "styled-select-default-props",
-    routes: "*",
-    match: /Support for defaultProps will be removed from function components[^\n]*\n\s*at StyledSelect /,
-    reason: "React 18.3 deprecates defaultProps on function components; StyledSelect.tsx and CreatableSelect.tsx (both functions named StyledSelect) use them. Move them to default parameters by step 6 (React 19 ignores them); careful, propTypes marks options as required and the default [] hides undefined options today.",
   },
 ];
 

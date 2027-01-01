@@ -64,7 +64,7 @@ export const WarnToast = (message: any) => (
     )
 )
 
-function initToastContent(message: string, type: string, icon: JSX.Element) {
+function initToastContent(message: string, type: string, icon: React.JSX.Element) {
     toast(
         <div className={`toast toast--${type}`}>
             <div className="d-flex">{icon}</div>

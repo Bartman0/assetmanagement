@@ -17,10 +17,11 @@ export interface KnownProblem {
     reason: string;
 }
 
-// React warnings look like 'Warning: Each child in a list should have a unique "key" prop.%s%s ...
-// Check the render method of `Sidebar`.' (the console text keeps the %s placeholders and appends
-// the arguments), so the component name is part of the match.
-const missingKey = (component: string) => new RegExp(`unique "key" prop[\\s\\S]*render method of \`${component}\``);
+// React 19 warnings look like 'Each child in a list should have a unique "key" prop.%s%s ...
+// Check the render method of `Transition`.  It was passed a child from Sidebar.' (the console text
+// keeps the %s placeholders and appends the arguments), so the component name is part of the match.
+// React 19 no longer adds a component stack in the browser, so other warnings can't name one.
+const missingKey = (component: string) => new RegExp(`unique "key" prop[\\s\\S]*(render method of \`${component}\`|passed a child from ${component}\\b)`);
 
 export const KNOWN_PROBLEMS: KnownProblem[] = [
     {
@@ -38,7 +39,7 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     {
         id: 'home-maintenance-tr-in-table',
         pages: ['public-home'],
-        match: /validateDOMNesting[\s\S]*<tr>[\s\S]*MaintainanceCostChart/,
+        match: /^(?=[\s\S]*cannot be a child of)(?=[\s\S]*<tr>)(?=[\s\S]*MaintainanceCostChart)/,
         reason: 'MaintainanceCostChart.tsx puts <tr> directly in <table> without <tbody>.',
     },
     {
@@ -60,15 +61,9 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
         reason: 'The use-based tariff form (UseBased/Form.tsx) renders its FieldArray rows without keys.',
     },
     {
-        id: 'quality-results-select-value-array',
-        pages: ['public-quality-test-results', 'ui-select'],
-        match: /Invalid prop `value` of type `array` supplied to `StyledSelect`, expected `object`/,
-        reason: 'The quality test result charts pass an array as value to the single StyledSelect (propTypes says object).',
-    },
-    {
         id: 'water-test-form-null-value',
         pages: ['auth-water-quality-test'],
-        match: /`value` prop on `%s` should not be null[\s\S]*FieldArrayInner/,
+        match: /`value` prop on `%s` should not be null/,
         reason: 'The water test result form (ManageWaterTestResult/Form.tsx) gives a parameter input value null.',
     },
     {
@@ -80,25 +75,9 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     {
         id: 'general-info-modal-null-value',
         pages: ['ui-modal'],
-        match: /`value` prop on `%s` should not be null[\s\S]*GeneralInfo/,
+        match: /`value` prop on `%s` should not be null/,
         reason: 'The general information edit modal (Protected/Home/GeneralInfo) passes null to the longitude/latitude inputs when the scheme has none.',
     },
-    // New with React 18.3 (step 2): deprecation warnings for existing code, not new defects.
-
-    {
-        id: 'styled-select-default-props',
-        pages: '*',
-        match: /Support for defaultProps will be removed from function components[^\n]*\n\s*at StyledSelect /,
-        reason: 'React 18.3 deprecates defaultProps on function components; StyledSelect.tsx and CreatableSelect.tsx (both functions named StyledSelect) use them. Move them to default parameters by step 6 (React 19 ignores them).',
-    },
-    // New with reactstrap 9 (step 5).
-    {
-        id: 'reactstrap-tooltip-transition',
-        pages: '*',
-        match: /The prop `(transition\.timeout` is marked as required in `PopperContent|timeout` is marked as required in `Fade)`/,
-        reason: "reactstrap 9.2.3 bug: PopperContent copies Fade.defaultProps, which Fade (now a function component) no longer has, and Tooltip can't pass a transition (warned by PopperContent, and by Fade when the tooltip opens). Only effect: tooltips show without their fade. React 19 (step 6) no longer checks propTypes.",
-    },
-
 ];
 
 /** Problems outside the browser console, checked by the run itself. */

@@ -47,7 +47,7 @@ const EnglishDatePicker: React.FC<DateProps> = (props) => {
     showTimeSelect,
     timeIntervals = 15,
   } = props;
-  const _calendar: any = useRef<DatePicker>();
+  const _calendar: any = useRef<DatePicker>(null);
 
   const [selectedDate, setselectedDate] = useState<Date | null | undefined>(null);
   // A 'YYYY-MM-DD' value is shown as that calendar day (local midnight, no time-zone shift).

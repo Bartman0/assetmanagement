@@ -13,7 +13,6 @@ import CashbookExpenditureTable from "./CashbookExpenditureTable";
 import CashbookIncomeTable from "./CashbookTable";
 import CashbookIncomeTableByDate from "./CashBookByDate/CashbookTable";
 import CashbookExpenseTableByDate from "./CashBookByDate/CashbookExpenditureTable";
-import { act } from "react-dom/test-utils";
 
 interface Props extends PropsFromRedux {}
 

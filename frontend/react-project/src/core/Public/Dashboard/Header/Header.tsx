@@ -88,7 +88,10 @@ const Header = (props: Props) => {
             </span>
           </div>
           {isAuthenticated() && (
-            <Dropdown isOpen={dropdownOpen} toggle={toggle} tag="div" className="ms-3">
+            // inNavbar: Bootstrap's CSS places the menu under the toggle, not Popper. reactstrap 9's
+            // react-popper 2.3 loses the toggle under React 19's StrictMode (development only), and
+            // the menu then covers the toggle (docs/plan-react-upgrade.md, step 6).
+            <Dropdown isOpen={dropdownOpen} toggle={toggle} tag="div" className="ms-3" inNavbar>
               <DropdownToggle className="auth" tag="a" role="button">
                 <div className="textbox me-2">
                   <h6 className="username">{userDetails?.name}</h6>
