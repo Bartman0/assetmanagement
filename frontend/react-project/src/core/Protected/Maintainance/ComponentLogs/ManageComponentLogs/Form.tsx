@@ -510,13 +510,13 @@ const ComponentLists = (props: Props) => {
               Component Picture:
             </label>
             <div className="cursor-pointer">
-              <SRLWrapper>
+              <ImageLightbox>
                 <img
                   src={props.editData?.componant_picture}
                   alt=""
                   className="component-log-image"
                 />
-              </SRLWrapper>
+              </ImageLightbox>
             </div>
           </div>
         )} */}

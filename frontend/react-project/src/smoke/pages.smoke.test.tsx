@@ -133,7 +133,6 @@ describe.each(LANGS.filter((lang) => MY_PAGES.some((p) => p.lang === lang)))("%s
     const { HelmetProvider } = await import("react-helmet-async");
     const { legacy_createStore: createStore, applyMiddleware } = await import("redux");
     const { thunk } = await import("redux-thunk");
-    const SimpleReactLightbox = (await import("simple-react-lightbox")).default;
     const rootReducer = (await import("store/root-reducer")).default;
     const App = (await import("App")).default;
     const { apiState } = (await import("services/api-request/api-request")) as any;
@@ -145,13 +144,11 @@ describe.each(LANGS.filter((lang) => MY_PAGES.some((p) => p.lang === lang)))("%s
       render(
         <React.StrictMode>
           <HelmetProvider>
-            <SimpleReactLightbox>
-              <Provider store={store}>
-                <HashRouter>
-                  <App />
-                </HashRouter>
-              </Provider>
-            </SimpleReactLightbox>
+            <Provider store={store}>
+              <HashRouter>
+                <App />
+              </HashRouter>
+            </Provider>
           </HelmetProvider>
         </React.StrictMode>
       );

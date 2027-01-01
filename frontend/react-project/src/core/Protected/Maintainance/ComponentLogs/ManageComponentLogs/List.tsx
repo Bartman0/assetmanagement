@@ -10,7 +10,7 @@ import { deleteComponentLogsAction } from "store/modules/componentLogs/deleteCom
 import { getComponentLogsAction } from "store/modules/componentLogs/getComponentLogs";
 import { getComponentLogsByIdAction } from "store/modules/componentLogs/getComponentLogsById";
 import { RootState } from "store/root-reducer";
-import SimpleReactLightbox, { SRLWrapper } from "simple-react-lightbox";
+import ImageLightbox from "components/React/ImageLightbox/ImageLightbox";
 import Thumbnail from "assets/images/thumbnail.png";
 import { postComponentLogsAction } from "store/modules/componentLogs/postComponentLogs";
 import { updateComponentLogsAction } from "store/modules/componentLogs/updateComponentLogs";
@@ -178,17 +178,15 @@ const ManageComponentLists = (props: Props) => {
                 <td>
                   <div className="d-flex ml-3">
                     <div className="component-image-wrapper overflow-hidden">
-                      <SimpleReactLightbox>
-                        <SRLWrapper>
-                          {[item.component_image].flat().map((src, i) => {
-                            return <a href={src} key={i}>
-                              {/* <img src={src || Thumbnail} alt="" /> */}
-                              <img src={src && src || Thumbnail} alt="" />
-                            </a>;
-                          })}
-                          {![item.component_image].flat().length && <img src={Thumbnail} alt="" />}
-                        </SRLWrapper>
-                      </SimpleReactLightbox>
+                      <ImageLightbox>
+                        {[item.component_image].flat().map((src, i) => {
+                          return <a href={src} key={i}>
+                            {/* <img src={src || Thumbnail} alt="" /> */}
+                            <img src={src && src || Thumbnail} alt="" />
+                          </a>;
+                        })}
+                        {![item.component_image].flat().length && <img src={Thumbnail} alt="" />}
+                      </ImageLightbox>
                     </div>
                     <div className="mt-3 pl-2">
                       {item.component_name}

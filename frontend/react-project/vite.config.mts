@@ -44,7 +44,6 @@ export default defineConfig({
   resolve: {
     // tsconfig.json maps "*" to src/*, so imports like "store/..." or "components/..." work.
     tsconfigPaths: true,
-    alias: [{ find: /^process$/, replacement: join(root, "src/shims/process-browser.ts") }],
   },
   css: {
     preprocessorOptions: {

@@ -98,12 +98,6 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
         reason: 'React 18.3 deprecates defaultProps on function components; reactstrap 8 uses them (Nav, NavItem, Row, Col, Table, TabPane, Tooltip, Fade, ...). Goes with reactstrap 9 (step 5).',
     },
     {
-        id: 'lightbox-default-props',
-        pages: '*',
-        match: defaultPropsIn('simple-react-lightbox'),
-        reason: 'React 18.3 deprecates defaultProps on function components; simple-react-lightbox uses them. Goes when it is replaced (step 4).',
-    },
-    {
         id: 'styled-select-default-props',
         pages: '*',
         match: /Support for defaultProps will be removed from function components[^\n]*\n\s*at StyledSelect /,

@@ -154,6 +154,18 @@ for (const lang of LANGS) {
             await option.click();
             await settle(page);
 
+            // Lightbox (components/React/ImageLightbox): a component picture on the public asset
+            // components page opens large, and Escape closes it.
+            errors.pageId = 'public-asset-components';
+            await openPage(page, `/scheme/${ADMIN[lang].slug}/asset-components`);
+            errors.pageId = 'ui-lightbox';
+            await page.locator('.component-image-wrapper img').first().click();
+            await expect(page.locator('.yarl__portal_open .yarl__slide_current img')).toBeVisible();
+            await page.waitForTimeout(500);
+            await screenshot(page, lang, 'ui-lightbox');
+            await page.keyboard.press('Escape');
+            await expect(page.locator('.yarl__portal')).toHaveCount(0);
+
             errors.check(testInfo);
         });
     });

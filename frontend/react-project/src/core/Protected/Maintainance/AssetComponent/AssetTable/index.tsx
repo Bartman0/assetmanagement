@@ -18,7 +18,7 @@ import ComponentInfoForm from "./ComponentInfoForm";
 import CostDataHeader, { CostData } from "./Components/CostData";
 import NormalDataHeader, { NormalData } from "./Components/NormalData";
 import RiskDataHeader, { RiskData } from "./Components/RiskData";
-import { SRLWrapper } from "simple-react-lightbox";
+import ImageLightbox from "components/React/ImageLightbox/ImageLightbox";
 import Thumbnail from "assets/images/thumbnail.png";
 
 
@@ -205,9 +205,9 @@ const AssetTable = (props: IProps) => {
                         <td>
                           <div className="d-flex">
                             <div className="component-image-wrapper">
-                              <SRLWrapper >
+                              <ImageLightbox>
                                 <img src={data.componant_picture || Thumbnail} alt="" />
-                              </SRLWrapper>
+                              </ImageLightbox>
                             </div>
                             {data.component.name}
                           </div>
