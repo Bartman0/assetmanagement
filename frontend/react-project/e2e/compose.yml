@@ -97,6 +97,7 @@ services:
       start_period: 20s
 
   playwright:
+    # The same version as @playwright/test in package.json: the image carries its browsers.
     image: mcr.microsoft.com/playwright:v1.66.1-noble
     profiles: ["run"]
     user: "${E2E_UID:-0}:${E2E_GID:-0}"
