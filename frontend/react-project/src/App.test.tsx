@@ -1,5 +1,4 @@
 import React from 'react';
-import { createHashHistory } from 'history';
 import { render, screen, waitFor } from './utils/tests/test-wrapper-render';
 
 import App from './App';
@@ -9,30 +8,58 @@ vi.mock('services/api-request/api-request', () => ({
     default: () => Promise.reject({ message: 'Server could not be reached.', data: null, status: 400, noconnection: false, config: {} }),
 }));
 
+/** A stored login as the app keeps it (services/jwt-token); only the token's shape is checked. */
+function logIn() {
+    window.localStorage.setItem(btoa(btoa('access_token')), JSON.stringify({
+        id: 2,
+        username: 'admin_en',
+        name: 'Admin en',
+        tokens: { access: 'test.access.token', refresh: 'test.refresh.token' },
+        slug: 'contract-en',
+    }));
+}
+
 beforeEach(() => {
     window.localStorage.clear();
 });
 
 test('without a session, a configuration page sends the user to the login page', async () => {
-    // The app uses a HashRouter, and the Dashboard looks at window.location to decide.
-    window.location.hash = '#/auth/home';
-    const history = createHashHistory();
+    render(<App />, { route: '/auth/home' });
 
-    render(<App />, { history });
-
-    await waitFor(() => expect(history.location.pathname).toEqual('/login'));
+    await waitFor(() => expect(window.location.hash).toEqual('#/login'));
     expect(await screen.findByRole('button', { name: 'Login' })).toBeInTheDocument();
     expect(document.querySelector('input[name="username"]')).toBeInTheDocument();
     expect(document.querySelector('input[name="password"]')).toBeInTheDocument();
 });
 
 test('the login page renders when there is no session', async () => {
-    window.location.hash = '#/login';
-    const history = createHashHistory();
-
-    render(<App />, { history });
+    render(<App />, { route: '/login' });
 
     expect(await screen.findByRole('button', { name: 'Login' })).toBeInTheDocument();
-    expect(history.location.pathname).toEqual('/login');
+    expect(window.location.hash).toEqual('#/login');
     expect(screen.getByText('Water Asset Management System')).toBeInTheDocument();
+});
+
+test('without a session, "/" is the not-found page inside the menu', async () => {
+    render(<App />, { route: '/' });
+
+    expect(await screen.findByText('Oops! Page not found')).toBeInTheDocument();
+    expect(document.querySelector('aside.sidebar')).toBeInTheDocument();
+    expect(window.location.hash).toEqual('#/');
+});
+
+test('the old tap details address /auth/taps?device=<id> moves to /auth/taps/<id>', async () => {
+    logIn();
+    render(<App />, { route: '/auth/taps?device=00000000-0000-0000-0000-000000000102' });
+
+    await waitFor(() => expect(window.location.hash).toEqual('#/auth/taps/00000000-0000-0000-0000-000000000102'));
+    await waitFor(() => expect(document.querySelector('.taps-page')).toBeInTheDocument());
+});
+
+test('a tap details address opens the taps page', async () => {
+    logIn();
+    render(<App />, { route: '/auth/taps/00000000-0000-0000-0000-000000000102' });
+
+    await waitFor(() => expect(document.querySelector('.taps-page')).toBeInTheDocument());
+    expect(window.location.hash).toEqual('#/auth/taps/00000000-0000-0000-0000-000000000102');
 });

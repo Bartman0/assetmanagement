@@ -9,7 +9,6 @@ import ENG from "assets/images/NPFLAG.png";
 import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from "reactstrap";
 import useAuthentication from "services/authentication/AuthenticationService";
 import { getWaterSchemeDetailsAction } from "store/modules/waterScheme/waterSchemeDetails";
-import { Link } from "react-router-dom";
 import { getTodayUTC } from "utils/utilsFunction/date-converter";
 
 interface Props {

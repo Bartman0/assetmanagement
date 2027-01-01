@@ -452,7 +452,7 @@ The same endpoints feed a tap list with a map, using the scheme's `lat`/`lon`, a
 **Built** (branch `feature/mqtt-phase7`):
 - **Taps page** in the configuration panel (`/auth/taps`, menu entry under Service), because the telemetry endpoints need a logged-in user of the scheme. Table with status chip (text and icon; Okabe-Ito colours only), last seen, battery, signal, litres today and open alerts.
 - **Map:** Leaflet with OpenStreetMap tiles (decided 2026-12-31: OpenStreetMap is fine, although users' browsers load tiles from its servers). Markers in the status colours with the status icon; without tap positions the map centres on the scheme's latitude/longitude, and without either it is hidden.
-- **Detail** (`?device=<id>`): latest values, open alerts and a 30-day echarts bar chart; incomplete days are lighter and hatched, with a legend and tooltip note.
+- **Detail** (`?device=<id>`; since React upgrade step 3 `/auth/taps/<id>`, and the old address redirects there): latest values, open alerts and a 30-day echarts bar chart; incomplete days are lighter and hatched, with a legend and tooltip note.
 - **Supply records:** the list endpoint returns `source` (read-only); telemetry days show "Measured by TokenTap" and offer delete but not edit. The server's `{"error": [...]}` message is shown as plain text.
 - **Dependencies:** `leaflet` 1.9, `react-leaflet` 3.1.0 and `@react-leaflet/core` 1.0.2 (later versions don't build with CRA 4's webpack 4), `@types/leaflet` 1.9.13 (later ones need a newer TypeScript).
 - **Checks:** type check clean, ESLint no new warnings, 23 new unit tests pass (the one failing test, `App.test.tsx`, failed before), build succeeds. Not yet tried in a browser.

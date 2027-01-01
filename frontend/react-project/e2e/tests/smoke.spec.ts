@@ -54,6 +54,17 @@ for (const lang of LANGS) {
             errors.check(testInfo);
         });
 
+        test('old tap details address', async ({ page, errors, adminLogin }, testInfo) => {
+            // Links from before React Router 7 still open the same details.
+            await presetStorage(page, lang, adminLogin);
+            errors.pageId = 'auth-taps-detail';
+            const deviceId = ADMIN[lang].deviceId;
+            await openPage(page, `/auth/taps?device=${deviceId}`);
+            expect(new URL(page.url()).hash).toBe(`#/auth/taps/${deviceId}`);
+            await expect(page.locator('.taps-page .tap-detail')).toBeVisible();
+            errors.check(testInfo);
+        });
+
         test('language switch in the header', async ({ page, errors }, testInfo) => {
             // Start in the other language and switch to this one with the app's own flag button.
             const from = lang === 'en' ? 'nep' : 'en';

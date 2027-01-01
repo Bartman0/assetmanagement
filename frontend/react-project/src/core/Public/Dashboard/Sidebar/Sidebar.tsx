@@ -10,7 +10,7 @@ import {
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
-import { Link, NavLink, useHistory } from "react-router-dom";
+import { Link, NavLink } from "react-router";
 import { NavItem, UncontrolledCollapse } from "reactstrap";
 import useAuthentication from "services/authentication/AuthenticationService";
 import { RootState } from "store/root-reducer";
@@ -20,7 +20,6 @@ interface Props {
   setsidebarToggle: (state: boolean) => void;
 }
 const Sidebar = (props: Props) => {
-  const history = useHistory();
   const { isAuthenticated } = useAuthentication();
 
   const { sidebarToggle, setsidebarToggle } = props;
@@ -281,14 +280,17 @@ const Sidebar = (props: Props) => {
             return (
               <React.Fragment key={item.name}>
                 <li>
-                  <Link
+                  {/* Opens the group (UncontrolledCollapse below) and goes nowhere: React Router 7
+                      would resolve a <Link to="#"> to "/". */}
+                  <a
                     id={item.name}
-                    to="#"
+                    href="#"
+                    onClick={(event) => event.preventDefault()}
                     className={`${checkParentActive(item) ? "active" : ""}`}
                   >
                     <img src={item.icon} alt="" className="menu_icon" />
                     {item.title}
-                  </Link>
+                  </a>
                 </li>
                 <li key={item.name}>
                   <UncontrolledCollapse
@@ -311,10 +313,7 @@ const Sidebar = (props: Props) => {
           } else {
             return (
               <li key={item.name}>
-                <NavLink
-                  to={item.link}
-                  activeClassName={`${window.location.href?.includes(item.link) ? "active" : ""}`}
-                >
+                <NavLink to={item.link}>
                   <img src={item.icon} alt="" className="menu_icon" /> {item.title}
                 </NavLink>
               </li>

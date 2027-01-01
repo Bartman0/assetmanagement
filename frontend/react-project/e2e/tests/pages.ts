@@ -54,8 +54,9 @@ export const OTHER_PAGES: AppPage[] = [
     { id: 'login', path: '/login', auth: false },
     // Without a session "/" is the not-found page (the Dashboard route's catch-all).
     { id: 'not-found', path: '/', auth: false },
-    // The tap detail view of /auth/taps.
-    { id: 'auth-taps-detail', path: '/auth/taps?device={device}', auth: true },
+    // The tap detail view of /auth/taps (before React Router 7: /auth/taps?device={device},
+    // which now redirects here; see the "old tap details address" test).
+    { id: 'auth-taps-detail', path: '/auth/taps/{device}', auth: true },
 ];
 
 export const ALL_PAGES: AppPage[] = [...OTHER_PAGES, ...PUBLIC_PAGES, ...AUTH_PAGES];

@@ -34,24 +34,16 @@ interface DefaultDispatchType {
 }
 
 /**
- * Custom Route Detail
+ * A route of routes/routes.ts. A route with children and no path is a layout route: its
+ * component renders the child pages through <Outlet>. type "authorized" needs a login, and
+ * type "login" is only there without one (routes/AppRoutes.tsx).
  */
 type CustomRoute = {
-    path: string;
+    path?: string;
     component: React.ComponentType<any>
-    children?: route[];
-    type?: string;
+    children?: CustomRoute[];
+    type?: "login" | "authorized";
 }
-interface PrivateRouteProps {
-    appRoutes: route[]
-}
-interface PrivateRouteChildren {
-    children: route[]
-}
-/**
- * Custom PrivateRoute redirect props
- */
-type RouteRedirectProps = ({ from: string; to: string; } | null)[]
 
 /**
  * 

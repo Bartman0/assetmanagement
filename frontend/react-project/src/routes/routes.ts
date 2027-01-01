@@ -35,9 +35,8 @@ const appRoutes: CustomRoute[] = [
     },
 
     {
-        path: "/",
+        // No path: a layout route. Dashboard draws the menu and header around its child pages.
         component: Dashboard,
-        type: "unauthorized",
         children: [
             {
                 path: "/scheme/:scheme/home",
@@ -129,8 +128,9 @@ const appRoutes: CustomRoute[] = [
                 type: "authorized",
             },
             {
-                // TokenTap taps; ?device=<id> opens a tap's details
-                path: "/auth/taps",
+                // TokenTap taps; /auth/taps/<id> opens a tap's details. The older
+                // /auth/taps?device=<id> still works: the page redirects it.
+                path: "/auth/taps/:deviceId?",
                 component: InternalTaps,
                 type: "authorized",
             },
@@ -142,7 +142,8 @@ const appRoutes: CustomRoute[] = [
 
 
             {
-                path: "/",
+                // Every other address, "/" included.
+                path: "*",
                 component: NotFound,
             },
         ],

@@ -2,7 +2,7 @@ import { GeneralCard } from "components/UI/GeneralCard";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
-import { useHistory, useLocation } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { getTapDevicesAction, TapDevice } from "store/modules/telemetry/getTapDevices";
 import { RootState } from "store/root-reducer";
 import { apiErrorMessage } from "utils/utilsFunction/api-error";
@@ -15,15 +15,21 @@ const TAPS_PATH = "/auth/taps";
 
 interface Props extends PropsFromRedux {}
 
+/** The address of the taps page, or of one tap's details. */
+const tapsPath = (deviceId: string | null) =>
+  deviceId ? `${TAPS_PATH}/${encodeURIComponent(deviceId)}` : TAPS_PATH;
+
 /**
  * TokenTap taps of the logged-in user's scheme (docs/plan-mqtt-ingestion.md, phase 7):
- * a table, a map, and the details of the selected tap (?device=<id> in the URL).
+ * a table, a map, and the details of the selected tap (/auth/taps/<id>).
  */
 const Taps = (props: Props) => {
   const { t } = useTranslation(["taps"]);
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
-  const selectedId = new URLSearchParams(location.search).get("device");
+  const selectedId = useParams().deviceId ?? null;
+  // Before React Router 7 the details were at /auth/taps?device=<id>; links to that still work.
+  const legacyId = selectedId ? null : new URLSearchParams(location.search).get("device");
 
   // "Last seen" is relative to this; it moves on every minute.
   const [now, setNow] = useState(new Date());
@@ -42,8 +48,11 @@ const Taps = (props: Props) => {
     load();
   }, [load]);
 
-  const select = (deviceId: string | null) =>
-    history.push(deviceId ? `${TAPS_PATH}?device=${encodeURIComponent(deviceId)}` : TAPS_PATH);
+  const select = (deviceId: string | null) => navigate(tapsPath(deviceId));
+
+  if (legacyId) {
+    return <Navigate to={tapsPath(legacyId)} replace />;
+  }
 
   // On failure the reducer holds the error body instead of the list.
   const devices: TapDevice[] = Array.isArray(props.devices) ? props.devices : [];

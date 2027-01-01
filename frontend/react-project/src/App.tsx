@@ -3,8 +3,7 @@ import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "store";
 import appRoutes from "routes/routes";
-import PrivateRoute from "routes/PrivateRoute/PrivateRoute";
-import useAuthentication from "services/authentication/AuthenticationService";
+import AppRoutes from "routes/AppRoutes";
 import TokenService from "services/jwt-token/jwt-token";
 import { geti18nLanguage, switchI18nLanguage } from "store/modules/i18n/i18n";
 import { addUserDetails } from "store/modules/userDetails";
@@ -25,8 +24,6 @@ function App() {
     i18nextData: { languageType },
   } = useSelector((state: RootState) => ({ i18nextData: state.i18nextData }));
   const dispatch = useDispatch<AppDispatch>();
-
-  const { isAuthenticated } = useAuthentication();
 
   useEffect(() => {
     // Initialize i18n during mount as dynamic import
@@ -90,22 +87,7 @@ function App() {
   return (
     <>
     {title}
-      {isAuthenticated() ? (
-        <PrivateRoute
-          appRoutes={appRoutes.filter((route) => route.type !== "login")}
-          redirectPath={[{ from: "*", to: "/auth/home" }]}
-        />
-      ) : (
-        <PrivateRoute
-          appRoutes={appRoutes.filter((route) => {
-            return (
-              route.children?.filter((item) => item.type !== "authorized") ||
-              route.type === "login"
-            );
-          })}
-          redirectPath={[{ from: "*", to: "/welcome" }]}
-        />
-      )}
+      <AppRoutes routes={appRoutes} />
     </>
   );
 }

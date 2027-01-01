@@ -71,11 +71,15 @@ const loginData = (lang: string) => ({
 const routes: { path: string; auth: boolean }[] = [];
 appRoutes.forEach((route) => {
   if (route.children) {
-    route.children.forEach((child: any) => routes.push({ path: child.path, auth: child.type === "authorized" }));
+    route.children.forEach((child) => routes.push({ path: child.path!, auth: child.type === "authorized" }));
   } else {
-    routes.push({ path: route.path, auth: false });
+    routes.push({ path: route.path!, auth: false });
   }
 });
+
+/** The address that opens a route: optional segments left out, and "/" for the catch-all. */
+const pagePath = (routePath: string, lang: string) =>
+  routePath === "*" ? "/" : routePath.replace(":scheme", SLUG[lang]).replace(/\/:[^/]+\?/g, "");
 
 /** Every page in both languages; SMOKE_PAGE (set per Vitest project) picks one of them. */
 const PAGES = LANGS.flatMap((lang) => routes.map((route) => ({ lang, route })));
@@ -102,7 +106,7 @@ afterAll(() => {
 describe.each(LANGS.filter((lang) => MY_PAGES.some((p) => p.lang === lang)))("%s", (lang) => {
   const here = MY_PAGES.filter((p) => p.lang === lang).map((p) => p.route);
   test.each(here.map((r): [string, typeof r] => [r.path, r]))("route %s", async (_name, route) => {
-    const hashPath = route.path.replace(":scheme", SLUG[lang]);
+    const hashPath = pagePath(route.path, lang);
 
     window.localStorage.clear();
     // The keys and encoding the app uses (store/modules/i18n, services/jwt-token).
@@ -125,7 +129,7 @@ describe.each(LANGS.filter((lang) => MY_PAGES.some((p) => p.lang === lang)))("%s
     // "pure": the main entry would register an afterEach hook, which can't be done inside a test.
     const { render, act, cleanup } = await import("@testing-library/react/pure");
     const { Provider } = await import("react-redux");
-    const { HashRouter } = await import("react-router-dom");
+    const { HashRouter } = await import("react-router");
     const { legacy_createStore: createStore, applyMiddleware } = await import("redux");
     const { thunk } = await import("redux-thunk");
     const SimpleReactLightbox = (await import("simple-react-lightbox")).default;

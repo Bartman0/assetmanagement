@@ -1,6 +1,6 @@
 # Plan: upgrade the web app to a current React
 
-**Status: steps 0–2 built (branches `feature/react-upgrade-step0`, `-step1` and `-step2`, 2026-12-31 and 2027-01-01); steps 3–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
+**Status: steps 0–3 built (branches `feature/react-upgrade-step0` to `-step3`, 2026-12-31 and 2027-01-01); steps 4–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
 
 ## Summary
 
@@ -407,6 +407,47 @@ Today `docker-compose.yml` publishes three ports on the default network: Django 
 - **URLs:** every URL stays the same, so bookmarks and the links in notifications keep working. The smoke run visits each one.
 
 **Done when:** the check script passes and every old URL still opens the same page.
+
+**Built** (branch `feature/react-upgrade-step3`):
+- **Versions:**
+  - react-router 7.18.8. In v7, react-router-dom is only a re-export of react-router, so the app imports react-router directly.
+  - Removed: react-router-dom 5, @types/react-router-dom, and the `mini-create-react-context` override.
+  - The `history` package is gone with them.
+- **HashRouter, not `<BrowserRouter>`:**
+  - The app has always used a HashRouter, so every address is `/#/...`.
+  - Router 7 still has HashRouter. Keeping it keeps every URL the same; a move to real paths would be a separate change.
+- **Route config:**
+  - `routes.ts` keeps its shape. Dashboard is a layout route without a path, and its children are the pages.
+  - The not-found page is `*`, and the tap page is `/auth/taps/:deviceId?`.
+  - `routes/AppRoutes.tsx` turns this into `<Routes>`. Every page keeps its own error boundary.
+  - `PrivateRoute` is now the layout route around the "authorized" pages: without a session it renders `<Navigate to="/login">`. Those pages no longer mount, or call the API, before the redirect.
+  - Dashboard renders `<Outlet>` in a `Suspense`.
+  - The unused template page `core/Protected/Boundary` (it used the old PrivateRoute) was deleted.
+- **Behaviour kept as it was with Router 5:**
+  - Without a session, `/` and unknown addresses show the not-found page inside the menu.
+  - With a session, `/login` shows the not-found page, because the login route is left out.
+  - The old `redirectPath` props were never reached (the catch-all came first), so they were dropped.
+  - Sub-paths such as `/auth/home/x` now show the not-found page. Router 5 matched prefixes, but nothing links to such addresses.
+- **Tap details:**
+  - They moved to `/auth/taps/<id>`.
+  - `/auth/taps?device=<id>` redirects there (replace, so the back button skips it).
+  - The browser run's `auth-taps-detail` page uses the new address, and a new test opens the old one.
+- **Other code changes:**
+  - `useHistory` → `useNavigate` (Login, Dashboard, Taps).
+  - NavLink's `activeClassName` is gone; v7 sets `active` itself.
+  - The Dashboard effect reads the router's location instead of `window.location`. Otherwise the login guard's redirect would already be in the address, and the effect sent `/auth/...` without a session on to `/` (the step 2 bug again).
+  - The sidebar's group headers were `<Link to="#">`. Router 7 resolves that to `/`, so clicking Finance would have opened the not-found page. They are now `<a href="#">` with `preventDefault`.
+- **Tests:**
+  - `test-wrapper-render.tsx` uses a HashRouter with a `route` option. Router 7 doesn't take a `history` object.
+  - `App.test.tsx` has three new tests: `/` without a session, the old `?device=` address, and `/auth/taps/<id>`.
+  - The page smoke tests open `*` as `/`, and leave out optional segments.
+- **Checked:** `check.sh --compare e2e/baseline-step0`:
+  - type check: 0 errors;
+  - ESLint: 0 errors, 248 warnings (4 fewer: unused router imports);
+  - Vitest: 72 tests passing, and 13 of 13 smoke known problems;
+  - build: passes;
+  - browser run: 54 passed (the 52 of step 2 plus the old-address test in both languages), 15 of 15 known problems, and 58 of 58 screenshots the same as step 0.
+  - No new known problems.
 
 ### Step 4: other libraries (on React 18)
 

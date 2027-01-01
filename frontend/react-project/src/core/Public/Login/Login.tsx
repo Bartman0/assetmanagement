@@ -5,7 +5,7 @@ import { useFormik } from "formik";
 import React, { ReactElement, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps, shallowEqual, useSelector } from "react-redux";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { switchI18nLanguage } from "store/modules/i18n/i18n";
 import { loginUser } from "store/modules/login/login";
 import { addUserDetails } from "store/modules/userDetails";
@@ -21,7 +21,7 @@ export interface UserCredentials {
 function Login(props: Props): ReactElement {
   const { loginData, loginUser, switchI18nLanguage } = props;
 
-  const history = useHistory();
+  const navigate = useNavigate();
   const i18nextData = useSelector((state: RootState) => state.i18nextData, shallowEqual);
 
   const handleLogin = useCallback(
@@ -30,13 +30,13 @@ function Login(props: Props): ReactElement {
  
       if (loginres?.data?.tokens?.access) {
         props.addUserDetails(loginres.data);
-        history.push("/auth/home");
+        navigate("/auth/home");
       } else {
         toast.error(loginres?.data?.detail);
         // toast.error(loginres)
       }
     },
-    [loginUser, history]
+    [loginUser, navigate]
   );
 
   return (

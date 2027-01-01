@@ -1,7 +1,7 @@
-import React, { ReactElement, useState } from "react";
-import { connect, ConnectedProps, useDispatch } from "react-redux";
-import { useHistory, useLocation } from "react-router";
-import PrivateRoute from "routes/PrivateRoute/PrivateRoute";
+import FallbackLoader from "components/React/FallbackLoader/FallbackLoader";
+import React, { ReactElement, Suspense, useState } from "react";
+import { connect, ConnectedProps } from "react-redux";
+import { Outlet, useLocation, useNavigate } from "react-router";
 import useAuthentication from "services/authentication/AuthenticationService";
 import TokenService from "services/jwt-token/jwt-token";
 import { updateSchemeNameAction } from "store/modules/schemeName";
@@ -12,30 +12,31 @@ import Header from "./Header/Header";
 import Sidebar from "./Sidebar/Sidebar";
 // import Footer from "./Footer/Footer";
 
-interface Props extends PropsFromRedux {
-  children: any;
-}
+interface Props extends PropsFromRedux {}
 
+/** Layout route (routes.ts): the menu and header around the page of the current address. */
 function Dashboard(props: Props): ReactElement {
-  const { children } = props;
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
   const [sidebarToggle, setsidebarToggle] = useState(false);
 
   const { isAuthenticated } = useAuthentication();
 
   const getSchemeDetails = async () => {
-    const containsSchemeInUrl = window.location.hash.split("/")[1] === "scheme";
+    // The router's location, not window.location: the login guard (routes/PrivateRoute) may
+    // already have moved the address on to /login when this effect runs.
+    const segments = location.pathname.split("/");
+    const containsSchemeInUrl = segments[1] === "scheme";
 
     if (containsSchemeInUrl) {
-      const route = window.location.hash.split("/")[2];
+      const route = segments[2];
       const response = await props.getWaterSchemeDetailsAction(route);
       
       if (response.data && response.status !== 400) {
         props.updateSchemeNameAction(route);
         props.getSchemeYearIntervalsAction(props.langauge, route);
       } else {
-        history.replace("/");
+        navigate("/", { replace: true });
       }
     } else if (isAuthenticated()) {
       const tokenData = TokenService.getAccessToken();
@@ -45,17 +46,18 @@ function Dashboard(props: Props): ReactElement {
         props.updateSchemeNameAction(tokenData?.slug);
         props.getSchemeYearIntervalsAction(props.langauge, tokenData?.slug);
       }
-    } else if (window.location.href?.includes("auth")) {
-      history.replace("/login");
+    } else if (location.pathname.includes("auth")) {
+      navigate("/login", { replace: true });
     } else {
-      history.replace("/");
+      navigate("/", { replace: true });
     }
   };
 
-  // Runs again when the router's location changes. Not on window.location.hash: since React 18 a
-  // Redux update can re-render this component after history.replace() has changed the address
-  // but before the router has moved on, and the effect then ran for the new address while this
-  // page was still mounted (e.g. /auth/home without a session went to /login and then on to /).
+  // Runs again when the router's location changes, and reads only that location. Not
+  // window.location: the address can change before the router moves on (a Redux update that
+  // re-renders this component, or the login guard's redirect), and the effect then ran for the
+  // new address while this page was still mounted (e.g. /auth/home without a session went to
+  // /login and then on to /).
   React.useEffect(() => {
     if (window.location.hash && props.langauge) {
       getSchemeDetails();
@@ -71,10 +73,9 @@ function Dashboard(props: Props): ReactElement {
       <main className="stickyHeader">
         <Header sidebarToggle={sidebarToggle} setsidebarToggle={setsidebarToggle} />
         <div className="inner">
-          <PrivateRoute
-            appRoutes={children}
-            redirectPath={[{ to: isAuthenticated() ? "/auth/home" : "/home", from: "*" }]}
-          />
+          <Suspense fallback={<FallbackLoader />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
       {/* <main className="relativeFooter">

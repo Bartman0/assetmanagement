@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 
 import TokenService from "./../jwt-token/jwt-token";
 interface AuthorizationService {

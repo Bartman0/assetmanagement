@@ -1,8 +1,7 @@
 // @ts-nocheck
 import React, { Suspense } from 'react'
 import { Provider } from 'react-redux'
-import { Router } from 'react-router-dom'
-import { createMemoryHistory, History } from 'history'
+import { HashRouter } from 'react-router'
 import { applyMiddleware, legacy_createStore as createStore } from 'redux';
 import { thunk } from 'redux-thunk';
 import { render as rtlRender } from '@testing-library/react';
@@ -10,30 +9,33 @@ import { render as rtlRender } from '@testing-library/react';
 import rootReducer from '../../store/root-reducer';
 
 /**
- * Renders ui inside the app's providers: a fresh Redux store and a router.
- * Pass history (e.g. createHashHistory()) to control or inspect the location.
+ * Renders ui inside the app's providers: a fresh Redux store and a HashRouter, as in index.tsx.
+ * route is the address to start at; read the address afterwards from window.location.hash
+ * (the app itself also reads window.location).
  */
 function render(
     ui,
     {
         store = createStore(rootReducer, applyMiddleware(thunk)),
-        history = createMemoryHistory() as History,
+        route = '/',
         ...renderOptions
     } = {}
 ) {
+    window.location.hash = `#${route}`;
+
     function Wrapper({ children }) {
         return (
             <Provider store={store}>
-                <Router history={history}>
+                <HashRouter>
                     <Suspense fallback="...">
                         {children}
                     </Suspense>
-                </Router>
+                </HashRouter>
             </Provider>
         )
     }
 
-    return { ...rtlRender(ui, { wrapper: Wrapper, ...renderOptions }), store, history }
+    return { ...rtlRender(ui, { wrapper: Wrapper, ...renderOptions }), store }
 }
 
 export * from '@testing-library/react'
