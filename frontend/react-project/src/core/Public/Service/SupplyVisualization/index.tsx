@@ -125,7 +125,7 @@ const SupplyVIsualization = (props: Props) => {
               </NavItem>
               {activeTab !== "1" && (
                 <NavItem>
-                  <div className="form-group my-0 py-0 pl-4">
+                  <div className="form-group my-0 py-0 ps-4">
                     {activeTab === "2" ? (
                       <div className="flex-grow-1" style={{ width: 200 }}>
                         <StyledSelect

@@ -14,8 +14,8 @@ function FormikValidationError(props: Props): ReactElement {
   const { t } = useTranslation();
 
   return touched[name] && errors[name] ? (
-    <div className="text-left">
-      <span className="error font-weight-bold" >
+    <div className="text-start">
+      <span className="error fw-bold" >
         {" "}
         <span className="ic-error"></span>{" "}
         {errors[name] ? t(errors[name] as string) : ""}
@@ -34,7 +34,7 @@ export function FormikFieldArrayValidationError(props: Props): ReactElement {
     errors[keyName!][index!]
   ) {
     return (
-      <span className="error font-weight-bold" style={{ fontStyle: "normal" }}>
+      <span className="error fw-bold" style={{ fontStyle: "normal" }}>
         {" "}
         {errors[keyName!][index!][name] && (
           <span className="ic-error"></span>

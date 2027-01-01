@@ -64,7 +64,7 @@ const ManageComponentLists = (props: Props) => {
           <TabPane tabId="1">
             <Row>
               <Col sm="12">
-                <div className="text-right">
+                <div className="text-end">
                   <Button
                     className="btn custom-btn mt-2"
                     text={ t("maintainance:componentIssueLogs")}
@@ -84,7 +84,7 @@ const ManageComponentLists = (props: Props) => {
           <TabPane tabId="2">
             <Row>
               <Col sm="12">
-                <div className="text-right">
+                <div className="text-end">
                   <Button
                     className="btn custom-btn mt-2"
                     text={t("maintainance:componentMaintLogs")}

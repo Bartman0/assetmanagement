@@ -39,7 +39,7 @@ const Tariff = (props: IProps) => {
                 <>
                   <div className="tariff-content-header">
                     <h6>{t("home:sn")}</h6>
-                    <h6 className="mr-5">{t("home:units")}</h6>
+                    <h6 className="me-5">{t("home:units")}</h6>
                     <h6>{t("home:rate")}</h6>
                   </div>
                   {item.used_based_units?.length > 0 ? (

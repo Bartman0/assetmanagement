@@ -1,6 +1,8 @@
 .pagination {
   .page-link {
     @include des;
+    // Bootstrap 5 dropped $pagination-line-height.
+    line-height: $pagination-line-height;
     @include hover {
       border-color: $gray-100;
     }
@@ -54,10 +56,10 @@
   }
 
   &-wrapper {
-    // @include media-breakpoint-down(xl) {
+    // @include media-breakpoint-down(xxl) {
     //   overflow-x: scroll;
     // }
-    @include media-breakpoint-down(sm) {
+    @include media-breakpoint-down(md) {
       overflow-x: scroll;
     }
   }

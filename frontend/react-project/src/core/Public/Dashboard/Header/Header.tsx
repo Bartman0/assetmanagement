@@ -81,21 +81,21 @@ const Header = (props: Props) => {
           </div>
 
           <div className="d-flex align-items-center">
-            <i className="ic-calendar  mr-1"> </i>
+            <i className="ic-calendar  me-1"> </i>
 
             <span className="des">
               {getNumberByLanguage(getTodayUTC())}
             </span>
           </div>
           {isAuthenticated() && (
-            <Dropdown isOpen={dropdownOpen} toggle={toggle} tag="div" className="ml-3">
+            <Dropdown isOpen={dropdownOpen} toggle={toggle} tag="div" className="ms-3">
               <DropdownToggle className="auth" tag="a" role="button">
-                <div className="textbox mr-2">
+                <div className="textbox me-2">
                   <h6 className="username">{userDetails?.name}</h6>
                 </div>
                 <i className="ic-dropdown"></i>
               </DropdownToggle>
-              <DropdownMenu right>
+              <DropdownMenu end>
 
                 <DropdownItem onClick={initLogout} className="dropdown-item text-danger">
                   <i className="ic-logout"> </i>

@@ -120,6 +120,18 @@ for (const lang of LANGS) {
             await screenshot(page, lang, 'ui-datepicker');
             await page.keyboard.press('Escape');
 
+            // A form in a modal (Bootstrap form controls, an input group and a native select): add an
+            // issue log.
+            errors.pageId = 'auth-component-logs';
+            await openPage(page, '/auth/component-logs');
+            errors.pageId = 'ui-form';
+            await page.locator('.tab-pane.active button.custom-btn').first().click();
+            await expect(page.locator('.modal.show select[name="interval_unit"]')).toBeVisible();
+            await page.waitForTimeout(500);
+            await screenshot(page, lang, 'ui-form');
+            await page.keyboard.press('Escape');
+            await expect(page.locator('.modal.show')).toHaveCount(0);
+
             // Tooltip: the print button on the public supply visualization.
             errors.pageId = 'public-supply-visualization';
             await openPage(page, `/scheme/${ADMIN[lang].slug}/supply-visualization`);

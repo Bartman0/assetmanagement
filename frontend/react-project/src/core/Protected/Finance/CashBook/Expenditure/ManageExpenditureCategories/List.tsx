@@ -58,13 +58,13 @@ const List = (props: Props) => {
                 <td>{getNumberByLanguage(index + 1)}</td>
                 <td> {item.name}</td>
 
-                <td className="action text-right">
-                  <div role="button" className="text-right" onClick={() => props.setEditData(item)}>
+                <td className="action text-end">
+                  <div role="button" className="text-end" onClick={() => props.setEditData(item)}>
                     <img src={EditIconDark} alt="" />
                   </div>
                   <div
                     role="button"
-                    className="text-right"
+                    className="text-end"
                     onClick={() => handleDeleteClick(item.id)}
                   >
                     <img src={DeleteIcon} alt="" />

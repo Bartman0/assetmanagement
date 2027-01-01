@@ -106,7 +106,7 @@ const Form = (props: Props) => {
       <div className="row">
         <div className="col-md-4">
           <div className="form-group">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("home:dayoftheweek")} 
               <TooltipLabel id="dayofweek" text={t("home:dayofweek")}/>
             </label>
@@ -117,7 +117,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-md-4">
           <div className="form-group">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("home:timeFrom")}
             </label>
 
@@ -138,7 +138,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-md-4">
           <div className="form-group">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("home:timeTo")}
             </label>
             <EnglishDatePicker
@@ -173,10 +173,10 @@ const Form = (props: Props) => {
 
 
 
-        <div className="col-12 text-right">
-          <div className="pl-md-5 mt-3">
+        <div className="col-12 text-end">
+          <div className="ps-md-5 mt-3">
             <Button
-              className="btn custom-btn  mr-3"
+              className="btn custom-btn  me-3"
               text={t("home:save")}
               disabled={props.postLoading || props.updateLoading}
               loading={props.postLoading || props.updateLoading}

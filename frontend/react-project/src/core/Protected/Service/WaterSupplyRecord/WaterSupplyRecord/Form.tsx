@@ -99,7 +99,7 @@ const Form = (props: Props) => {
       <div className="row align-items-start">
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:totalSupply")} {t("home:inliters")} :
             </label>
 
@@ -116,7 +116,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:supplyDate")} :
             </label>
 
@@ -144,7 +144,7 @@ const Form = (props: Props) => {
         {values.supplyendDate && (
           <div className="col-lg-3">
             <div className="form-group ">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
                 {t("home:supplyendDate")} :
               </label>
 
@@ -160,15 +160,15 @@ const Form = (props: Props) => {
           </div>
         )}
 
-        <div className="col-md-12 text-right">
+        <div className="col-md-12 text-end">
           <Button
-            className="btn custom-btn  mr-2"
+            className="btn custom-btn  me-2"
             text={t("home:save")}
             disabled={props.loading}
             loading={props.loading}
           />
           <Button 
-            className="btn custom-btn-outlined mr-3"
+            className="btn custom-btn-outlined me-3"
             text={t("home:cancel")}
             type="reset"
             onClick={() => {

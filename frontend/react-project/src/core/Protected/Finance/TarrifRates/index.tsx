@@ -57,7 +57,7 @@ const Tarrifrates = (props: Props) => {
           <GeneralCard title={t("sidebar:tariffRates")}>
             <div className="d-flex">
               {tariffType !== "fixed" && (
-                <div className="mr-2">
+                <div className="me-2">
                   <CustomRadio
                     label={t("finance:useBased")}
                     id="userBased"
@@ -69,7 +69,7 @@ const Tarrifrates = (props: Props) => {
                 </div>
               )}
               {tariffType !== "useBased" && (
-                <div className="ml-2">
+                <div className="ms-2">
                   <CustomRadio
                     label={t("finance:fixedRate")}
                     id="fixed2"

@@ -244,7 +244,7 @@ const ComponentLists = (props: Props) => {
       <div className="row rate_form align-items-center">
       <div className="col-md-4">
           <div className="form-group">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("maintainance:logType")}
             </label>
 
@@ -269,7 +269,7 @@ const ComponentLists = (props: Props) => {
         
         <div className="col-md-4">
           <div className="form-group">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("maintainance:component")}
             </label>
 
@@ -292,7 +292,7 @@ const ComponentLists = (props: Props) => {
         
         <div className="col-md-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {/* {t("home:maintainance")} {t("home:date")} : */}
               {props.logType ? (`${t("home:issue")} ${t("home:date")}`) : (`${t("home:maintenance")} ${t("home:date")}`)}
             </label>
@@ -309,7 +309,7 @@ const ComponentLists = (props: Props) => {
         </div>
         <div className="col-md-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("finance:causeofFailure")} :
             </label>
 
@@ -325,7 +325,7 @@ const ComponentLists = (props: Props) => {
         </div>
         <div className="col-md-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {/* {t("home:maintainance")} {t("home:action")} */}
               {/* {t("home:proposed")}: */}
               {props.logType ? (`${t("home:maintenance")} ${t("home:action")} ${t("home:proposed")}`) : (`${t("home:maintenance")} ${t("home:action")}`)}
@@ -343,7 +343,7 @@ const ComponentLists = (props: Props) => {
         </div>
         <div className="col-md-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {/* {t("home:interval")} */}
               {t("home:timerequired")}
             </label>
@@ -362,7 +362,7 @@ const ComponentLists = (props: Props) => {
               />
               <select
                 id="border-left"
-                className="form-control"
+                className="form-select"
                 name="interval_unit"
                 value={values.interval_unit}
                 onChange={(e) => {
@@ -396,7 +396,7 @@ const ComponentLists = (props: Props) => {
         {!values.is_cost_seggregated && (
           <div className="col-md-4">
             <div className="form-group ">
-              <label htmlFor="" className="mr-1 ">
+              <label htmlFor="" className="me-1 ">
                 {t("home:total")} {t("home:cost")}:
               </label>
 
@@ -415,7 +415,7 @@ const ComponentLists = (props: Props) => {
         {values.is_cost_seggregated && (
           <div className="col-md-4">
             <div className="form-group ">
-              <label htmlFor="" className="mr-1 ">
+              <label htmlFor="" className="me-1 ">
                 {t("home:labor")} {t("home:cost")} :
               </label>
 
@@ -434,7 +434,7 @@ const ComponentLists = (props: Props) => {
         {values.is_cost_seggregated && (
           <div className="col-md-4">
             <div className="form-group ">
-              <label htmlFor="" className="mr-1 ">
+              <label htmlFor="" className="me-1 ">
                 {t("home:consumable")} {t("home:cost")} :
               </label>
 
@@ -453,7 +453,7 @@ const ComponentLists = (props: Props) => {
         {values.is_cost_seggregated && (
           <div className="col-md-4">
             <div className="form-group ">
-              <label htmlFor="" className="mr-1 ">
+              <label htmlFor="" className="me-1 ">
                 {t("home:replacement")} {t("home:cost")} :
               </label>
 
@@ -471,13 +471,13 @@ const ComponentLists = (props: Props) => {
         )}
 
         <div className="col-md-4" hidden={!props.logType}>
-          <div className="form-group ml-2">
-            <label htmlFor="" className="mr-1">
+          <div className="form-group ms-2">
+            <label htmlFor="" className="me-1">
               {t("finance:logstatus")} :
             </label>
 
             <div className="d-flex">
-              <div className="mr-2">
+              <div className="me-2">
                 <CustomRadio
                   label={"Resolved"}
                   id="Resolved"
@@ -487,7 +487,7 @@ const ComponentLists = (props: Props) => {
                   onChange={(e) => setFieldValue("log_status", true)}
                 />
               </div>
-              <div className="ml-2">
+              <div className="ms-2">
                 <CustomRadio
                   label={"Unresolved"}
                   id="Unresolved"
@@ -506,7 +506,7 @@ const ComponentLists = (props: Props) => {
 
         {/* {props.editData?.componant_picture && (
           <div className="col-md-12">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               Component Picture:
             </label>
             <div className="cursor-pointer">
@@ -523,7 +523,7 @@ const ComponentLists = (props: Props) => {
 
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:componentPicture")}
               <TooltipLabel id="component_picture" text={t("home:compicture")} />:
             </label>
@@ -551,7 +551,7 @@ const ComponentLists = (props: Props) => {
 
         <div className="col-md-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("finance:remarks")} :
             </label>
 
@@ -580,16 +580,16 @@ const ComponentLists = (props: Props) => {
           ))}
         </div>
 
-        <div className="col-md-12 mt-2 text-right">
+        <div className="col-md-12 mt-2 text-end">
           <Button
-            className="btn custom-btn mr-2"
+            className="btn custom-btn me-2"
             text={t("home:save")}
             type="submit"
             disabled={props.postLoading || props.updateLoading}
             loading={props.postLoading || props.updateLoading}
           />
           <Button
-            className="btn custom-btn-outlined mr-3"
+            className="btn custom-btn-outlined me-3"
             text={t("home:cancel")}
             onClick={() => props.toggle()}
             type="button"

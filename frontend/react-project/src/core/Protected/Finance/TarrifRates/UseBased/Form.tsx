@@ -167,11 +167,11 @@ const UseBasedForm = (props: Props) => {
 
   // React.useEffect(() => {
   //   var arrayHelpers;
-  //   let perUnits = <label htmlFor="" className="mr-1 pl-0 ">
+  //   let perUnits = <label htmlFor="" className="me-1 ps-0 ">
   //     {t("home:rate")} {t("finance:permnth")} ({props.scheme?.currency}) :
   //     <TooltipLabel id={"rate"} text={t("finance:rateperunit")} />
   //   </label>
-  //   let perMnth = <label htmlFor="" className="mr-1 pl-0 ">
+  //   let perMnth = <label htmlFor="" className="me-1 ps-0 ">
   //     {t("home:rate")} {t("finance:permnth")} ({props.scheme?.currency}) :
   //     <TooltipLabel id={"rate"} text={t("finance:rateperunit")} />
   //   </label>
@@ -199,7 +199,7 @@ const UseBasedForm = (props: Props) => {
           <div className="row tarrif_form ">
             <div className="col-md-2 ">
               <div className="form-group top  mt-2">
-                <label htmlFor="" className="mr-1 pl-0 ">
+                <label htmlFor="" className="me-1 ps-0 ">
                   {t("home:applyDate")}{" "} :
                   <TooltipLabel
                     id={"apd"}
@@ -228,7 +228,7 @@ const UseBasedForm = (props: Props) => {
                         <div className="row align-items-center">
                           <div className="col-md-2">
                             <div className="form-group ">
-                              <label htmlFor="" className="mr-1 pl-0 ">
+                              <label htmlFor="" className="me-1 ps-0 ">
                                 {t("finance:unit")} {t("finance:starting")} {t("finance:from")} :
                                 <TooltipLabel id={"unstrt"} text={t("finance:unitstartfrom")} />
                               </label>
@@ -255,7 +255,7 @@ const UseBasedForm = (props: Props) => {
                           </div>
                           <div className="col-md-3">
                             <div className="form-group ">
-                              <label htmlFor="" className="mr-1 pl-0 ">
+                              <label htmlFor="" className="me-1 ps-0 ">
                                 {t("finance:unit")} {t("finance:upto")} {t("finance:and")} {t("finance:including")}:
                                 <TooltipLabel id={"unitup"} text={t("finance:unitupto")} />
                               </label>
@@ -281,17 +281,17 @@ const UseBasedForm = (props: Props) => {
                           <div className="col-md-3">
                             <div className="form-group ">
                               {index === 0 ? (
-                                <label htmlFor="" className="mr-1 pl-0 ">
+                                <label htmlFor="" className="me-1 ps-0 ">
                                 {t("home:rate")} {t("finance:permnth")} ({props.scheme?.currency}) :
                                 <TooltipLabel id={"rate"} text={t("finance:rateperunit")} />
                               </label>
                               ):(
-                                <label htmlFor="" className="mr-1 pl-0 ">
+                                <label htmlFor="" className="me-1 ps-0 ">
                                 {t("home:rate")} {t("finance:perunit")} ({props.scheme?.currency}) :
                                 <TooltipLabel id={"rate"} text={t("finance:rateperunit")} />
                               </label>
                               )}
-                              {/* <label htmlFor="" className="mr-1 pl-0 ">
+                              {/* <label htmlFor="" className="me-1 ps-0 ">
                                 {t("home:rate")} {t("finance:permnth")} ({props.scheme?.currency}) :
                                 <TooltipLabel id={"rate"} text={t("finance:rateperunit")} />
                               </label> */}
@@ -315,7 +315,7 @@ const UseBasedForm = (props: Props) => {
                           </div>
                           <div className="col-md-3">
                             <div className="form-group ">
-                              <label htmlFor="" className="mr-1 pl-0 ">
+                              <label htmlFor="" className="me-1 ps-0 ">
                                 {t("finance:epcs")}:
                                 <TooltipLabel id={"epcs"} text={t("finance:EPConnection")} />
                               </label>
@@ -341,7 +341,7 @@ const UseBasedForm = (props: Props) => {
                             </div>
                           </div>
 
-                          <div className="col-1 text-right">
+                          <div className="col-1 text-end">
                             <img
                               src={DeleteIcon}
                               className="mt-2"
@@ -352,15 +352,15 @@ const UseBasedForm = (props: Props) => {
                         </div>
                         {index === values.used_based_units?.length - 1 && (
                           <div className="col-12 mt-3">
-                            <div className="text-right">
+                            <div className="text-end">
                               <Button
-                                className="btn custom-btn  mr-2"
+                                className="btn custom-btn  me-2"
                                 text={t("finance:add")}
                                 onClick={() => arrayHelpers.push("")}
                               />
 
                               <Button
-                                className="btn custom-btn mr-2"
+                                className="btn custom-btn me-2"
                                 text={t("home:save")}
                                 disabled={props.postLoading || props.updateLoading}
                                 loading={props.postLoading || props.updateLoading}

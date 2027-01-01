@@ -79,7 +79,7 @@ const Form = (props: Props) => {
       <div className="row align-items-center">
         <div className="col-md-8">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:categoryName")}
             </label>
 
@@ -94,9 +94,9 @@ const Form = (props: Props) => {
           </div>
         </div>
 
-        <div className="col-md-4 text-right">
+        <div className="col-md-4 text-end">
           <Button
-            className="btn custom-btn  mr-3"
+            className="btn custom-btn  me-3"
             text={t("home:save")}
             type="submit"
             disabled={props.postLoading || props.updateLoading}

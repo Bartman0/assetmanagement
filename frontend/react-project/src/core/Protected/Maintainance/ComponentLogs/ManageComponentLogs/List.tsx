@@ -176,7 +176,7 @@ const ManageComponentLists = (props: Props) => {
               <tr key={item.id}>
                 <td>{getNumberByLanguage(index + 1)}</td>
                 <td>
-                  <div className="d-flex ml-3">
+                  <div className="d-flex ms-3">
                     <div className="component-image-wrapper overflow-hidden">
                       <ImageLightbox>
                         {[item.component_image].flat().map((src, i) => {
@@ -188,7 +188,7 @@ const ManageComponentLists = (props: Props) => {
                         {![item.component_image].flat().length && <img src={Thumbnail} alt="" />}
                       </ImageLightbox>
                     </div>
-                    <div className="mt-3 pl-2">
+                    <div className="mt-3 ps-2">
                       {item.component_name}
                     </div>
                   </div>

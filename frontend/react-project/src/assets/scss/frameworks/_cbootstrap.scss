@@ -1,44 +1,40 @@
-/*!
- * Bootstrap v4.3.1 (https://getbootstrap.com/)
- * Copyright 2011-2019 The Bootstrap Authors
- * Copyright 2011-2019 Twitter, Inc.
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
- */
+// Bootstrap 5.3, the parts the app uses. The app's own variables
+// (assets/scss/abstracts/variables) are imported before this file and override Bootstrap's
+// defaults. Left out, as with Bootstrap 4: breadcrumb, alert, list-group, toasts, carousel and
+// spinners; accordion, offcanvas and placeholders are new in Bootstrap 5 and unused. Bootstrap 4's
+// custom-forms is part of forms now, and media, jumbotron and print are gone.
 
 @import "bootstrap/scss/functions";
 @import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+
+$colors: map-merge($colors, $app-colors);
+$theme-colors: map-merge($theme-colors, $app-theme-colors);
+
+@import "bootstrap/scss/maps";
 @import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
 @import "bootstrap/scss/root";
 @import "bootstrap/scss/reboot";
 @import "bootstrap/scss/type";
 @import "bootstrap/scss/images";
-@import "bootstrap/scss/code";
+@import "bootstrap/scss/containers";
 @import "bootstrap/scss/grid";
- @import "bootstrap/scss/tables";
+@import "bootstrap/scss/tables";
 @import "bootstrap/scss/forms";
 @import "bootstrap/scss/buttons";
 @import "bootstrap/scss/transitions";
 @import "bootstrap/scss/dropdown";
 @import "bootstrap/scss/button-group";
-@import "bootstrap/scss/input-group";
-@import "bootstrap/scss/custom-forms";
 @import "bootstrap/scss/nav";
 @import "bootstrap/scss/navbar";
 @import "bootstrap/scss/card";
-//  @import "bootstrap/scss/breadcrumb";
 @import "bootstrap/scss/pagination";
- @import "bootstrap/scss/badge";
-//  @import "bootstrap/scss/jumbotron";
- // @import "bootstrap/scss/alert";
- @import "bootstrap/scss/progress";
-@import "bootstrap/scss/media";
-//  @import "bootstrap/scss/list-group";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/progress";
 @import "bootstrap/scss/close";
-//  @import "bootstrap/scss/toasts";
- @import "bootstrap/scss/modal";
- @import "bootstrap/scss/tooltip";
- @import "bootstrap/scss/popover";
-//@import "bootstrap/scss/carousel";
-//  @import "bootstrap/scss/spinners";
-@import "bootstrap/scss/utilities";
-@import "bootstrap/scss/print";
+@import "bootstrap/scss/modal";
+@import "bootstrap/scss/tooltip";
+@import "bootstrap/scss/popover";
+@import "bootstrap/scss/helpers";
+@import "bootstrap/scss/utilities/api";

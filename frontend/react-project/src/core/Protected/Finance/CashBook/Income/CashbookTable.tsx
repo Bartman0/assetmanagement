@@ -97,18 +97,18 @@ const CashbookTable = (props: Props) => {
     <>
       <div className="mt-3">
         <div className="row my-3">
-          <div className="col-6 text-left">
+          <div className="col-6 text-start">
             <Button
-              className="btn custom-btn  mr-3"
+              className="btn custom-btn  me-3"
               text={t("finance:addTxn")}
               onClick={toggleIncomeModal}
               // disabled={authorizing}
               // loading={authorizing}
             />
           </div>
-          <div className="col-6 text-right">
+          <div className="col-6 text-end">
             <Button
-              className="btn custom-btn  mr-3"
+              className="btn custom-btn  me-3"
               text={t("finance:manageIC")}
               // disabled={authorizing}
               // loading={authorizing}

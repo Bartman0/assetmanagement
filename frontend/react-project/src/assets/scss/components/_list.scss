@@ -184,7 +184,7 @@
       }
     }
     &_scrolllg {
-      @include media-breakpoint-down(lg) {
+      @include media-breakpoint-down(xl) {
         display: flex;
         margin-bottom: 1rem;
         @include scrollable($blue);
@@ -192,7 +192,7 @@
       }
 
       li {
-        @include media-breakpoint-down(lg) {
+        @include media-breakpoint-down(xl) {
           flex-shrink: 0;
           margin-right: 1rem;
         }

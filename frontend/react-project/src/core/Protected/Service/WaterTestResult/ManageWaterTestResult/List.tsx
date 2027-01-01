@@ -59,7 +59,7 @@ const List = (props: Props) => {
   return (
     <div className="row justify-content-end mt-4">
       <div className="col-md-3">
-        <div className="form-group my-0 mr-3">
+        <div className="form-group my-0 me-3">
           <div className="row mt-1">
             <div className="col-4">
               <label htmlFor="">Date From</label>
@@ -77,7 +77,7 @@ const List = (props: Props) => {
         </div>
       </div>
       <div className="col-md-3">
-        <div className="form-group my-0 mr-3">
+        <div className="form-group my-0 me-3">
           <div className="row mt-1">
             <div className="col-4">
               <label htmlFor="">Date To</label>
@@ -126,10 +126,10 @@ const List = (props: Props) => {
                             setParameterData(item);
                           }}
                         >
-                          <img src={ViewIcon} alt="" className="mr-4" />
+                          <img src={ViewIcon} alt="" className="me-4" />
                         </div>
                         <div role="button" onClick={() => props.setEditData(item)}>
-                          <img src={EditIconDark} alt="" className="mr-4" />
+                          <img src={EditIconDark} alt="" className="me-4" />
                         </div>
                         <div role="button" onClick={() => handleDeleteClick(item.id)}>
                           <img src={DeleteIcon} alt="" />

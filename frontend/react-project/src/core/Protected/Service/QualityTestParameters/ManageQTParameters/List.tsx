@@ -110,7 +110,7 @@ const List = (props: Props) => {
               <h5 className="des" style={{color: "#000"}}>Are you sure you want to delete ?</h5>
 
               <div role="button" id="dlt-btn">
-                <img src={DeleteIcon} alt="DLT" className="ml-2" style={{ color: "darkred" }}
+                <img src={DeleteIcon} alt="DLT" className="ms-2" style={{ color: "darkred" }}
                   onClick={() => handleDelete(idSelected)} />
               </div>
             </Alert>
@@ -148,7 +148,7 @@ const List = (props: Props) => {
                       value={item.id}
                       type="checkbox"
                       id="checked-data"
-                      className="form-check-input ml-0"
+                      className="form-check-input ms-0"
                       onChange={selectParameters}
                       checked={idSelected.includes(item.id) ? true : false}
                     />
@@ -160,7 +160,7 @@ const List = (props: Props) => {
 
                   <td className="action justify-content-center">
                     <div role="button" onClick={() => props.setEditData(item)}>
-                      <img src={EditIconDark} alt="" className="mr-4" />
+                      <img src={EditIconDark} alt="" className="me-4" />
                     </div>
                     <div role="button" onClick={() => handleDeleteClick(item.id)}>
                       <img src={DeleteIcon} alt="" />

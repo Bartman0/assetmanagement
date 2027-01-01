@@ -51,9 +51,9 @@ export default defineConfig({
         // App.scss imports "src/components/..." relative to the project root (node-sass looked
         // in the working directory).
         loadPaths: [root],
-        // Bootstrap 4's SCSS and this app's SCSS use @import, / for division and global colour
-        // functions; Dart Sass 1.x still compiles them but warns at every use. Bootstrap 4 can't
-        // move to @use, so these warnings are silenced until Bootstrap 5 (step 5 of the plan).
+        // Bootstrap 5.3's SCSS and this app's SCSS use @import, / for division and global colour
+        // functions; Dart Sass 1.x still compiles them but warns at every use. Bootstrap 5.3 itself
+        // still uses @import (its move to @use is planned for Bootstrap 6), so these stay silenced.
         quietDeps: true,
         silenceDeprecations: ["import", "global-builtin", "color-functions", "slash-div", "if-function"],
       },

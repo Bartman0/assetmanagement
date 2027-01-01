@@ -110,7 +110,7 @@ const ComponentForm = (props: Props) => {
       <div className="row rate_form align-items-center">
         <div className="col-md-12">
           <div className="form-group">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("maintainance:category")}:
             </label>
 
@@ -130,7 +130,7 @@ const ComponentForm = (props: Props) => {
         </div>
         <div className="col-md-12">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:name")} :
             </label>
 
@@ -145,16 +145,16 @@ const ComponentForm = (props: Props) => {
           </div>
         </div>
 
-        <div className="col-md-12 mt-2 text-right">
+        <div className="col-md-12 mt-2 text-end">
           <Button
-            className="btn custom-btn mr-3"
+            className="btn custom-btn me-3"
             text={t("home:save")}
             type="submit"
             disabled={props.postLoading || props.updateLoading}
             loading={props.postLoading || props.updateLoading}
           />
           <Button 
-            className="btn custom-btn-outlined mr-2"
+            className="btn custom-btn-outlined me-2"
             text={t("home:cancel")}
             type="reset"
             onClick={() => {

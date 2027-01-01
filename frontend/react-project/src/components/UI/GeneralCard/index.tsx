@@ -32,7 +32,7 @@ export const GeneralCard = (props: Props) => {
               Print
             </UncontrolledTooltip>
             <div className="action" role="button" id="printData" onClick={() => print()}>
-              <img src={PrintIcon} alt="" style={{ filter: "none" }} className="mr-1" />
+              <img src={PrintIcon} alt="" style={{ filter: "none" }} className="me-1" />
             </div>
           </div>
         )}

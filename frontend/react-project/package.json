@@ -16,7 +16,7 @@
     "dependencies": {
         "@react-leaflet/core": "^2.1.0",
         "axios": "^1.23.0",
-        "bootstrap": "^4.5.3",
+        "bootstrap": "^5.3.9",
         "classnames": "^2.3.1",
         "echarts": "^6.1.0",
         "formik": "^2.4.9",
@@ -33,7 +33,7 @@
         "react-select": "^5.10.2",
         "react-to-print": "^3.3.0",
         "react-toastify": "^11.2.0",
-        "reactstrap": "^8.7.1",
+        "reactstrap": "^9.2.3",
         "redux": "^5.0.1",
         "redux-thunk": "^3.1.0",
         "yet-another-react-lightbox": "^3.33.3",

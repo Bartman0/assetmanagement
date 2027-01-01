@@ -26,7 +26,7 @@ const Beneficiaries = (props: IProps) => {
   }, [props.langugae]);
 
   return (
-    <GeneralCard title={t("home:beneficiaryinfo")} className="text-left" action={toggleModal}>
+    <GeneralCard title={t("home:beneficiaryinfo")} className="text-start" action={toggleModal}>
       <div className="tableCard dashboard">
         <div className="table-scroll">
           <div className="data-table data-table-even-stripe">

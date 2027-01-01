@@ -144,7 +144,7 @@
     width: 100%;
     background-color: $blue-100;
     // padding-left: var(--sidebar-width) ;
-    // @include media-breakpoint-down(md){
+    // @include media-breakpoint-down(lg){
     //   padding-left: 0;
     // }
     main {
@@ -154,7 +154,7 @@
         transform: translateX(var(--sidebar-width));
         // overflow-y: auto;
         transition: padding $time-func-1 0.25s, transform $time-func-1 0.25s, width $time-func-1 0.25s;
-        @include media-breakpoint-down(lg) {
+        @include media-breakpoint-down(xl) {
             transform: translateX(0);
             width: 100%;
         }
@@ -199,19 +199,19 @@
     }
     &.toggled {
         // padding-left: 0;
-        // @include media-breakpoint-down(md){
+        // @include media-breakpoint-down(lg){
         //   padding-left: var(--sidebar-width);
         // }
         .sidebar {
             transform: translateX(calc(-1 * var(--sidebar-width)));
-            @include media-breakpoint-down(md) {
+            @include media-breakpoint-down(lg) {
                 transform: translateX(0);
             }
         }
         main {
             width: 100%;
             transform: translateX(0);
-            @include media-breakpoint-down(md) {
+            @include media-breakpoint-down(lg) {
                 // transform: translateX(var(--sidebar-width));
                 width: 100%;
             }
@@ -224,7 +224,7 @@
         main {
             width: calc(100% - var(--sidebar-width) - var(--shorcut-width));
             transform: translateX(calc(var(--sidebar-width) + var(--shorcut-width)));
-            @include media-breakpoint-down(md) {
+            @include media-breakpoint-down(lg) {
                 transform: translateX(var(--shortcut-width));
                 width: calc(100% - var(--shorcut-width));
                 margin-left: var(--shorcut-width);
@@ -238,7 +238,7 @@
             main {
                 transform: translateX(var(--shorcut-width));
                 width: calc(100% - var(--shorcut-width));
-                @include media-breakpoint-down(md) {
+                @include media-breakpoint-down(lg) {
                     transform: translateX(var(--shortcut-width));
                     width: calc(100% - var(--shorcut-width));
                 }

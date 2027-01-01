@@ -61,7 +61,7 @@ const List = (props: Props) => {
   return (
     <div className="row justify-content-end mt-4">
       <div className="col-md-3">
-        <div className="form-group my-0 mr-3">
+        <div className="form-group my-0 me-3">
           <div className="row mt-1">
             <div className="col-4">
               <label htmlFor="" style={{ width: "115%" }}>{t("finance:datefrom")}:</label>
@@ -79,7 +79,7 @@ const List = (props: Props) => {
         </div>
       </div>
       <div className="col-md-3">
-        <div className="form-group my-0 mr-3">
+        <div className="form-group my-0 me-3">
           <div className="row mt-1">
             <div className="col-4">
               <label htmlFor="">{t("finance:dateto")}:</label>
@@ -133,7 +133,7 @@ const List = (props: Props) => {
                         {/* Measured by TokenTap: not editable by hand (the server refuses it too). Deleting stays allowed. */}
                         {item.source !== "telemetry" && (
                           <div role="button" onClick={() => props.setEditData(item)}>
-                            <img src={EditIconDark} alt="" className="mr-4" />
+                            <img src={EditIconDark} alt="" className="me-4" />
                           </div>
                         )}
                         <div role="button" onClick={() => handleDeleteClick(item.id)}>

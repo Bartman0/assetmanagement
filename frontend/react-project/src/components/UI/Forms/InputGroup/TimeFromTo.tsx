@@ -5,7 +5,7 @@ import "./inputGroup.scss";
 const TimeFromTo = ({ label, from_name, to_name, values, setFieldValue }: any) => {
   return (
     <div className="form-group">
-      <label htmlFor="" className="mr-1">
+      <label htmlFor="" className="me-1">
         {label}
       </label>
 
@@ -20,7 +20,7 @@ const TimeFromTo = ({ label, from_name, to_name, values, setFieldValue }: any) =
           }}
         />
         <input
-          className="form-control ml-2"
+          className="form-control ms-2"
           name={to_name}
           type="time"
           value={values[to_name]}

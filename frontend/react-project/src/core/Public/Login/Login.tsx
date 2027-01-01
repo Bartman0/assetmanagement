@@ -100,7 +100,7 @@ const LoginForm = ({ authorizing, handleLogin }: LoginFormProps) => {
 
         <div className="auth-form">
           <div className="form-group align-vertical">
-            <label htmlFor="" className="mr-4 label">
+            <label htmlFor="" className="me-4 label">
               {t("login:input.username.title")}
             </label>
             <input
@@ -114,7 +114,7 @@ const LoginForm = ({ authorizing, handleLogin }: LoginFormProps) => {
           </div>
 
           <div className="form-group align-vertical mt-4">
-            <label htmlFor="" className="mr-4 label">
+            <label htmlFor="" className="me-4 label">
               {t("login:input.password.title")}
             </label>
 

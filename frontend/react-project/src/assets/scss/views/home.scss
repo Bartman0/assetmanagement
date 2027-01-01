@@ -20,7 +20,7 @@
         font-family: "Roboto";
         border-bottom: 2px solid #ebf2f7;
         padding-bottom: 15px;
-        @include media-breakpoint-down(md) {
+        @include media-breakpoint-down(lg) {
             font-size: 18px;
         }
     }

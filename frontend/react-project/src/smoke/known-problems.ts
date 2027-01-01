@@ -16,12 +16,6 @@ export interface KnownProblem {
 const missingKey = (component: string) =>
   new RegExp(`unique "key" prop[\\s\\S]*render method of \`${component}\``);
 
-// React 18.3 warns once per component that defaultProps on function components will stop working
-// (React 19 ignores them). The first line of the component stack names the component and its file,
-// so the match can tell a library's components from the app's.
-const defaultPropsIn = (where: string) =>
-  new RegExp(`Support for defaultProps will be removed from function components[^\\n]*\\n\\s*at \\S+ \\([^)\\n]*${where}`);
-
 export const KNOWN_PROBLEMS: KnownProblem[] = [
   {
     id: "sidebar-missing-key",
@@ -78,12 +72,14 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     reason: "The water supply record form sets both value and defaultValue on the total supply input.",
   },
   // New with React 18.3 (step 2): deprecation warnings for existing code, not new defects.
+  // New with reactstrap 9 (step 5).
   {
-    id: "reactstrap-default-props",
+    id: "reactstrap-tooltip-transition",
     routes: "*",
-    match: defaultPropsIn("reactstrap"),
-    reason: "React 18.3 deprecates defaultProps on function components; reactstrap 8 uses them (Nav, NavItem, Row, Col, Table, TabPane, Tooltip, ...). Goes with reactstrap 9 (step 5).",
+    match: /The prop `(transition\.timeout` is marked as required in `PopperContent|timeout` is marked as required in `Fade)`/,
+    reason: "reactstrap 9.2.3 bug: PopperContent copies Fade.defaultProps, which Fade (now a function component) no longer has, and Tooltip can't pass a transition (warned by PopperContent, and by Fade when the tooltip opens). Only effect: tooltips show without their fade. React 19 (step 6) no longer checks propTypes.",
   },
+
   {
     id: "styled-select-default-props",
     routes: "*",

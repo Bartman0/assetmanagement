@@ -105,7 +105,7 @@ const CashBook = (props: Props) => {
             <div className="row justify-content-end" style={{ flex: 1.2 }}>
               <div className="col-4">
                 <div className="d-flex">
-                  <div className="mr-2">
+                  <div className="me-2">
                     <CustomRadio
                       label={t("finance:byDate")}
                       id="byDate"
@@ -115,7 +115,7 @@ const CashBook = (props: Props) => {
                       onChange={(e) => setCashbookType(e.target.value)}
                     />
                   </div>
-                  <div className="ml-2">
+                  <div className="ms-2">
                     <CustomRadio
                       label={t("finance:byMonth")}
                       id="byMonth"
@@ -130,7 +130,7 @@ const CashBook = (props: Props) => {
               {cashbookType === "byDate" && (
                 <>
                   <div className="col-4">
-                    <div className="form-group my-0 mr-3">
+                    <div className="form-group my-0 me-3">
                       <div className="row">
                         <div className="col-4">
                           <label htmlFor="">{t("finance:datefrom")}</label>
@@ -148,7 +148,7 @@ const CashBook = (props: Props) => {
                     </div>
                   </div>
                   <div className="col-4">
-                    <div className="form-group my-0 mr-3">
+                    <div className="form-group my-0 me-3">
                       <div className="row">
                         <div className="col-4">
                           <label htmlFor="">{t("finance:dateto")}</label>
@@ -173,7 +173,7 @@ const CashBook = (props: Props) => {
               {cashbookType === "byMonth" && (
                 <>
                   <div className="col-6">
-                    <div className="form-group my-0 mr-3">
+                    <div className="form-group my-0 me-3">
                       <div className="row">
                         <div className="col-4">
                           <label htmlFor="">{t("finance:selectMnth")}</label>

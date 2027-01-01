@@ -95,7 +95,7 @@ const OtherParamaters = (props: Props) => {
       <div className="row rate_form align-items-center">
         <div className="col-md-12">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:inflation")} :
             </label>
 
@@ -111,7 +111,7 @@ const OtherParamaters = (props: Props) => {
         </div>
         <div className="col-md-12">
           <div className="form-group">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:daeams")} :
             </label>
 
@@ -132,7 +132,7 @@ const OtherParamaters = (props: Props) => {
             <FormikValidationError name="dis_allow_edit" errors={errors} touched={touched} />
           </div>
         </div>
-        <div className="col-md-12 mt-2 text-right">
+        <div className="col-md-12 mt-2 text-end">
           <Button
             className="btn custom-btn"
             text={t("home:save")}

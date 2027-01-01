@@ -90,7 +90,7 @@ const Form = (props: Props) => {
       <div className="row">
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:beneficiary")} {t("home:households")}:
             </label>
 
@@ -106,7 +106,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:beneficiary")} {t("home:population")}:
             </label>
 
@@ -126,7 +126,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:instConn")}:
             </label>
 
@@ -146,7 +146,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:publicTaps")}:
             </label>
 
@@ -162,7 +162,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:name")}:
             </label>
 
@@ -177,7 +177,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:beltType")}:
             </label>
 
@@ -192,7 +192,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-lg-12">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:coverageArea")}:
             </label>
 
@@ -208,15 +208,15 @@ const Form = (props: Props) => {
           </div>
         </div>
 
-        <div className="col-md-12 text-right">
+        <div className="col-md-12 text-end">
           <Button
-            className="btn custom-btn  mr-3"
+            className="btn custom-btn  me-3"
             text={t("home:save")}
             disabled={props.postLoading || props.updateLoading}
             loading={props.postLoading || props.updateLoading}
           />
           <Button
-            className="btn custom-btn-outlined mr-3"
+            className="btn custom-btn-outlined me-3"
             text={t("home:cancel")}
             type="button"
             onClick={() => {

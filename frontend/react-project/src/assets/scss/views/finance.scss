@@ -53,7 +53,7 @@
         // font-family: 'Roboto', sans-serif;
         padding: 0.975rem auto 1rem auto;
         color: #1BC167;
-        @include media-breakpoint-down(lg) {
+        @include media-breakpoint-down(xl) {
             font-size: 18px;
         }
     }
@@ -63,7 +63,7 @@
         font-weight: bold;
         // font-family: 'Roboto';
         margin-top: 0.5rem;
-        @include media-breakpoint-down(lg) {
+        @include media-breakpoint-down(xl) {
             font-size: 12px;
         }
     }

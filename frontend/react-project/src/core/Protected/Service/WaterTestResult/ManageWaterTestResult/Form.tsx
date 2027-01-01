@@ -132,7 +132,7 @@ const Form = (props: Props) => {
           <div className="row align-items-center">
             <div className="col-md-3">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:supplyDate")} :
                 </label>
 
@@ -161,7 +161,7 @@ const Form = (props: Props) => {
             {dateRange && (
               <div className="col-lg-3">
                 <div className="form-group ">
-                  <label htmlFor="" className="mr-1">
+                  <label htmlFor="" className="me-1">
                     {t("home:supplyendDate")} :
                   </label>
 
@@ -188,7 +188,7 @@ const Form = (props: Props) => {
                   {values.test_result_parameter?.map((item, index) => (
                     <div className="col-md-3" key={index}>
                       <div className="form-group ">
-                        <label htmlFor="" className="mr-1">
+                        <label htmlFor="" className="me-1">
                           {item.parameter_name} :
                         </label>
 
@@ -211,8 +211,8 @@ const Form = (props: Props) => {
                       </div>
                     </div>
                   ))}
-                  <div className="col-md-12 text-right">
-                    <Button className="btn custom-btn mr-2"
+                  <div className="col-md-12 text-end">
+                    <Button className="btn custom-btn me-2"
                       type="submit"
                       text={t("home:save")}
                     />

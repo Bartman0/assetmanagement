@@ -43,9 +43,9 @@ interface BodyProps {
 export const CostData = (props: BodyProps) => {
   return (
     <>
-      <td className="text-left">{props.data.maintenance_action}</td> 
-      <td className="text-left">{props.data.next_action}</td>
-      <td className="text-left">{props.currency} {props.data.seggregated_or_unseggregated_cost}</td>
+      <td className="text-start">{props.data.maintenance_action}</td> 
+      <td className="text-start">{props.data.next_action}</td>
+      <td className="text-start">{props.currency} {props.data.seggregated_or_unseggregated_cost}</td>
     </>
   );
 };

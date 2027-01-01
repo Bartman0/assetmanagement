@@ -86,7 +86,7 @@
         &__content {
             padding: 1.5rem 0;
             position: relative;
-            @include media-breakpoint-down(sm) {
+            @include media-breakpoint-down(md) {
                 padding: 1.5rem;
             }
             p {

@@ -117,7 +117,7 @@ const OtherExpenseForm = (props: Props) => {
       <div className="row rate_form align-items-center">
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:applyDate")}{" "}
               <TooltipLabel id={"apd"} text={t("home:appdate")} />:
             </label>
@@ -135,7 +135,7 @@ const OtherExpenseForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:expenseHeading")} :
             </label>
 
@@ -151,7 +151,7 @@ const OtherExpenseForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:yearlyExpnd")} ({props.currency}):
             </label>
 
@@ -168,7 +168,7 @@ const OtherExpenseForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:transactionType")} :
             </label>
 
@@ -185,12 +185,12 @@ const OtherExpenseForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:afsd")} :
             </label>
 
             <div className="d-flex">
-              <div className="mr-2">
+              <div className="me-2">
                 <CustomRadio
                   label={"Yes"}
                   id="yes"
@@ -201,7 +201,7 @@ const OtherExpenseForm = (props: Props) => {
                   tooltipData={t("home:ifyes")}
                 />
               </div>
-              <div className="ml-2">
+              <div className="ms-2">
                 <CustomRadio
                   label={"No"}
                   id="no"
@@ -219,12 +219,12 @@ const OtherExpenseForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:oneTimeCost")} :
             </label>
 
             <div className="d-flex">
-              <div className="mr-2">
+              <div className="me-2">
                 <CustomRadio
                   label={"Yes"}
                   id="noOTC"
@@ -234,7 +234,7 @@ const OtherExpenseForm = (props: Props) => {
                   onChange={(e) => setFieldValue("one_time_cost", false)}
                 />
               </div>
-              <div className="ml-2">
+              <div className="ms-2">
                 <CustomRadio
                   label={"No (One Time)"}
                   id="yesOTC"
@@ -248,16 +248,16 @@ const OtherExpenseForm = (props: Props) => {
             <FormikValidationError name="yearly_expense" errors={errors} touched={touched} />
           </div>
         </div>
-        <div className="col-md-12 mt-2 text-right">
+        <div className="col-md-12 mt-2 text-end">
           <Button
-            className="btn custom-btn mr-2"
+            className="btn custom-btn me-2"
             text={t("home:save")}
             type="submit"
             disabled={props.postLoading || props.updateLoading}
             loading={props.postLoading || props.updateLoading}
           />
           <Button
-            className="btn custom-btn-outlined mr-3"
+            className="btn custom-btn-outlined me-3"
             text={t("home:cancel")}
             type='reset'
             onClick={() => {

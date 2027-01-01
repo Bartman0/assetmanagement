@@ -161,7 +161,7 @@ label {
   }
 
   &__xl {
-    @include media-breakpoint-down(lg) {
+    @include media-breakpoint-down(xl) {
       flex-direction: column;
       align-items: flex-start;
     }

@@ -103,7 +103,7 @@ const Form = (props: Props) => {
       <div className="row">
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("home:houseConn")}{" "}
               {/* <TooltipLabel id={"tnohuws"} text={`Total number of houses using water system`} />: */}
             </label>
@@ -121,7 +121,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("home:instConn")}{" "}
               {/* <TooltipLabel
                 id={"tnoieocu"}
@@ -148,7 +148,7 @@ const Form = (props: Props) => {
 
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("home:publicConn")}:
             </label>
 
@@ -166,7 +166,7 @@ const Form = (props: Props) => {
 
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("home:commercialConn")}{" "}
               {/* <TooltipLabel
                 id={"tnocuws"}
@@ -189,7 +189,7 @@ const Form = (props: Props) => {
 
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 ">
+            <label htmlFor="" className="me-1 ">
               {t("home:applyDate")}{" "}
               <TooltipLabel
                 id={"tnohuws"}
@@ -209,16 +209,16 @@ const Form = (props: Props) => {
           </div>
         </div>
 
-        <div className="col-md-12 text-right">
+        <div className="col-md-12 text-end">
           <Button
             type="submit"
-            className="btn custom-btn  mr-3"
+            className="btn custom-btn  me-3"
             text={t("home:save")}
             loading={props.postLoading || props.updateLoading}
             disabled={props.postLoading || props.updateLoading}
           />
           <Button
-            className="btn custom-btn-outlined mr-3"
+            className="btn custom-btn-outlined me-3"
             text={t("home:cancel")}
             type="button"
             onClick={() => {

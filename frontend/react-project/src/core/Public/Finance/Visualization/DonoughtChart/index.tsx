@@ -106,7 +106,7 @@ const DonoughtChart = (props: Props) => {
   return (
     <div className="row">
       <div className="col-lg-6">
-        <GeneralCard title={t("home:incomeDistribution")} className="mr-md-3 mt-2" print={true}>
+        <GeneralCard title={t("home:incomeDistribution")} className="me-md-3 mt-2" print={true}>
           <GeneralChart
             minHeight={250}
             options={{
@@ -176,7 +176,7 @@ const DonoughtChart = (props: Props) => {
       <div className="col-lg-6">
         <GeneralCard
           title={[t("home:expenditureDistribution"), " - " ,t("home:actual")]}
-          className="ml-md-3  mt-2"
+          className="ms-md-3  mt-2"
           print={true}
         >
           <GeneralChart

@@ -86,7 +86,7 @@ const GeneralInfo = (props: Props) => {
     <div className="container py-3 ">
       <div className="row">
         <div className="col-lg-12">
-          <GeneralCard title={t("home:updateNotifications")} className="text-left">
+          <GeneralCard title={t("home:updateNotifications")} className="text-start">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -97,7 +97,7 @@ const GeneralInfo = (props: Props) => {
               <div className="row">
                 <div className="col-lg-6">
                   <div className="form-group ">
-                    <label htmlFor="" className="mr-1 ">
+                    <label htmlFor="" className="me-1 ">
                       {t("home:initialDate")}:
                     </label>
 
@@ -114,7 +114,7 @@ const GeneralInfo = (props: Props) => {
 
                 <div className="col-lg-6">
                   <div className="form-group ">
-                    <label htmlFor="" className="mr-1 ">
+                    <label htmlFor="" className="me-1 ">
                       {t("home:inp")} {t("home:inday")}:
                     </label>
 
@@ -134,7 +134,7 @@ const GeneralInfo = (props: Props) => {
                 </div>
                 <div className="col-lg-6">
                   <div className="form-group ">
-                    <label htmlFor="" className="mr-1 ">
+                    <label htmlFor="" className="me-1 ">
                       {t("home:enp")} {t("home:inday")}:
                     </label>
 
@@ -154,7 +154,7 @@ const GeneralInfo = (props: Props) => {
                 </div>
                 <div className="col-lg-6">
                   <div className="form-group ">
-                    <label htmlFor="" className="mr-1 ">
+                    <label htmlFor="" className="me-1 ">
                       {t("home:trnp")} {t("home:inday")}:
                     </label>
 
@@ -174,7 +174,7 @@ const GeneralInfo = (props: Props) => {
                 </div>
                 <div className="col-lg-6">
                   <div className="form-group ">
-                    <label htmlFor="" className="mr-1 ">
+                    <label htmlFor="" className="me-1 ">
                       {t("home:srnp")} {t("home:inday")}:
                     </label>
 
@@ -194,7 +194,7 @@ const GeneralInfo = (props: Props) => {
                 </div>
                 <div className="col-lg-6">
                   <div className="form-group ">
-                    <label htmlFor="" className="mr-1 ">
+                    <label htmlFor="" className="me-1 ">
                       {t("home:mnb")} {t("home:inday")}:
                     </label>
 
@@ -214,7 +214,7 @@ const GeneralInfo = (props: Props) => {
                 </div>
                 <div className="col-lg-6">
                   <div className="form-group ">
-                    <label htmlFor="" className="mr-1 ">
+                    <label htmlFor="" className="me-1 ">
                       {t("home:mna")} {t("home:inday")}:
                     </label>
 
@@ -232,9 +232,9 @@ const GeneralInfo = (props: Props) => {
                     />
                   </div>
                 </div>
-                <div className="col-12 text-right mt-5">
+                <div className="col-12 text-end mt-5">
                   <Button
-                    className="btn custom-btn  mr-3"
+                    className="btn custom-btn  me-3"
                     text={t("home:save")}
                     type="submit"
                     disabled={props.loading}

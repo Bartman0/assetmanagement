@@ -37,7 +37,7 @@ const Table = (props: IProps) => {
                 <th style={{ whiteSpace: "break-spaces" }} colSpan={2}>
                   {t("finance:epc")} (%)
                 </th>
-                <th style={{}} className="text-right">
+                <th style={{}} className="text-end">
                   {t("home:total")}
                 </th>
               </tr>
@@ -71,25 +71,25 @@ const Table = (props: IProps) => {
                       {item.estimated_paying_connection}% of {getNumberByLanguage(props.incomeEstimates?.total_connection)}
                     </td>
 
-                    <td className="text-right">
+                    <td className="text-end">
                       {props.scheme?.currency}. {item.income_total || "-"}
                     </td>
                   </tr>
                 ))}
 
                 <tr className="table-border-top">
-                  <td className="text-right" colSpan={5}>
+                  <td className="text-end" colSpan={5}>
                     {t("finance:otherinc")}
                   </td>
-                  <td className="text-right" colSpan={3}>
+                  <td className="text-end" colSpan={3}>
                     {props.incomeEstimates?.other_income || "-"}
                   </td>
                 </tr>
                 <tr className="">
-                  <td className="text-right" colSpan={5}>
+                  <td className="text-end" colSpan={5}>
                     {t("finance:total")}
                   </td>
-                  <td colSpan={2} className="text-right">
+                  <td colSpan={2} className="text-end">
                     {props.incomeEstimates?.total_income || "-"}
                   </td>
                 </tr>
@@ -110,18 +110,18 @@ const Table = (props: IProps) => {
                   <td>{getNumberByLanguage(props.incomeEstimates?.income)}</td>
                 </tr>
                 <tr className="table-border-top">
-                  <td className="text-right" colSpan={8}>
+                  <td className="text-end" colSpan={8}>
                     {t("finance:OET")}
                   </td>
-                  <td className="text-right" colSpan={3}>
+                  <td className="text-end" colSpan={3}>
                     {getNumberByLanguage(props.incomeEstimates?.other_income || 0)}
                   </td>
                 </tr>
                 <tr className="">
-                  <td className="text-right" colSpan={8}>
+                  <td className="text-end" colSpan={8}>
                     {t("finance:total")}
                   </td>
-                  <td className="text-right" colSpan={3}>
+                  <td className="text-end" colSpan={3}>
                     {getNumberByLanguage(props.incomeEstimates?.total_income || 0)}
                   </td>
                 </tr>

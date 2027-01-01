@@ -156,7 +156,7 @@ const IncomeForm = (props: Props) => {
         <div className="col-md-12">
           <div className="form-group ">
             <div className="form-group">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
                 {t("finance:category")} {}:
               </label>
 
@@ -177,7 +177,7 @@ const IncomeForm = (props: Props) => {
           </div>
           <div className="form-group ">
             <div className="form-group">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
                 {t("finance:date")} :
               </label>
 
@@ -193,7 +193,7 @@ const IncomeForm = (props: Props) => {
           </div>
           <div className="form-group ">
             <div className="form-group">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
                 {t("finance:title")}:
               </label>
 
@@ -210,7 +210,7 @@ const IncomeForm = (props: Props) => {
           {values?.category?.e_name === "Water Sales" && (
             <div className="form-group ">
               <div className="form-group">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("finance:waterSupplied")} :
                 </label>
 
@@ -229,7 +229,7 @@ const IncomeForm = (props: Props) => {
 
           <div className="form-group ">
             <div className="form-group">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
                 {t("finance:amount")} ({props.currency}):
               </label>
 
@@ -247,7 +247,7 @@ const IncomeForm = (props: Props) => {
 
           <div className="form-group ">
             <div className="form-group">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
                 {t("home:remarks")}:
               </label>
 
@@ -263,7 +263,7 @@ const IncomeForm = (props: Props) => {
           </div>
         </div>
 
-        <div className="col-md-12 text-right">
+        <div className="col-md-12 text-end">
           <Button
             className="btn custom-btn mt-2"
             text={t("home:save")}

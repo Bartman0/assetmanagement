@@ -90,7 +90,7 @@ const Form = (props: Props) => {
       <div className="row align-items-center">
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:param")} {t("home:name")}:
             </label>
 
@@ -106,7 +106,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:unit")}:
             </label>
 
@@ -122,7 +122,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:ndwq")} <TooltipLabel id={"NDWQ"} text={t("home:ndwstandard")} />:
             </label>
 
@@ -138,7 +138,7 @@ const Form = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("home:types")}:
             </label>
 
@@ -157,9 +157,9 @@ const Form = (props: Props) => {
           </div>
         </div>
 
-        <div className="col-md-12 text-right">
+        <div className="col-md-12 text-end">
           <Button
-            className="btn custom-btn  mr-2"
+            className="btn custom-btn  me-2"
             text={t("home:save")}
             disabled={props.loading}
             loading={props.loading}

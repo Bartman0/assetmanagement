@@ -39,9 +39,9 @@ const TapTable = ({ devices, selectedId, onSelect, language, now }: Props) => {
               <th style={{ borderRadius: "5px 0 0 0" }}>{t("taps:columns.name")}</th>
               <th>{t("taps:columns.status")}</th>
               <th>{t("taps:columns.lastSeen")}</th>
-              <th className="text-right">{t("taps:columns.battery")}</th>
-              <th className="text-right">{t("taps:columns.signal")}</th>
-              <th className="text-right">{t("taps:columns.litresToday")}</th>
+              <th className="text-end">{t("taps:columns.battery")}</th>
+              <th className="text-end">{t("taps:columns.signal")}</th>
+              <th className="text-end">{t("taps:columns.litresToday")}</th>
               <th style={{ borderRadius: "0 5px 0 0" }}>{t("taps:columns.openAlerts")}</th>
             </tr>
           </thead>
@@ -73,9 +73,9 @@ const TapTable = ({ devices, selectedId, onSelect, language, now }: Props) => {
                   <td title={formatUtcDateTime(device.last_seen_at, language)}>
                     {formatLastSeen(lastSeen(device.last_seen_at, now), t, language)}
                   </td>
-                  <td className="text-right">{formatTapNumber(device.bat, 2, language) || MISSING_VALUE}</td>
-                  <td className="text-right">{formatTapNumber(device.rssi, 0, language) || MISSING_VALUE}</td>
-                  <td className="text-right">{formatTapNumber(device.litres_today, 0, language) || MISSING_VALUE}</td>
+                  <td className="text-end">{formatTapNumber(device.bat, 2, language) || MISSING_VALUE}</td>
+                  <td className="text-end">{formatTapNumber(device.rssi, 0, language) || MISSING_VALUE}</td>
+                  <td className="text-end">{formatTapNumber(device.litres_today, 0, language) || MISSING_VALUE}</td>
                   <td>
                     {device.open_alerts && device.open_alerts.length
                       ? device.open_alerts.map((kind) => alertKindLabel(kind)).join(", ")

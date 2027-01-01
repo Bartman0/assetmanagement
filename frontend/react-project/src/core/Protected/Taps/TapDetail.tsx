@@ -176,7 +176,7 @@ const TapDetail = ({ deviceId, device, language, now, onClose }: Props) => {
         <p className="text-muted">{t("taps:detail.chartEmpty")}</p>
       ) : (
         <>
-          <p className="sr-only">
+          <p className="visually-hidden">
             {t("taps:detail.chartSummary", {
               total: formatTapNumber(total, 0, language),
               max: formatTapNumber(max, 0, language),

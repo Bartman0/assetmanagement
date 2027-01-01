@@ -18,7 +18,7 @@ const SampleTable = (props: Props) => {
               <th>Category</th>
               <th>Manufacturer Name</th>
               <th>Make Year</th>
-              <th className="text-right">कार्य</th>
+              <th className="text-end">कार्य</th>
             </tr>
           </thead>
           <tbody>

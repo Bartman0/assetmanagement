@@ -227,7 +227,7 @@ const ExpenseForm = (props: Props) => {
       <div className="row align-items-center">
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("maintainance:compone")} {t("home:name")} :
             </label>
 
@@ -248,7 +248,7 @@ const ExpenseForm = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("maintainance:nofcomponents")}{" "}
               <TooltipLabel id={"nocints"} text={t("home:noc")} />
             </label>
@@ -265,7 +265,7 @@ const ExpenseForm = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:possibleFailure")}:
             </label>
 
@@ -281,7 +281,7 @@ const ExpenseForm = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:maintainanceAction")}:
             </label>
 
@@ -297,7 +297,7 @@ const ExpenseForm = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:maintainanceInterval")}:
             </label>
 
@@ -317,7 +317,7 @@ const ExpenseForm = (props: Props) => {
               />
               <select
                 id="border-left"
-                className="form-control"
+                className="form-select"
                 name="interval_unit"
                 value={values.interval_unit}
                 onChange={(e) => {
@@ -353,7 +353,7 @@ const ExpenseForm = (props: Props) => {
         {!values.is_cost_seggregated && (
           <div className="col-lg-4">
             <div className="form-group ">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
               {t("home:compexpected")} {t("home:maintenance")} {t("home:cost")} ({props.scheme?.currency}):
               </label>
 
@@ -374,7 +374,7 @@ const ExpenseForm = (props: Props) => {
           <>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("finance:LabourCost")} ({props.scheme?.currency}): <TooltipLabel id="lc" text={t("finance:LC")} />
                 </label>
 
@@ -391,7 +391,7 @@ const ExpenseForm = (props: Props) => {
             </div>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("finance:MaterialCost")} ({props.scheme?.currency}): <TooltipLabel id="cc" text={t("finance:CC")} />
                 </label>
 
@@ -408,7 +408,7 @@ const ExpenseForm = (props: Props) => {
             </div>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("finance:ReplacementCost")} ({props.scheme?.currency}): <TooltipLabel id="rc" text={t("finance:RC")} />
                 </label>
 
@@ -428,7 +428,7 @@ const ExpenseForm = (props: Props) => {
 
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:pof")} :
             </label>
 
@@ -453,7 +453,7 @@ const ExpenseForm = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:iof")}:
             </label>
 
@@ -474,7 +474,7 @@ const ExpenseForm = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:mitigation")}:
               <TooltipLabel id="miti" text={t("finance:miti")}/>
             </label>
@@ -496,7 +496,7 @@ const ExpenseForm = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:person")}:
             </label>
 
@@ -514,7 +514,7 @@ const ExpenseForm = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:applyDate")}{" "}
               <TooltipLabel
                 id={"apd"}
@@ -535,7 +535,7 @@ const ExpenseForm = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:nextActionDate")}{" "}
               <TooltipLabel
                 id={"mada"}
@@ -556,7 +556,7 @@ const ExpenseForm = (props: Props) => {
         </div>
         <div className="col-lg-4">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:componentPicture")}:
             </label>
 
@@ -588,9 +588,9 @@ const ExpenseForm = (props: Props) => {
         </div>
       </div>
 
-      <div className="col-md-12 text-right">
+      <div className="col-md-12 text-end">
         <Button
-          className="btn custom-btn  mr-3"
+          className="btn custom-btn  me-3"
           text={t("home:save")}
           type="submit"
           loading={props.postLoading || props.updateLoading}
@@ -599,7 +599,7 @@ const ExpenseForm = (props: Props) => {
         // loading={authorizing}
         />
         <Button
-          className="btn custom-btn-outlined  mr-3"
+          className="btn custom-btn-outlined  me-3"
           text={t("home:cancel")}
           type="button"
           onClick={() => props.toggle()}

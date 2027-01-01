@@ -261,10 +261,10 @@ const Sidebar = (props: Props) => {
       <div className=" my-3">
         <div className="align-vertical justify-content-between">
           <div>
-            <h6 className="ml-2 sidebar-text des sidebar-brand">
+            <h6 className="ms-2 sidebar-text des sidebar-brand">
               {schemeDetails?.scheme_name || "-"}
             </h6>
-            <span className="ml-2  sidebar-text mt-0 sidebar-brand small">
+            <span className="ms-2  sidebar-text mt-0 sidebar-brand small">
               {schemeDetails?.location || "-"}
             </span>
           </div>
@@ -295,7 +295,7 @@ const Sidebar = (props: Props) => {
                 <li key={item.name}>
                   <UncontrolledCollapse
                     toggler={`#${item.name}`}
-                    className="ml-3 menu__collapsable-sub collapse"
+                    className="ms-3 menu__collapsable-sub collapse"
                   >
                     {item.children.map((subitem) => (
                       <Link

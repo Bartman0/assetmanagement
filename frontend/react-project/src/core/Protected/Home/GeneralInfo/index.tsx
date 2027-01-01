@@ -112,7 +112,7 @@ const GeneralInfo = (props: Props) => {
   console.log(errors, "<<<<<<");
 
   return (
-    <GeneralCard title={t("home:generalInformation")} className="text-left" action={toggleModal}>
+    <GeneralCard title={t("home:generalInformation")} className="text-start" action={toggleModal}>
       <div className="data-info">
         <h6 className="title">
           {t("home:scheme")} {t("home:name")}:{" "}
@@ -158,7 +158,7 @@ keeping or in any financial projection.`}
           <div className="row">
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:scheme")} {t("home:name")}:
                 </label>
 
@@ -174,7 +174,7 @@ keeping or in any financial projection.`}
             </div>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:location")}:
                 </label>
 
@@ -190,7 +190,7 @@ keeping or in any financial projection.`}
             </div>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:waterSource")}{" "}
                   <TooltipLabel
                     id={"sowsas"}
@@ -212,7 +212,7 @@ keeping or in any financial projection.`}
             </div>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:dailytarget")} {t("home:liter")} {" "}
                   <TooltipLabel
                     id={"twspd"}
@@ -234,7 +234,7 @@ keeping or in any financial projection.`}
             </div>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:vsf")} {" "}
                   <TooltipLabel
                     id={"sbdates"}
@@ -256,7 +256,7 @@ keeping or in any financial projection.`}
             </div>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:currency")}{" "}
                   <TooltipLabel id={"curr"} text={t("home:curren")} />:
                 </label>
@@ -275,7 +275,7 @@ keeping or in any financial projection.`}
 
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:systemBuiltDate")}{" "}
                   <TooltipLabel
                     id={"sbdate"}
@@ -296,7 +296,7 @@ keeping or in any financial projection.`}
             </div>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:longitude")}:
                 </label>
 
@@ -314,7 +314,7 @@ keeping or in any financial projection.`}
             </div>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:latitude")}:
                 </label>
 
@@ -332,7 +332,7 @@ keeping or in any financial projection.`}
             </div>
             <div className="col-lg-4">
               <div className="form-group ">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:toolStartDate")}{" "}
                   <TooltipLabel
                     id={"tsdate"}
@@ -352,16 +352,16 @@ keeping or in any financial projection.`}
               </div>
             </div>
 
-            <div className="col-12 text-right mt-5">
+            <div className="col-12 text-end mt-5">
               <Button
-                className="btn custom-btn  mr-3"
+                className="btn custom-btn  me-3"
                 text={t("home:save")}
                 type="submit"
                 loading={props.buttonLoading}
                 disabled={props.buttonLoading}
               />
               <Button
-                className="btn custom-btn-outlined mr-3"
+                className="btn custom-btn-outlined me-3"
                 text={t("home:cancel")}
                 type="button"
                 onClick={toggleModal}

@@ -1,5 +1,7 @@
 .form {
     &-group {
+        // Bootstrap 5 dropped .form-group; this is Bootstrap 4's rule, so the forms keep their spacing.
+        margin-bottom: $form-group-margin-bottom;
         // margin: 15px auto;
         &-icon {
             position: relative;
@@ -370,14 +372,14 @@
         }
     }
     &-display {
-        @include media-breakpoint-down(sm) {
+        @include media-breakpoint-down(md) {
             margin-bottom: 0.75rem;
         }
         label {
             color: $gray-400;
             // font-weight: 700;
             margin-bottom: 0.125rem;
-            @include media-breakpoint-down(sm) {
+            @include media-breakpoint-down(md) {
                 margin-bottom: 0.25rem;
             }
         }

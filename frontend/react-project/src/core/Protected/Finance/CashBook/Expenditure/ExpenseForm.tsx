@@ -160,7 +160,7 @@ const ExpenseForm = (props: Props) => {
         <div className="col-md-12">
           <div className="form-group ">
             <div className="form-group">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
                 {t("finance:category")} :
               </label>
 
@@ -183,7 +183,7 @@ const ExpenseForm = (props: Props) => {
         <div className="col-md-12">
           <div className="form-group ">
             <div className="form-group">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
                 {t("finance:date")} :
               </label>
 
@@ -201,7 +201,7 @@ const ExpenseForm = (props: Props) => {
         <div className="col-md-12">
           <div className="form-group ">
             <div className="form-group">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
                 {t("finance:title")} :
               </label>
 
@@ -221,7 +221,7 @@ const ExpenseForm = (props: Props) => {
           <div className="col-md-12">
             <div className="form-group ">
               <div className="form-group">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("finance:amount")} :
                 </label>
 
@@ -267,7 +267,7 @@ const ExpenseForm = (props: Props) => {
           <div className="col-md-12">
             <div className="form-group ">
               <div className="form-group">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:labour")} {t("home:cost")}:
                 </label>
 
@@ -288,7 +288,7 @@ const ExpenseForm = (props: Props) => {
           <div className="col-md-12">
             <div className="form-group ">
               <div className="form-group">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:consumable")} {t("home:cost")}:
                 </label>
 
@@ -310,7 +310,7 @@ const ExpenseForm = (props: Props) => {
           <div className="col-md-12">
             <div className="form-group ">
               <div className="form-group">
-                <label htmlFor="" className="mr-1">
+                <label htmlFor="" className="me-1">
                   {t("home:replacement")} {t("home:cost")}:
                 </label>
 
@@ -330,7 +330,7 @@ const ExpenseForm = (props: Props) => {
         <div className="col-md-12">
           <div className="form-group ">
             <div className="form-group">
-              <label htmlFor="" className="mr-1">
+              <label htmlFor="" className="me-1">
                 {t("finance:remarks")} :
               </label>
 
@@ -347,7 +347,7 @@ const ExpenseForm = (props: Props) => {
           </div>
         </div>
 
-        <div className="col-md-12 text-right">
+        <div className="col-md-12 text-end">
           <Button
             className="btn custom-btn "
             text={t("home:save")}

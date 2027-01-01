@@ -110,7 +110,7 @@ const InflationParameters = (props: Props) => {
       <div className="row rate_form align-items-center">
         <div className="col-md-12">
           <div className="form-group">
-            <label htmlFor="" className="mr-1">
+            <label htmlFor="" className="me-1">
               {t("finance:daeams")}{" "}
               <TooltipLabel
                 id={"twatm"}

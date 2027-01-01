@@ -3,7 +3,7 @@ $header-bg: #FFFFFF;
     background-color: $header-bg !important;
     padding: 1rem 1rem 1rem 0;
     filter: drop-shadow(0px 5px 25px #52575d21);
-    @include media-breakpoint-down(md) {
+    @include media-breakpoint-down(lg) {
         padding: 1rem;
     }
     .toggler {
@@ -13,7 +13,7 @@ $header-bg: #FFFFFF;
     .auth {
         display: flex;
         align-items: center;
-        @include media-breakpoint-down(md) {
+        @include media-breakpoint-down(lg) {
             padding-right: 0;
         }
         h6 {
@@ -21,7 +21,7 @@ $header-bg: #FFFFFF;
             color: $theme-dark-blue;
             @include des;
             font-weight: 400;
-            @include media-breakpoint-down(sm) {
+            @include media-breakpoint-down(md) {
                 display: none;
             }
         }
@@ -35,7 +35,7 @@ $header-bg: #FFFFFF;
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
-        @include media-breakpoint-down(sm) {
+        @include media-breakpoint-down(md) {
             width: 130px;
         }
     }

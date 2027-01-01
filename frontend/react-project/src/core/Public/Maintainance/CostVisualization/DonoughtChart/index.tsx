@@ -201,7 +201,7 @@ const DonoughtChart = (props: Props) => {
       <div className="col-lg-6">
         <GeneralCard
           title={t("home:maintenanceCostDistributionActual")}
-          className="mr-md-3 mt-2"
+          className="me-md-3 mt-2"
           print={true}
         >
           <GeneralChart
@@ -271,7 +271,7 @@ const DonoughtChart = (props: Props) => {
       <div className="col-lg-6">
         <GeneralCard
           title={t("home:maintenanceCostDistributionExpected")}
-          className="ml-md-3  mt-2"
+          className="ms-md-3  mt-2"
           print={true}
         >
           <GeneralChart

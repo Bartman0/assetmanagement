@@ -140,7 +140,7 @@ const UseBasedForm = (props: Props) => {
           <div className="row">
             <div className="col-md-3">
               <div className="form-group mt-2">
-                <label htmlFor="" className="mr-1 label pl-0">
+                <label htmlFor="" className="me-1 label ps-0">
                   {t("finance:applyDate")}
                   <TooltipLabel
                     id={"apd"}
@@ -163,7 +163,7 @@ const UseBasedForm = (props: Props) => {
 
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 label pl-0">
+            <label htmlFor="" className="me-1 label ps-0">
               {t("finance:roh")}
             </label>
 
@@ -179,7 +179,7 @@ const UseBasedForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 label pl-0">
+            <label htmlFor="" className="me-1 label ps-0">
               {t("finance:roi")}
             </label>
 
@@ -195,7 +195,7 @@ const UseBasedForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 label pl-0">
+            <label htmlFor="" className="me-1 label ps-0">
               {t("finance:rop")}
             </label>
 
@@ -211,7 +211,7 @@ const UseBasedForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group ">
-            <label htmlFor="" className="mr-1 label pl-0">
+            <label htmlFor="" className="me-1 label ps-0">
               {t("finance:roc")}
             </label>
 
@@ -227,7 +227,7 @@ const UseBasedForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group">
-            <label htmlFor="" className="mr-1 label pl-0">
+            <label htmlFor="" className="me-1 label ps-0">
               {t("finance:epch")}
               <TooltipLabel id={"roh"} text={t("home:EPChouse")} />
             </label>
@@ -248,7 +248,7 @@ const UseBasedForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group">
-            <label htmlFor="" className="mr-1 label pl-0">
+            <label htmlFor="" className="me-1 label ps-0">
               {t("finance:epci")}
               <TooltipLabel id={"epci"} text={t("home:EPCinstitute")} />
             </label>
@@ -269,7 +269,7 @@ const UseBasedForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group">
-            <label htmlFor="" className="mr-1 label pl-0">
+            <label htmlFor="" className="me-1 label ps-0">
               {t("finance:epcp")}
               <TooltipLabel id={"epcp"} text={t("home:EPCpublic")} />
             </label>
@@ -290,7 +290,7 @@ const UseBasedForm = (props: Props) => {
         </div>
         <div className="col-md-3">
           <div className="form-group">
-            <label htmlFor="" className="mr-1 label pl-0">
+            <label htmlFor="" className="me-1 label ps-0">
               {t("finance:epcc")}
               <TooltipLabel id={"epcc"} text={t("home:EPCcommercial")} />
             </label>
@@ -309,9 +309,9 @@ const UseBasedForm = (props: Props) => {
             />
           </div>
         </div>
-        <div className="col-md-12 mt-2 text-right">
+        <div className="col-md-12 mt-2 text-end">
           <Button
-            className="btn custom-btn mr-2"
+            className="btn custom-btn me-2"
             text={t("home:save")}
             type="submit"
             disabled={props.postLoading || props.updateLoading}
