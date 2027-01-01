@@ -99,3 +99,29 @@ Found while reviewing the code on 2026-10-18. Ordered by severity.
 - **Leftover debugging code in the frontend.** `services/api-request/api-request.ts` contains a `debugger;` statement and `console.log` calls that print request data. *(Update 2027-01-01: React upgrade step 7 removed one logging loop; the `debugger;` statement and three `console.log` calls remain.)*
 - **Two compose files.** There is one at the repo root and one in `backend/asset-management-tool/`, and it isn't clear which is the real one.
 - **Mobile writes need a connection.** The Room cache covers reads only, and writes made offline are not queued to send later.
+
+## Android app and the API
+
+Checked on 2027-01-02 by comparing every Retrofit call in the app (the `*Service.kt` files) with the Django routes, and the app's request and response classes with the recorded API contract (`asset_management_system/api_contract.json`). `client_flows()` in `test_api_contract.py` holds the requests the app sends, and `test_android_writes.py` tests its saves. All 30 endpoints the app now calls exist on the server; the 31st, the belt list, is gone from the app (see below).
+
+### Fixed
+
+Everything below was broken in the original code, before any of the upgrades.
+
+- **Maintenance logs could not be saved from the app** (`fix/android-maintenance-log-water-test`). The app sends neither `log_type` nor `is_cost_seggregated`, and it sends the component's ComponentInfo as `component` without `component1`. Every save got a 400 (no `log_type`) or a 500 (the photo folder and the yearly limit check used `component1`). The server now fills these in:
+  - `log_type`: `Issue` for a log from the unscheduled list (`?type=not-schedule`), `Maintenance` otherwise; an edit keeps the type it has.
+  - `component1`: the component of the ComponentInfo.
+  - `is_cost_seggregated`: true when the app sends labour, material or replacement cost (its "extra cost" box).
+
+  The yearly limit now counts only this component's `Maintenance` logs. Dates in Devanagari digits are accepted, because the Nepali responses show a log's date that way and the app sends it back when the log is edited.
+- **Water test results could not be saved for a single day** (same branch): the app leaves out an empty `date_to`, and the server crashed on that (500).
+- **Saving a water test deleted other schemes' results** (same branch): it replaced the results of that day for every scheme; it now replaces only its own scheme's.
+- **Supply belts and estimated households and beneficiaries** (`feature/android-remove-belts-households`). The server stopped storing them in 2023: the `supply-belts` endpoints and the `WaterSupplyRecord` columns were removed. The app still called the belt list (404), sent a belt with supply, water test and maintenance log saves, and made caretakers fill in households and beneficiaries that the server threw away. The app no longer has these fields; this needs a new Android release.
+
+### Still open, harmless
+
+- Three calls leave off the trailing slash (`test-parameter`, `year-intervals/…`, `expense-category/list/…`). Django's `APPEND_SLASH` redirects them, which costs one round trip and only works for GET.
+- Some response fields the app declares as always present never arrive: `water_supplied` on expenses, `supply_belt` on the component details, `date_from` in the answer to a water test save. The app doesn't use them where a missing value would crash. The month totals share one class for income and expenses; each endpoint fills in its half, and the app reads that half.
+- Closing a month answers `{"data": …}`, not the `message` the app declares; the app doesn't read it.
+
+Neither branch has been tried on a device.

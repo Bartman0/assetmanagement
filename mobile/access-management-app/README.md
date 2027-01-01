@@ -22,6 +22,18 @@ The Repository may consist of RemoteSource for the api communication and LocalSo
 [LoggingInterceptor](https://github.com/square/okhttp/tree/master/okhttp-logging-interceptor)
 [Glide](https://github.com/bumptech/glide)
 
+## Building and testing without Android Studio
+The build needs JDK 11 and the Android SDK, as in the `cimg/android:2021.10` image. From the repository root, this builds the debug APK and runs the unit tests; the Gradle cache lives in the Docker volume `am-gradle-cache`, and the source is copied into the container so no build output lands in the repo:
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD/mobile/access-management-app":/src:ro -v am-gradle-cache:/home/circleci/.gradle \
+  cimg/android:2021.10 bash -c 'mkdir -p ~/w && tar -C /src --exclude=./build --exclude=./app/build --exclude=./.gradle -cf - . | tar -C ~/w -xf - && cd ~/w && ./gradlew --no-daemon assembleDebug testDebugUnitTest'
+```
+With a warm Gradle cache a run takes about three minutes.
+
+## The server API
+The app talks to the Django API in `backend/asset-management-tool`. The server's API contract test (`asset_management_system/test_api_contract.py`, `client_flows()`) sends the same requests as the app, and `test_android_writes.py` tests the maintenance log and water test saves. Change those together with the Retrofit services. How the app and the API fit, and the mismatches that are left, are in `docs/architecture.md` under *Android app and the API*.
+
 ## Generating signed APK
 From Android Studio:
 1. ***Build*** menu
