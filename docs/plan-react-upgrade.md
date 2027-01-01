@@ -1,6 +1,6 @@
 # Plan: upgrade the web app to a current React
 
-**Status: steps 0–5 built (branches `feature/react-upgrade-step0` to `-step5`, 2026-12-31 and 2027-01-01); steps 6–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
+**Status: steps 0–6 built (branches `feature/react-upgrade-step0` to `-step6`, 2026-12-31 and 2027-01-01); step 6 still needs the click-through in English and Nepali (decision 6); step 7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
 
 ## Summary
 
@@ -589,6 +589,35 @@ One commit per library, each with its own check-script run:
 - **Router:** react-router-dom 7 works with React 19; react-router 8 is a later, optional step.
 
 **Done when:** the check script passes, the screenshots match step 5, and a person has clicked through the main pages in English and Nepali (decision 6).
+
+**Built** (branch `feature/react-upgrade-step6`):
+- **Versions:** react and react-dom 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0, react-leaflet 5.0.0 with core 3.0.0. npm couldn't move React and react-leaflet together (its resolver kept the old core), so react-leaflet was removed, React upgraded, and react-leaflet 5 added again.
+- **`overrides`:** react-popper 2.3.0, which reactstrap 9 uses for dropdowns and tooltips, accepts React only up to 18 and has had no release since 2022. It uses plain hooks and none of the removed APIs, so it now also accepts React 19.
+- **Code:**
+  - `StyledSelect` and `CreatableSelect`: the `defaultProps` became default parameters with the same values, and `propTypes` is gone (React 19 ignores both). Their descriptions moved to the `Props` interface. `options` is now optional in the type, as it already was through `defaultProps`; its default is one shared empty array, as before.
+  - `JSX.Element` became `React.JSX.Element` (1 place), and `useRef<DatePicker>()` got its `null` argument (1 place).
+  - The unused `act` import from `react-dom/test-utils` in `Finance/CashBook/index.tsx` is gone.
+  - No other removed API was in use: no string refs, `findDOMNode`, legacy context or `ReactDOM.render`.
+- **Found by the browser run: the header's user menu.** Under React 19's StrictMode (development only), react-popper's `Manager` loses the toggle element. It marks itself unmounted in an effect cleanup and never resets that, and React 19 re-attaches refs after StrictMode's simulated remount. Popper then never runs, and the menu opens over its own toggle. The production build is not affected.
+  - The fix: the `Dropdown` in `Header.tsx` has `inNavbar`, so Bootstrap's CSS places the menu and Popper isn't used. It is the app's only reactstrap `Dropdown`. Tooltips give Popper their target directly and don't use `Manager`; the tooltip check passes.
+  - The menu's screenshot is the same as step 5.
+- **Known problems:**
+  - Gone: `styled-select-default-props` (fixed), `reactstrap-tooltip-transition` and `quality-results-select-value-array` (both were propTypes warnings, which React 19 no longer gives). The second one's cause is harmless: the quality test result charts pass a list of zero or one option as `value`, which react-select handles.
+  - Changed wording: React 19 writes "Check the render method of `Transition`. It was passed a child from Sidebar." for a missing key, and "In HTML, <tr> cannot be a child of <table>" instead of `validateDOMNesting`. In the browser it no longer adds a component stack, so the two null-`value` entries match on their page only.
+- **Checked:**
+  - `check.sh --compare e2e/baseline-step5`:
+    - type check: 0 errors;
+    - ESLint: 0 errors, 243 warnings;
+    - Vitest: 100 tests passing, and 8 of 8 smoke known problems;
+    - build: passes;
+    - browser run: 55 passed, 9 of 9 known problems, and 63 of 63 screenshots the same as step 5.
+  - The browser run against the production build (`vite preview`): 54 passed, 2 skipped (the toast test needs the dev server; the superuser login is a known backend problem), no console errors, and 62 of 62 screenshots the same as step 5.
+  - `baseline-step5` stays the reference for step 7; nothing in step 6 changed the look.
+- **Still to do for this step:** the click-through by a person in English and Nepali (decision 6).
+- **For step 7:**
+  - `@types/react-select` 3.1.2 is still a dev dependency, but react-select 5 has its own types and nothing uses it.
+  - The react-popper override and the `inNavbar` workaround can go when reactstrap releases a version without react-popper 2.3 (10.0 is only out as pre-releases).
+  - react-router 8 is now possible (it needs React 19.2.7 or later), but optional.
 
 ### Step 7: tidy-up
 
