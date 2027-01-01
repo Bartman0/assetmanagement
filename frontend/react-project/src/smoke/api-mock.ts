@@ -50,8 +50,8 @@ export function mockApiRequest(
         reject({
           message: "Request failed",
           data: fixture ? fixture.body : null,
-          // manageErrorResponse in api-request.ts uses error.code || 400, and axios 0.21 sets no
-          // code for HTTP errors, so the app always sees 400.
+          // manageErrorResponse in api-request.ts gives every failed request status 400 (only a
+          // timeout keeps its code), so the app always sees 400.
           status: 400,
           noconnection: false,
           config: {},

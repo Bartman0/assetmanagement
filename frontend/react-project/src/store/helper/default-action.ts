@@ -1,4 +1,4 @@
-import Axios, { AxiosRequestConfig, AxiosResponse, CancelTokenSource, Method } from 'axios';
+import Axios, { AxiosResponse, CancelTokenSource, InternalAxiosRequestConfig, Method } from 'axios';
 import { Dispatch } from 'redux';
 
 import initDispatchTypes from './default-action-type';
@@ -42,7 +42,7 @@ interface CustomResponse<TData = any> extends AxiosResponse {
     data: TData | null;
     status: number;
     noconnection: boolean;
-    config: AxiosRequestConfig;
+    config: InternalAxiosRequestConfig;
     isAxiosError: boolean;
 }
 

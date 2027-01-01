@@ -170,8 +170,12 @@ const manageErrorResponse = (error: AxiosError) => {
 
     let errorResponse = {
         message: message, // Something happened in setting up the request that triggered an Error
-        data: null,
-        status: code || 400,
+        data: null as unknown,
+        // 400 for every failed request, as with axios 0.21, whose code was only set on a timeout
+        // ("ECONNABORTED"). axios 1 also sets it for HTTP errors ("ERR_BAD_REQUEST",
+        // "ERR_BAD_RESPONSE"), the network ("ERR_NETWORK") and cancelling ("ERR_CANCELED"), and
+        // callers compare status with 400 (Dashboard, ComponentLogs).
+        status: code === "ECONNABORTED" ? code : 400,
         noconnection: false,
         config: config, // Request Params Configs
         isAxiosError: isAxiosError //If Axios Error
