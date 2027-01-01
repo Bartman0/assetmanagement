@@ -1,6 +1,6 @@
 # Plan: upgrade Python 3.8 and Django 3.1 to Python 3.14 and Django 5.2 LTS
 
-**Status: code done (steps 1–3) on `feature/mqtt-phase4`, not yet deployed.** Steps 4 and 5 remain. Written on 2026-12-29, implemented on 2026-12-30. Target: Python 3.14.11 (image `python:3.14.11-alpine3.25`) and Django 5.2.20, the latest releases of those series at the time of writing.
+**Status: code done (steps 1–3) on `feature/mqtt-phase4`, not yet deployed.** Steps 4 and 5 remain. *(Update 2027-01-01: every later branch contains it, up to `feature/react-upgrade-step7`; none of it is on `master` yet. Step 4 needs a copy of production that already runs PostgreSQL 18, see [plan-postgres-18-upgrade.md](plan-postgres-18-upgrade.md).)* Written on 2026-12-29, implemented on 2026-12-30. Target: Python 3.14.11 (image `python:3.14.11-alpine3.25`) and Django 5.2.20, the latest releases of those series at the time of writing.
 
 ## Summary
 

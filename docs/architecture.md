@@ -11,7 +11,7 @@ flowchart TB
     webuser(["Scheme admin / manager"])
     superuser(["Superuser"])
     android["Android app<br/>Kotlin · Retrofit · Room cache"]
-    spa["React dashboard<br/>React 17 · TypeScript · Redux"]
+    spa["React dashboard<br/>React 19 · TypeScript · Redux"]
 
     %% ---------- Backend ----------
     subgraph compose["docker-compose"]
@@ -79,11 +79,11 @@ Found while reviewing the code on 2026-10-18. Ordered by severity.
 
 ### High
 
-- **Other secrets committed:** `backend/asset-management-tool/.env.dev`, `frontend/react-project/.env` and `mobile/access-management-app/app/google-services.json`. Check them, rotate anything real, and move them out of the repo.
+- **Other secrets committed:** `backend/asset-management-tool/.env.dev`, `frontend/react-project/.env` and `mobile/access-management-app/app/google-services.json`. Check them, rotate anything real, and move them out of the repo. *(Update 2027-01-01: since React upgrade step 1, `frontend/react-project/.env` only holds the site title.)*
 - **Mobile app talks to the server over plain HTTP.** `network/NetworkModule.kt` sets the base URL to `http://3.110.105.23/api/v1/`, and `network_security_config.xml` permits cleartext for that IP, `65.0.18.97` and `www.assetmgmttool.com`. Phone numbers, PINs and JWTs therefore cross the network unencrypted.
 - **Mobile app logs full request and response bodies, including passwords and tokens.** `NetworkModule.kt` sets OkHttp's `HttpLoggingInterceptor.Level.BODY`, and nothing limits this to debug builds.
 - **Unauthenticated test-push endpoint.** `GET /main-config/notf-test/` (the `test_notif` view in `config_pannel/views.py`) has no login check and is meant to send a test push to every caretaker in every scheme. As written it calls `sendPushNotification` with 7 of its 8 required arguments, so it currently fails with a 500 error before sending anything. A one-line fix would make it an open way to spam every user, so remove the route.
-- **The API accepts requests from any origin.** `CORS_ORIGIN_ALLOW_ALL = True` in `settings.py`.
+- ~~**The API accepts requests from any origin.** `CORS_ORIGIN_ALLOW_ALL = True` in `settings.py`.~~ *(Fixed in React upgrade step 1: the dashboard calls the API on its own origin, and `CORS_ALLOWED_ORIGINS` is empty by default.)*
 - **Tokens are long-lived and never refreshed.** `SIMPLE_JWT` sets access tokens to 10 days and refresh tokens to 100 days, but neither client uses the refresh token. The web client stores tokens in `localStorage`, where any XSS can read them. It also decides whether the user is logged in by checking only the token's shape, not its signature or expiry.
 
 ### Medium
@@ -95,7 +95,7 @@ Found while reviewing the code on 2026-10-18. Ordered by severity.
 
 ### Low / hygiene
 
-- **The API URLs are hardcoded.** The Android base URL is written into the code, and the React API URL is fixed at build time from `.env`. Each environment needs a rebuild, and the app cannot point at a local backend without a code change.
-- **Leftover debugging code in the frontend.** `services/api-request/api-request.ts` contains a `debugger;` statement and `console.log` calls that print request data.
+- **The API URLs are hardcoded.** The Android base URL is written into the code, and the React API URL is fixed at build time from `.env`. Each environment needs a rebuild, and the app cannot point at a local backend without a code change. *(Update 2027-01-01: the web app no longer has an API URL; since React upgrade step 1 it calls `/api/v1/` on its own origin. The Android base URL is still in the code.)*
+- **Leftover debugging code in the frontend.** `services/api-request/api-request.ts` contains a `debugger;` statement and `console.log` calls that print request data. *(Update 2027-01-01: React upgrade step 7 removed one logging loop; the `debugger;` statement and three `console.log` calls remain.)*
 - **Two compose files.** There is one at the repo root and one in `backend/asset-management-tool/`, and it isn't clear which is the real one.
 - **Mobile writes need a connection.** The Room cache covers reads only, and writes made offline are not queued to send later.

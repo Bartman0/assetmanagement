@@ -1,6 +1,6 @@
-# Target architecture: TokenTap telemetry over MQTT (proposal)
+# Architecture: TokenTap telemetry over MQTT
 
-**Status: proposal, not implemented.** This page extends the current architecture in [architecture.md](architecture.md) to receive and process telemetry from Practica's **TokenTap** water points over MQTT. The work is split into phases in [plan-mqtt-ingestion.md](plan-mqtt-ingestion.md).
+**Status (2027-01-01): built, not deployed.** All phases of [plan-mqtt-ingestion.md](plan-mqtt-ingestion.md) are built on the feature branches (`feature/mqtt-phase8` and the branches built on it), but none of it is on `master` or in production yet. It hasn't received data from Practica's broker: in December 2026 the broker delivered no messages to our subscription (the plan's question 9). Where this page and the plan differ, the plan is newer. This page extends the current architecture in [architecture.md](architecture.md) to receive and process telemetry from Practica's **TokenTap** water points over MQTT. The work is split into phases in [plan-mqtt-ingestion.md](plan-mqtt-ingestion.md).
 
 In the diagram, new parts have an **orange dashed border and a ★ label**, and new data flows are **thick orange arrows**. Grey boxes and thin grey arrows already exist; blue boxes are external services. Colours come from the colour-blind-safe Okabe-Ito palette, and the ★ labels, dashed borders and arrow thickness carry the same information without colour.
 

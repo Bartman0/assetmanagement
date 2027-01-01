@@ -125,10 +125,10 @@ Counted in `frontend/react-project/src` on 2026-12-31:
 
 1. **How production serves the app. Decided 2026-12-31:** an nginx container, which is also the only way in from outside. All other traffic stays on Docker's own internal networks, and only the ports that are really needed are published. See *Production layout*.
 2. **Bootstrap 5 look. Decided 2026-12-31:** small visual differences are fine (spacing, form controls, focus rings). No restyling to match Bootstrap 4 pixel for pixel; the screenshot review looks for broken layouts, missing elements and unreadable text, not for small changes.
-3. **React Router mode.** Use v7's declarative mode (`<BrowserRouter>`, `<Routes>`), which is the smallest change from v5 (recommended). Data routers and react-router 8 can come later.
-4. **Redux.** Keep `connect()` and the current store pattern (recommended); react-redux 9 still supports both. Moving to Redux Toolkit is a separate project.
+3. **React Router mode.** Use v7's declarative mode (`<BrowserRouter>`, `<Routes>`), which is the smallest change from v5 (recommended). Data routers and react-router 8 can come later. **Followed in step 3,** with one difference: the app keeps its `HashRouter`, so every address stays the same.
+4. **Redux.** Keep `connect()` and the current store pattern (recommended); react-redux 9 still supports both. Moving to Redux Toolkit is a separate project. **Followed:** `connect()` stays, and the store uses `legacy_createStore` (step 2).
 5. **One lockfile.** Keep `package-lock.json` and npm, and delete `yarn.lock`. Done in step 0, following the recommendation; not separately confirmed.
-6. **Who clicks through.** Automated checks can't judge layout. Each release needs one person to click through the main pages in English and Nepali, using the screenshots from step 0 as the reference.
+6. **Who clicks through.** Automated checks can't judge layout. Each release needs one person to click through the main pages in English and Nepali, using the screenshots from step 0 as the reference. Since step 5, the reference for the Bootstrap 5 look is `e2e/baseline-step5`. **Still to do** for the React 19 release (steps 6–7).
 
 ## Production layout (decision 1)
 
@@ -676,9 +676,9 @@ One commit per library, each with its own check-script run:
 ## Risks
 
 - **Nobody sees the screen during automated work.** The Playwright screenshots catch crashes and large layout breaks, not subtle ones. A person still has to click through each release (decision 6).
-- **Production layout changes** (decision 1). Closing port 8000 breaks every client that still calls Django directly on that port, including any Android build configured with `:8000`. Check the access logs for requests on 8000 first. Test the whole setup on the test server before switching production.
-- **Bootstrap 5 changes the look:** spacing, form controls and focus outlines. Small differences are accepted (decision 2); the screenshot review is there to catch real breakage.
-- **yup 1 can accept or reject different input**, so forms behave differently. The server validates everything, so the risk is confusing messages, not bad data. Add form tests.
-- **Date picker and UTC:** react-datepicker 9 and date-fns 4 work in the browser's time zone. Keep the UTC conversion in `date-converter.ts` and test it around midnight.
-- **Tooltip:** the reactstrap 9 Tooltip could not be tested in jsdom. Check it in the browser run.
-- **Unused or half-used code:** 347 files with few tests. Expect pages that were already broken to show up in the step 0 smoke run; fix those or record them before upgrading, so they aren't blamed on the upgrade.
+- **Production layout changes** (decision 1). Closing port 8000 breaks every client that still calls Django directly on that port, including any Android build configured with `:8000`. Check the access logs for requests on 8000 first. Test the whole setup on the test server before switching production. *(Still open: this needs the production server.)*
+- **Bootstrap 5 changes the look:** spacing, form controls and focus outlines. Small differences are accepted (decision 2); the screenshot review is there to catch real breakage. *(Handled in step 5: every changed screenshot was reviewed.)*
+- **yup 1 can accept or reject different input**, so forms behave differently. The server validates everything, so the risk is confusing messages, not bad data. Add form tests. *(Handled in step 4: every schema was run on both versions; the one that changed was fixed and has a test.)*
+- **Date picker and UTC:** react-datepicker 9 and date-fns 4 work in the browser's time zone. Keep the UTC conversion in `date-converter.ts` and test it around midnight. *(Handled in step 4: `EnglishDatepicker.test.tsx` checks five time zones at 23:30 UTC.)*
+- **Tooltip:** the reactstrap 9 Tooltip could not be tested in jsdom. Check it in the browser run. *(Handled: the browser run opens a tooltip (`ui-tooltip`), and it works on reactstrap 9 and React 19.)*
+- **Unused or half-used code:** 347 files with few tests. Expect pages that were already broken to show up in the step 0 smoke run; fix those or record them before upgrading, so they aren't blamed on the upgrade. *(Handled in step 0: they are recorded as known problems.)*

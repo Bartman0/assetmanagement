@@ -1,6 +1,6 @@
 # Plan: ingest TokenTap telemetry over MQTT
 
-**Status: all phases (0–8) built. 0–5 and 8 are tested against the simulator; 6 and 7 are built and unit-tested but not yet tried on a device or in a browser. Not yet run against Practica's broker.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
+**Status (2027-01-01): all phases (0–8) built, not deployed. 0–5 and 8 are tested against the simulator. 6 is built and unit-tested but not yet tried on a device. 7 is exercised by the web app's browser smoke run with one demo tap (list and detail), but the map, alerts and a chart with data haven't been seen in a browser. Not yet run against Practica's broker, which delivered no messages in phase 0 (question 9). None of it is on `master` yet.** This plan turns [architecture-iot.md](architecture-iot.md) into work we can build. Where the two disagree, this plan is newer: it uses the connection details we now have and the fact that devices currently send `ts = 0`.
 
 ## Summary
 
@@ -346,7 +346,7 @@ Each phase can be merged on its own and leaves the system working.
 - **Still open:**
   - The Nepali texts need checking by a native speaker.
   - The thresholds need tuning on real data.
-  - The Android app doesn't know `tap_alert` yet (phase 6).
+  - ~~The Android app doesn't know `tap_alert` yet (phase 6).~~ Done in phase 6: tap alerts get a tap icon and open the Taps tab.
 
 ### Phase 4: read API
 
@@ -454,8 +454,8 @@ The same endpoints feed a tap list with a map, using the scheme's `lat`/`lon`, a
 - **Map:** Leaflet with OpenStreetMap tiles (decided 2026-12-31: OpenStreetMap is fine, although users' browsers load tiles from its servers). Markers in the status colours with the status icon; without tap positions the map centres on the scheme's latitude/longitude, and without either it is hidden.
 - **Detail** (`?device=<id>`; since React upgrade step 3 `/auth/taps/<id>`, and the old address redirects there): latest values, open alerts and a 30-day echarts bar chart; incomplete days are lighter and hatched, with a legend and tooltip note.
 - **Supply records:** the list endpoint returns `source` (read-only); telemetry days show "Measured by TokenTap" and offer delete but not edit. The server's `{"error": [...]}` message is shown as plain text.
-- **Dependencies:** `leaflet` 1.9, `react-leaflet` 3.1.0 and `@react-leaflet/core` 1.0.2 (later versions don't build with CRA 4's webpack 4), `@types/leaflet` 1.9.13 (later ones need a newer TypeScript).
-- **Checks:** type check clean, ESLint no new warnings, 23 new unit tests pass (the one failing test, `App.test.tsx`, failed before), build succeeds. Not yet tried in a browser.
+- **Dependencies:** `leaflet` 1.9, `react-leaflet` 3.1.0 and `@react-leaflet/core` 1.0.2 (later versions don't build with CRA 4's webpack 4), `@types/leaflet` 1.9.13 (later ones need a newer TypeScript). *(Update 2027-01-01: those pins are gone. The React upgrade moved to Vite, react-leaflet 5 (which brings its own core) and `@types/leaflet` 1.9.23; see [plan-react-upgrade.md](plan-react-upgrade.md).)*
+- **Checks:** type check clean, ESLint no new warnings, 23 new unit tests pass (the one failing test, `App.test.tsx`, failed before), build succeeds. Not yet tried in a browser. *(Update 2027-01-01: the React upgrade's browser smoke run opens `/auth/taps` and a tap's detail in English and Nepali, with one demo tap that has a battery value, no position and no alerts. The map with markers, the alert list and the 30-day chart with data still haven't been seen in a browser.)*
 
 ### Phase 8: operations
 
