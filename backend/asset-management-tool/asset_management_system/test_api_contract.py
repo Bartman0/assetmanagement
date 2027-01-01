@@ -224,7 +224,8 @@ def client_flows(roles):
             (role, 'POST', f'{api}/expenditure/{code}/create/',
              {'category': str(salaries.pk), 'date': day(datetime.date(2025, 9, 12)), 'title': 'Valve repair',
               'income_amount': 700.0, 'remarks': 'Leaking valve'}),
-            # Exactly what the app sends: no log_type, which the backend requires (400 before the upgrade too).
+            # Exactly what the app sends: no log_type and no is_cost_seggregated; the server fills them in
+            # (before fix/android-maintenance-log-water-test this was a 400, see test_android_writes.py).
             (role, 'POST', f'{api}/maintenance/component-info-log/{code}/create/', log),
             (role, 'POST', f'{api}/maintenance/component-info-log/{code}/create/', {**log, 'log_type': 'Maintenance'}),
             (role, 'POST', f'{api}/maintenance/component-info-log/{code}/create/?type=not-schedule',

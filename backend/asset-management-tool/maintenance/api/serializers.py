@@ -350,6 +350,8 @@ class ComponentLogCreateSerializer(serializers.ModelSerializer):
 		'is_cost_seggregated',
 		'log_status'
 		]
+		# The Android app sends neither; validate() fills them in.
+		extra_kwargs = {'log_type': {'required': False}, 'is_cost_seggregated': {'required': False}}
 
 	def validate(self, attrs):
 		from .views import get_factors_of
@@ -357,9 +359,29 @@ class ComponentLogCreateSerializer(serializers.ModelSerializer):
 		if not lang in ('en', 'nep'):
 			raise serializers.ValidationError('Language suhould be either en or nep')
 		user = get_object_or_404(Users, id=self.context['request'].user.id)
+		if not attrs.get('component'):
+			raise serializers.ValidationError({'component': ['This field is required.']})
 		component_info = get_object_or_404(ComponentInfo, id = attrs.get('component').id)
+		types = self.context.get('request').query_params.get('type')
+		# The Android app sends the ComponentInfo as `component`; the web app also sends its
+		# Components as `component1`, which the photo folder and the scheme filters use.
+		if not attrs.get('component1'):
+			attrs['component1'] = component_info.component
+		# The app doesn't send log_type: a log made from the unscheduled list is an issue,
+		# any other one scheduled maintenance. An update keeps the type it has.
+		if not attrs.get('log_type'):
+			if self.instance:
+				attrs['log_type'] = self.instance.log_type
+			else:
+				attrs['log_type'] = (ComponentInfoLog.LogsType.ISSUE_LOG if types == 'not-schedule'
+									 else ComponentInfoLog.LogsType.MAINTENANCE_LOG)
+		# The app doesn't send is_cost_seggregated either: with its "extra cost" box ticked it
+		# sends labour, material and replacement cost (and cost_total 0), otherwise only cost_total.
+		if 'is_cost_seggregated' not in self.initial_data:
+			attrs['is_cost_seggregated'] = any(
+				attrs.get(f) is not None for f in ('labour_cost', 'material_cost', 'replacement_cost'))
 		if attrs['is_cost_seggregated'] or attrs['is_cost_seggregated'] == True or attrs['is_cost_seggregated'] == 'true':
-			attrs['maintenance_cost'] = 0
+			attrs['cost_total'] = 0
 		else:
 			attrs['labour_cost'] = 0
 			attrs['material_cost'] = 0
@@ -370,7 +392,6 @@ class ComponentLogCreateSerializer(serializers.ModelSerializer):
 		scheme = component_info.component.category.water_scheme
 		attrs['maintenance_date'] = str_to_datetime(attrs.get('maintenance_date'))
 
-		types = self.context.get('request').query_params.get('type')
 		if not types=='not-schedule':
 			year = get_object_or_404(YearsInterval, start_date__lte = attrs.get('maintenance_date'), end_date__gte = attrs.get('maintenance_date'),scheme=scheme)
 			diff = get_factors_of(year.year_num)
@@ -383,7 +404,8 @@ class ComponentLogCreateSerializer(serializers.ModelSerializer):
 			else:
 				total_log += ComponentInfo.objects.filter(id=obj.id, maintenance_interval__in = diff,interval_unit = 'Year').count()
 
-			existing_log = ComponentInfoLog.objects.filter(component1=component_info, maintenance_date__gte = year.start_date, maintenance_date__lte = year.end_date).count()
+			existing_log = ComponentInfoLog.objects.filter(component=component_info, log_type=ComponentInfoLog.LogsType.MAINTENANCE_LOG,
+				maintenance_date__gte = year.start_date, maintenance_date__lte = year.end_date).count()
 			if not self.instance:
 				if existing_log >= total_log:
 					raise serializers.ValidationError('You cannot create more than '+ str(total_log) + ' logs for scheduled maintenance.')

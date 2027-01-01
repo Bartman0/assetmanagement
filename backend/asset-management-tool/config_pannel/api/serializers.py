@@ -700,23 +700,23 @@ class CreateWaterTestResultsSerializers(serializers.ModelSerializer):
 
 			for i in range(len(total_days)):
 				date = date_from + timedelta(days=i)
-				if WaterTestResults.objects.filter(date=date).exists():
-					WaterTestResults.objects.filter(date=date).delete()
+				# Replace this scheme's result of that day; other schemes' results stay.
+				WaterTestResults.objects.filter(date=date, water_scheme=validated_data['water_scheme']).delete()
 				result = WaterTestResults.objects.create(date = date, **validated_data)
 				for i in test_result_parameter:
 					WaterTestResultParamters.objects.create(test_result = result,
 						parameter = i.get('parameter'),
 						value = i.get('value'))
 		else:
-			if WaterTestResults.objects.filter(date=date_from).exists():
-				WaterTestResults.objects.filter(date=date_from).delete()
-			validated_data.pop('date_to')
+			WaterTestResults.objects.filter(date=date_from, water_scheme=validated_data['water_scheme']).delete()
+			# The Android app leaves date_to out for a single day.
+			validated_data.pop('date_to', None)
 			result = WaterTestResults.objects.create(date=date_from, **validated_data)
 			for i in test_result_parameter:
 				WaterTestResultParamters.objects.create(test_result = result,
 						parameter = i.get('parameter'),
 						value = i.get('value'))
-		return WaterTestResults.objects.get(date=date_from)
+		return WaterTestResults.objects.get(date=date_from, water_scheme=validated_data['water_scheme'])
 
 class OtherExpenseSerializers(serializers.ModelSerializer):
 	apply_date = serializers.CharField()

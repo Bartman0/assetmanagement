@@ -1,9 +1,13 @@
 import datetime
 import calendar
 
+# The Nepali responses write numbers, dates included, in Devanagari digits, and the
+# Android app sends a log's date back as it got it when the log is edited.
+DEVANAGARI_DIGITS = str.maketrans('०१२३४५६७८९', '0123456789')
+
 def str_to_datetime(date):
-    '''Return date by converting str date'''
-    return datetime.datetime.strptime(str(date), "%Y-%m-%d").date()
+    '''Return date by converting str date (YYYY-MM-DD, in Latin or Devanagari digits)'''
+    return datetime.datetime.strptime(str(date).translate(DEVANAGARI_DIGITS), "%Y-%m-%d").date()
 
 def add_months(date, months):
     '''Add month to date and retun new date.'''
