@@ -166,6 +166,19 @@ for (const lang of LANGS) {
             await page.keyboard.press('Escape');
             await expect(page.locator('.yarl__portal')).toHaveCount(0);
 
+            // Charts (components/UI/Charts/General) follow the size of their box. (At this width the
+            // layout changes and the chart's box gets wider, not narrower.)
+            errors.pageId = 'public-supply-visualization';
+            await openPage(page, `/scheme/${ADMIN[lang].slug}/supply-visualization`);
+            const chartBox = page.locator('[_echarts_instance_]').first();
+            const chartSizes = () => chartBox.evaluate((el) => ({ box: el.clientWidth, canvas: el.querySelector('canvas')!.clientWidth }));
+            const before = await chartSizes();
+            expect(before.canvas).toBe(before.box);
+            const viewport = page.viewportSize()!;
+            await page.setViewportSize({ width: viewport.width - 200, height: viewport.height });
+            await expect.poll(async () => { const now = await chartSizes(); return now.box !== before.box && now.canvas === now.box; }).toBe(true);
+            await page.setViewportSize(viewport);
+
             errors.check(testInfo);
         });
     });

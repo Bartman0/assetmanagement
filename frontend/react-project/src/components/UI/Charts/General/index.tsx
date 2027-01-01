@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react"; 
+import React, { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import "assets/theme/wonderland";
 
@@ -70,23 +70,44 @@ const def = {
   ],
 };
 
-const GeneralChart = (props: Props) => {
-  const myChart = useRef<any>(null);
- 
+/**
+ * An echarts chart in the "westeros" theme. One chart per mounted component: it is disposed on
+ * unmount and follows the size of its box (window resize, sidebar toggle). New options replace
+ * the old ones completely.
+ */
+const GeneralChart = ({ options, minHeight }: Props) => {
+  const container = useRef<HTMLDivElement>(null);
+  const chart = useRef<echarts.ECharts | null>(null);
+
   useEffect(() => {
-    const charts = echarts.init(myChart.current, 'westeros');
-    charts.clear();
-    charts.setOption(props.options || def);  
-  }, [props.options]);
- 
-  return (
-    <>
-      <div
-        ref={myChart}
-        style={{ width: "100%", minHeight: props.minHeight || 500 }}
-      ></div>
-    </>
-  );
+    const element = container.current!;
+    const instance = echarts.init(element, "westeros");
+    chart.current = instance;
+    // jsdom (unit tests) has no ResizeObserver.
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            if (element.clientWidth !== instance.getWidth() || element.clientHeight !== instance.getHeight()) {
+              instance.resize();
+            }
+          });
+    observer?.observe(element);
+    return () => {
+      observer?.disconnect();
+      instance.dispose();
+      chart.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    // Clear first, as before: the pages set their options many times while loading, and with
+    // setOption(..., { notMerge: true }) echarts 6 sometimes ended without drawing the line.
+    chart.current?.clear();
+    chart.current?.setOption(options || def);
+  }, [options]);
+
+  return <div ref={container} style={{ width: "100%", minHeight: minHeight || 500 }}></div>;
 };
 
 export default GeneralChart;

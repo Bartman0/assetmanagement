@@ -1,9 +1,31 @@
 // The echarts theme "westeros", used by components/UI/Charts/General. This was a UMD file that
 // registered the theme only through its CommonJS branch (webpack); as an ES module it does the
 // same under Vite.
+//
+// echarts 6 has a new default theme that moves legends to the bottom, widens bars and changes the
+// grid. A theme only overrides the defaults, so the layout defaults of echarts 5 (from
+// echarts/theme/v5.js) are put underneath westeros to keep the charts as they were.
 import * as echarts from 'echarts';
 
-    echarts.registerTheme('westeros', {
+const ECHARTS_5_LAYOUT = {
+    title: { left: 0, top: 0 },
+    legend: { top: 0, bottom: null, itemGap: 10 },
+    grid: { left: '10%', top: 60, bottom: 70 },
+    bar: { defaultBarGap: '20%' },
+    line: { symbolSize: 4 },
+    pie: { radius: [0, '75%'], labelLine: { length2: 15 } },
+};
+
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const merge = (base, over) => {
+    const result = { ...base };
+    for (const [key, value] of Object.entries(over)) {
+        result[key] = isObject(value) && isObject(base[key]) ? merge(base[key], value) : value;
+    }
+    return result;
+};
+
+    echarts.registerTheme('westeros', merge(ECHARTS_5_LAYOUT, {
         "color": [
             "#516b91",
             "#59c4e6",
@@ -394,4 +416,4 @@ import * as echarts from 'echarts';
                 }
             }
         }
-    });
+    }));
