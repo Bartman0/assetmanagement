@@ -34,9 +34,25 @@
     }
 }
 
+// react-datepicker 9 sizes the calendar in em, version 3 did it in rem; with the 10px font above
+// the calendar would shrink. These are version 3's sizes.
 .react-datepicker__day-name,
 .react-datepicker__day {
     width: 2em;
+    line-height: 1.7rem;
+    margin: 0.166rem;
+}
+
+.react-datepicker__month {
+    margin: 0.4rem;
+}
+
+.react-datepicker__header {
+    padding: 8px 0 0;
+}
+
+.react-datepicker__day-names {
+    margin-bottom: 0;
 }
 
 .react-datepicker__time-box {

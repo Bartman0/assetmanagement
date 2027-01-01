@@ -9,7 +9,6 @@ interface DateProps {
   name?: string;
   className?: string;
   placement?: string;
-  popperModifiers?: { [key: string]: any };
   wrapperClassName?: string;
   handleChange: (date: any) => void;
   value?: any;
@@ -33,7 +32,6 @@ const EnglishDatePicker: React.FC<DateProps> = (props) => {
     disabled = false,
     className,
     placement = "bottom-start",
-    popperModifiers,
     wrapperClassName = "",
     value,
     dateFormat,
@@ -71,18 +69,17 @@ const EnglishDatePicker: React.FC<DateProps> = (props) => {
       wrapperClassName={`${wrapperClassName} d-block`}
       className={className}
       selected={selectedDate}
-      minDate={parseDate(minDate)}
-      maxDate={parseDate(maxDate)}
+      minDate={parseDate(minDate) ?? undefined}
+      maxDate={parseDate(maxDate) ?? undefined}
       minTime={minTime}
       maxTime={maxTime}
       onChange={handleChange}
-      onChangeRaw={(e) => e.preventDefault()} //Disables input
+      onChangeRaw={(e) => e?.preventDefault()} //Disables input
       showTimeSelect={showTimeSelect}
       timeFormat="HH:mm"
       timeIntervals={timeIntervals}
       timeCaption="Time"
       popperPlacement={"bottom-start"}
-      popperModifiers={popperModifiers}
       dateFormat={dateFormat ? dateFormat : showTimeSelect ? "yyyy-MM-dd h:mm aa" : "yyyy-MM-dd"}
       showYearDropdown
       showMonthDropdown
