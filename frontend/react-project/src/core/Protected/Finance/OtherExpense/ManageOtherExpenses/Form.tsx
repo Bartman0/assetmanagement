@@ -1,5 +1,5 @@
 import FormikValidationError from "components/React/FormikValidationError/FormikValidationError";
-import { Form, useFormik } from "formik";
+import { useFormik } from "formik";
 import React from "react";
 import Button from "components/UI/Forms/Buttons";
 import { connect, ConnectedProps } from "react-redux";
@@ -83,7 +83,7 @@ const OtherExpenseForm = (props: Props) => {
         }
       }
       if (response.status === 400){
-        const errors = Object.values(response.data)?.map((item: any) => {
+        Object.values(response.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }

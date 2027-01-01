@@ -1,4 +1,3 @@
-import { EditIcon } from "assets/images/xd";
 import GeneralModal from "components/UI/GeneralModal";
 import { getNumberByLanguage } from "i18n/i18n";
 import React from "react";
@@ -19,11 +18,12 @@ const Beneficiaries = (props: IProps) => {
 
   const toggleModal = () => setModal(!modal);
 
+  const { getSchemeDataAction } = props;
   React.useEffect(() => {
     if (props.langugae) {
-      props.getSchemeDataAction(props.langugae);
+      getSchemeDataAction(props.langugae);
     }
-  }, [props.langugae]);
+  }, [props.langugae, getSchemeDataAction]);
 
   return (
     <GeneralCard title={t("home:beneficiaryinfo")} className="text-start" action={toggleModal}>

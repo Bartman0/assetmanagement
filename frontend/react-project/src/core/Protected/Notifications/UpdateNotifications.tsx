@@ -21,11 +21,12 @@ const GeneralInfo = (props: Props) => {
 
   const [initialValues, setInitialValues] = React.useState<any>(createNotificationInitialValues);
 
+  const { getNotificationDetailsAction } = props;
   React.useEffect(() => {
     if (props.schemeDetails) {
-      props.getNotificationDetailsAction(props.schemeDetails?.slug);
+      getNotificationDetailsAction(props.schemeDetails?.slug);
     }
-  }, [props.schemeDetails]);
+  }, [props.schemeDetails, getNotificationDetailsAction]);
 
   React.useEffect(() => {
     if (
@@ -41,7 +42,6 @@ const GeneralInfo = (props: Props) => {
     values,
     errors,
     touched,
-    setFieldTouched,
     setFieldValue,
     handleChange,
     handleBlur,

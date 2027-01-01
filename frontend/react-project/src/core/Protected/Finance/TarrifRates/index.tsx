@@ -23,12 +23,13 @@ const Tarrifrates = (props: Props) => {
   const [ note, setNote] = React.useState<any>();
  
 
+  const { getWaterTarrifsAction, getUseBasedWaterTarrifsAction } = props;
   React.useEffect(() => {
     if (props.language && props.schemeSlug) {
-      props.getWaterTarrifsAction(props.language, props.schemeSlug, "fixed");
-      props.getUseBasedWaterTarrifsAction(props.language,props.schemeSlug);
+      getWaterTarrifsAction(props.language, props.schemeSlug, "fixed");
+      getUseBasedWaterTarrifsAction(props.language,props.schemeSlug);
     }
-  }, [props.language, props.schemeSlug]);
+  }, [props.language, props.schemeSlug, getWaterTarrifsAction, getUseBasedWaterTarrifsAction]);
 
   console.log(props.waterTarrifs , props.useBasedWaterTarrifs, "watterrrtarfififi")
   

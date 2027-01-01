@@ -27,11 +27,12 @@ const ManageOtherParamaters = (props: Props) => {
     dis_allow_edit: null as null | OptionType,
   });
 
+  const { getInflationParametersAction } = props;
   React.useEffect(() => {
     if (props.language) {
-      props.getInflationParametersAction(props.language);
+      getInflationParametersAction(props.language);
     }
-  }, [props.language]);
+  }, [props.language, getInflationParametersAction]);
 
   const {
     values,

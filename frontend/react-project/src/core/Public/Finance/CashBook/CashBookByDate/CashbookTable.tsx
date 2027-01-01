@@ -56,7 +56,7 @@ const CashbookTable = (props: Props) => {
         getIncomeExpenseImageAction(language, schemeSlug, props.activeDate || getDefaultDate());
       }
     }
-  }, [language, props.activeDate, props.endDate, schemeSlug, schemeDetails, props.activeTab]);
+  }, [language, props.activeDate, props.endDate, schemeSlug, schemeDetails, props.activeTab, geAllIncomeAction, getIncomeCategoryAction, getIncomeExpenseImageAction, getIncomeTotalAction]);
 
   console.log(props.activeDate, props.activeDate, "<<<<<<<<<");
 

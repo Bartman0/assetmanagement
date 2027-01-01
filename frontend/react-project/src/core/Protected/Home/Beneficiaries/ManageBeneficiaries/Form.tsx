@@ -24,11 +24,12 @@ const Form = (props: Props) => {
   const { t } = useTranslation(["home"]);
   const [initialData, setInitialData] = React.useState(supplyBeltInitialValues);
 
+  const { getSchemeDataAction } = props;
   React.useEffect(() => {
     if (props.language && props.schemeSlug) {
-      props.getSchemeDataAction(props.language);
+      getSchemeDataAction(props.language);
     }
-  }, [props.language, props.schemeSlug]);
+  }, [props.language, props.schemeSlug, getSchemeDataAction]);
 
   React.useEffect(() => {
     if (props.editData) {
@@ -36,10 +37,10 @@ const Form = (props: Props) => {
         ...props.editData,
       });
     } else {
-      setInitialData({
-        ...initialData,
+      setInitialData((data) => ({
+        ...data,
         apply_date: props.scheme?.tool_start_date,
-      });
+      }));
     }
   }, [props.editData, props.scheme]);
 
@@ -84,7 +85,7 @@ const Form = (props: Props) => {
 
           props.getSchemeDataAction(props.language);
         } else {
-          const errors = Object.values(res.data)?.map((item: any) => {
+          Object.values(res.data).forEach((item: any) => {
             toast.error(item[0]);
           });
         }

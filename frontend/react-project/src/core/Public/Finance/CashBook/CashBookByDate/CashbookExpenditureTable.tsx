@@ -52,7 +52,7 @@ const CashbookExpenditureTable = (props: Props) => {
 
       }
     }
-  }, [language, props.activeDate, props.endDate, schemeSlug, schemeDetails, props.activeTab]);
+  }, [language, props.activeDate, props.endDate, schemeSlug, schemeDetails, props.activeTab, getExpenditureAction, getExpenditureCategoryAction, getExpenditureTotalAction]);
 
   const { t } = useTranslation(["cashbook"]);
 

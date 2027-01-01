@@ -2,7 +2,6 @@ import { DeleteIcon, EditIconDark } from "assets/images/xd";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import toast from "components/React/ToastNotifier/ToastNotifier";
 import ConfirmationModal from "components/UI/ConfirmationModal";
-import CustomCheckBox from "components/UI/CustomCheckbox";
 import useDeleteConfirmation from "hooks/useDeleteConfirmation";
 import { getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
@@ -25,7 +24,6 @@ const List = (props: Props) => {
   const [endDate, setEndDate] = useState<any>("");
 
 
-  const [ids, setIds] = useState<Array<number>>([]);
 
   const { t } = useTranslation();
   const { editId, modal, handleDeleteClick, resetDeleteData, toggleModal } =
@@ -39,7 +37,7 @@ const List = (props: Props) => {
     } else {
       dispatch(getWaterSupplyRecordAction(props.language));
     }
-  }, [props.language, startDate, endDate]);
+  }, [props.language, startDate, endDate, dispatch]);
 
   const deleteTestParameters = async () => {
     try {

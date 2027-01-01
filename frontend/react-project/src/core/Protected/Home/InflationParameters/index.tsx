@@ -1,7 +1,6 @@
 import FormikValidationError from "components/React/FormikValidationError/FormikValidationError";
 import StyledSelect from "components/React/StyledSelect/StyledSelect";
 import toast from "components/React/ToastNotifier/ToastNotifier";
-import Button from "components/UI/Forms/Buttons";
 import { useFormik } from "formik";
 import React from "react";
 import { connect, ConnectedProps } from "react-redux";
@@ -27,11 +26,12 @@ const InflationParameters = (props: Props) => {
     dis_allow_edit: null as null | OptionType,
   });
 
+  const { getInflationParametersAction } = props;
   React.useEffect(() => {
     if (props.language) {
-      props.getInflationParametersAction(props.language);
+      getInflationParametersAction(props.language);
     }
-  }, [props.language]);
+  }, [props.language, getInflationParametersAction]);
 
   const {
     values,
@@ -39,8 +39,6 @@ const InflationParameters = (props: Props) => {
     touched,
     setFieldTouched,
     setFieldValue,
-    handleChange,
-    handleBlur,
     handleSubmit,
   } = useFormik({
     enableReinitialize: true,

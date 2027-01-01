@@ -31,11 +31,12 @@ const SupplyVIsualization = (props: Props) => {
     if (activeTab !== tab) setActiveTab(tab);
   };
 
+  const { getSchemeYearIntervalsAction } = props;
   React.useEffect(() => {
     if (props.language && props.schemeSlug) {
-      props.getSchemeYearIntervalsAction(props.language, props.schemeSlug);
+      getSchemeYearIntervalsAction(props.language, props.schemeSlug);
     }
-  }, [props.language, props.schemeSlug]);
+  }, [props.language, props.schemeSlug, getSchemeYearIntervalsAction]);
 
   React.useEffect(() => {
     if (props.intervalData) {
@@ -47,14 +48,15 @@ const SupplyVIsualization = (props: Props) => {
     }
   }, [props.intervalData]);
 
+  const { getWaterSupplyReportAction } = props;
   React.useEffect(() => {
     if (props.schemeSlug && props.schemeDetails) {
       if (activeTab === "1") {
-        props.getWaterSupplyReportAction(props.schemeSlug);
+        getWaterSupplyReportAction(props.schemeSlug);
       } else if (activeTab === "2") {
-        props.getWaterSupplyReportAction(props.schemeSlug, `this_year=${selectedYear || 1}`);
+        getWaterSupplyReportAction(props.schemeSlug, `this_year=${selectedYear || 1}`);
       } else if (activeTab === "3") {
-        props.getWaterSupplyReportAction(
+        getWaterSupplyReportAction(
           props.schemeSlug,
           `year=${
             activeDate?.split("-")[0] ||
@@ -65,7 +67,7 @@ const SupplyVIsualization = (props: Props) => {
           }`
         );
       } else if (activeTab === "4") {
-        props.getWaterSupplyReportAction(
+        getWaterSupplyReportAction(
           props.schemeSlug,
           `this_week=true&date_from=${activeDate || getDefaultDate()}&date_to=${addDaysToDate(
             activeDate || getDefaultDate(),
@@ -74,7 +76,7 @@ const SupplyVIsualization = (props: Props) => {
         );
       }
     }
-  }, [props.language, activeTab, props.schemeSlug, selectedYear, activeDate, props.schemeDetails]);
+  }, [props.language, activeTab, props.schemeSlug, selectedYear, activeDate, props.schemeDetails, getWaterSupplyReportAction]);
 
   console.log(activeDate, "asdasdasdasdasdasd");
   return (

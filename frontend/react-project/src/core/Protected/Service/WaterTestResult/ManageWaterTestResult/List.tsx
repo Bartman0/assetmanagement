@@ -37,7 +37,7 @@ const List = (props: Props) => {
     } else {
       dispatch(getWaterSupplyTestAction(props.language));
     }
-  }, [props.language, startDate, endDate]);
+  }, [props.language, startDate, endDate, dispatch]);
 
   const deleteTestParameters = async () => {
     try {

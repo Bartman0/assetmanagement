@@ -44,11 +44,12 @@ const AssetTable = (props: IProps) => {
     setModalForm(!modalForm);
   };
 
+  const { getDashboardComponentInfoAction } = props;
   React.useEffect(() => {
     if (props.schemeSlug) {
-      props.getDashboardComponentInfoAction(props.language, props.schemeSlug);
+      getDashboardComponentInfoAction(props.language, props.schemeSlug);
     }
-  }, [props.language, props.schemeSlug]);
+  }, [props.language, props.schemeSlug, getDashboardComponentInfoAction]);
 
   React.useEffect(() => {
     if (props.componentData) {

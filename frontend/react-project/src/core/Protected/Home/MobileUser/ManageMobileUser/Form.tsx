@@ -18,7 +18,6 @@ import {
   // role__OptionType,
 } from "./schema";
 import StyledSelect from "components/React/StyledSelect/StyledSelect";
-import * as Yup from "yup";
 
 
 interface Props extends PropsFromRedux {
@@ -96,7 +95,7 @@ const Form = (props: Props) => {
         props.setEditData(null);
         props.getSchemeUserAction();
       } else {
-        const errors = Object.values(res.data)?.map((item: any) => {
+        Object.values(res.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }

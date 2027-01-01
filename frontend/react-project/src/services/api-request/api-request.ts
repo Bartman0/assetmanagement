@@ -15,13 +15,6 @@ interface RequestParam {
     [key: string]: any
 }
 
-const basicAuth: AxiosBasicCredentials = {
-    username: "clientid",
-    password: "secret",
-};
-
-const getGrantType = () => ({ key: "grant_type", value: "password" });
-
 // Cancel a request using a cancel token.
 const cancelToken: CancelTokenStatic = Axios.CancelToken;
 const source: CancelTokenSource = cancelToken.source();
@@ -146,11 +139,8 @@ function getFormData(requestData: { [key: string]: any }) {
             formData.append(data, requestData[data]);
         }
         else if (requestData[data] instanceof FileList) {
-            Array.from(requestData[data]).map((f: any) => {
+            Array.from(requestData[data]).forEach((f: any) => {
                 formData.append(`${data}`, f);
-                for(let i in requestData) {
-                    console.log(i , requestData [i], " requestData dataRequest ==========")
-                }
             });
         }
         else if (requestData[data] instanceof Object) {

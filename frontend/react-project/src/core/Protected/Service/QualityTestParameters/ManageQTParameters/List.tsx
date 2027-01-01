@@ -11,8 +11,6 @@ import { useTranslation } from "react-i18next";
 import { getNumberByLanguage } from "i18n/i18n";
 import useDeleteConfirmation from "hooks/useDeleteConfirmation";
 import ConfirmationModal from "components/UI/ConfirmationModal";
-import { Alert } from "reactstrap";
-import CustomCheckBox from "components/UI/CustomCheckbox";
 
 interface Props extends PropsFromRedux {
   setEditData: any;
@@ -31,7 +29,7 @@ const List = (props: Props) => {
 
   React.useEffect(() => {
     dispatch(getTestParametersAction());
-  }, []);
+  }, [dispatch]);
 
 
   const testParameters = useSelector(

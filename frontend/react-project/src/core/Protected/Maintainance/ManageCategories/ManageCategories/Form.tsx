@@ -30,7 +30,6 @@ const CategoriesForm = (props: Props) => {
     values, 
     errors, 
     touched,
-    handleReset, 
     handleChange, 
     handleBlur, 
     handleSubmit } 
@@ -61,7 +60,7 @@ const CategoriesForm = (props: Props) => {
         }
         props.setEditData(null);
       } else {
-        Object.values(response.data)?.map((item: any) => {
+        Object.values(response.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }

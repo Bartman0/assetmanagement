@@ -1,5 +1,4 @@
 import FormikValidationError from "components/React/FormikValidationError/FormikValidationError";
-import StyledSelect from "components/React/StyledSelect/StyledSelect";
 import toast from "components/React/ToastNotifier/ToastNotifier";
 import Button from "components/UI/Forms/Buttons";
 import { useFormik } from "formik";
@@ -25,20 +24,18 @@ const ManageOtherParamaters = (props: Props) => {
     rate: 0,
   });
 
+  const { getInflationParametersAction } = props;
   React.useEffect(() => {
     if (props.language) {
-      props.getInflationParametersAction(props.language);
+      getInflationParametersAction(props.language);
     }
-  }, [props.language]);
+  }, [props.language, getInflationParametersAction]);
 
   const {
     values,
     errors,
     touched,
-    setFieldTouched,
-    setFieldValue,
     handleChange,
-    handleReset,
     handleBlur,
     handleSubmit,
   } = useFormik({
@@ -79,7 +76,7 @@ const ManageOtherParamaters = (props: Props) => {
         props.getInflationParametersAction(props.language);
       }
       if (response.status === 400){
-        const errors = Object.values(response.data)?.map((item: any) => {
+        Object.values(response.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }

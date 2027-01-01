@@ -47,7 +47,6 @@ const Form = (props: Props) => {
     handleChange,
     handleBlur,
     handleSubmit,
-    setFieldTouched,
     setFieldValue,
   } = useFormik({
     enableReinitialize: true,

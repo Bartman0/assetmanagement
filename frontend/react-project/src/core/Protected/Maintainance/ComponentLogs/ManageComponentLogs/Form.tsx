@@ -159,7 +159,7 @@ const ComponentLists = (props: Props) => {
         
       }
       else if (response.status === 400){
-        const errors = Object.values(response.data)?.map((item: any) => {
+        Object.values(response.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }
@@ -178,12 +178,13 @@ const ComponentLists = (props: Props) => {
     }
   }, [props.components]);
 
+  const { getDashboardComponentInfoAction, getComponentAction } = props;
   React.useEffect(() => {
     if (props.scheme) {
-      props.getDashboardComponentInfoAction(props.language, props.scheme?.slug);
-      props.getComponentAction(); /*ADDED BY ME */
+      getDashboardComponentInfoAction(props.language, props.scheme?.slug);
+      getComponentAction();
     }
-  }, [props.scheme]);
+  }, [props.scheme, props.language, getDashboardComponentInfoAction, getComponentAction]);
 
   // React.useEffect(() => {
   //   if (props.editData) {

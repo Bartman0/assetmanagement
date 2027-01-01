@@ -1,5 +1,4 @@
 import React from "react";
-import Input from "./index";
 import "./inputGroup.scss";
 
 const TimeFromTo = ({ label, from_name, to_name, values, setFieldValue }: any) => {

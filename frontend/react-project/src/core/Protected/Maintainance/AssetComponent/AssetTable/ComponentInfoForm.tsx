@@ -7,7 +7,6 @@ import {
   IMPACT_OF_FAILURE_OPTIONS,
   MITIGATION_OPTIONS,
   POSSIBILITY_OF_FAILURE_OPTIONS,
-  RESPONSIBLE_OPTIONS,
 } from "constants/constants";
 import { useFormik } from "formik";
 import React from "react";
@@ -79,7 +78,6 @@ const ExpenseForm = (props: Props) => {
   const [initialData, setInitialData] = React.useState(initialFormValues);
   const [categoryOption, setCategoryOptions] = React.useState<OptionType[]>();
   const [imagePreview, setImagePreview] = React.useState<any>("");
-  const [ mitigate, setMitigate ] = React.useState();
 
   // React.useEffect(() => {
   //   // var reactive = "Reactive";
@@ -90,12 +88,13 @@ const ExpenseForm = (props: Props) => {
   //   }
   // },[])
 
+  const { getComponentAction } = props;
   React.useEffect(() => {
     if (props.schemeSlug) {
       getIncomeCategoryAction(props.schemeSlug);
-      props.getComponentAction();
+      getComponentAction();
     }
-  }, [props.schemeSlug]);
+  }, [props.schemeSlug, getComponentAction]);
 
   React.useEffect(() => {
     if (props.components) {
@@ -190,7 +189,7 @@ const ExpenseForm = (props: Props) => {
       //   toast.error("Server Error");
       // }
        else {
-        const errors = Object.values(res.data)?.map((item: any) => {
+        Object.values(res.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }

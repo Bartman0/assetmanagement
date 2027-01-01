@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "store";
 import { getNumberByLanguage, i18nLanguages } from "../../../../i18n/i18n";
@@ -37,7 +37,6 @@ const Header = (props: Props) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const toggle = () => setDropdownOpen((prevState) => !prevState);
 
-  const [isDashboard, setIsDashboard] = useState<any>();
 
   const togglesidebar = () => setsidebarToggle(!sidebarToggle);
 
@@ -45,7 +44,7 @@ const Header = (props: Props) => {
     if (userDetails?.slug) {
       dispatch(getWaterSchemeDetailsAction(userDetails?.slug));
     }
-  }, [userDetails]);
+  }, [userDetails, dispatch]);
 
   const web_dashboard = useSelector(
     (state: RootState) => state.waterSchemeData.waterSchemeDetailsData.data?.web_dashboard_link

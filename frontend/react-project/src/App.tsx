@@ -51,7 +51,7 @@ function App() {
   useEffect(() => {
     const userDetails = TokenService.getAccessToken();
     dispatch(addUserDetails(userDetails));
-  }, []);
+  }, [dispatch]);
 
   const [ title, setTitle ] = React.useState<any>();
 
@@ -62,12 +62,12 @@ function App() {
     for (let i = 0; i < arr.length; i++) {
       const element = arr[i];
       if (element === 'auth') {
-        var ele = (<Helmet>
+        const ele = (<Helmet>
           <title>AMS | Config</title>
         </Helmet>)
         setTitle(ele)
       }else if(element === 'scheme'){
-        var ele = (<Helmet>
+        const ele = (<Helmet>
           <title>AMS | Dashboard</title>
         </Helmet>)
         setTitle(ele)

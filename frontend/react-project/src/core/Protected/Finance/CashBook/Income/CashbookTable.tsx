@@ -7,7 +7,6 @@ import useDeleteConfirmation from "hooks/useDeleteConfirmation";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
-import { Table } from "reactstrap";
 import { deleteIncomeAction } from "store/modules/income/deleteIncome";
 import { getIncomeAction } from "store/modules/income/getIcome";
 import { getIncomeCategoryAction } from "store/modules/income/getIncomeCategory";
@@ -68,7 +67,7 @@ const CashbookTable = (props: Props) => {
         );
       }
     }
-  }, [language, schemeSlug, props.activeDate, schemeDetails, props.activeTab]);
+  }, [language, schemeSlug, props.activeDate, schemeDetails, props.activeTab, getIncomeAction, getIncomeCategoryAction, getPreviousIncomeTotalAction]);
 
   const { t } = useTranslation();
 

@@ -4,9 +4,8 @@ import Button from "components/UI/Forms/Buttons";
 import { useFormik } from "formik";
 import React, { ReactElement, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { connect, ConnectedProps, shallowEqual, useSelector } from "react-redux";
+import { connect, ConnectedProps } from "react-redux";
 import { useNavigate } from "react-router";
-import { switchI18nLanguage } from "store/modules/i18n/i18n";
 import { loginUser } from "store/modules/login/login";
 import { addUserDetails } from "store/modules/userDetails";
 import { RootState } from "store/root-reducer";
@@ -19,24 +18,23 @@ export interface UserCredentials {
 }
 
 function Login(props: Props): ReactElement {
-  const { loginData, loginUser, switchI18nLanguage } = props;
+  const { loginData, loginUser, addUserDetails } = props;
 
   const navigate = useNavigate();
-  const i18nextData = useSelector((state: RootState) => state.i18nextData, shallowEqual);
 
   const handleLogin = useCallback(
     async (userDetails: UserCredentials) => {
       const loginres: any = await loginUser(userDetails);
  
       if (loginres?.data?.tokens?.access) {
-        props.addUserDetails(loginres.data);
+        addUserDetails(loginres.data);
         navigate("/auth/home");
       } else {
         toast.error(loginres?.data?.detail);
         // toast.error(loginres)
       }
     },
-    [loginUser, navigate]
+    [loginUser, addUserDetails, navigate]
   );
 
   return (
@@ -56,7 +54,6 @@ const mapStateToProps = (state: RootState) => ({
 
 const mapDispatchToProps = {
   loginUser: loginUser,
-  switchI18nLanguage: switchI18nLanguage,
   addUserDetails: addUserDetails,
 };
 

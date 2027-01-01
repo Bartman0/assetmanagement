@@ -7,7 +7,7 @@ import toast from "components/React/ToastNotifier/ToastNotifier";
 import Button from "components/UI/Forms/Buttons";
 import TooltipLabel from "components/UI/TooltipLabel";
 import { FieldArray, Form, Formik } from "formik";
-import React, { useState } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
 import { getUsIncomeEstimateThisYearAction } from "store/modules/waterTarrifs/getIncomeEstimateThisYear";
@@ -44,7 +44,6 @@ const validationSchema = Yup.object({
 
 const UseBasedForm = (props: Props) => {
   const { t } = useTranslation();
-  const { editData } = props;
 
   const [initialData, setInitialData] = React.useState({
     apply_date: "",
@@ -58,8 +57,6 @@ const UseBasedForm = (props: Props) => {
     ] as useBasedType[],
   });
 
-  const [startFrom, setStartFrom] = React.useState("");
-  const [startTo, setStartTo] = React.useState("");
 
 
   // React.useEffect(() => {

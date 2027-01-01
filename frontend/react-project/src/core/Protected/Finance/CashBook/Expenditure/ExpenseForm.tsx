@@ -70,10 +70,8 @@ const ExpenseForm = (props: Props) => {
 
   React.useEffect(() => {
     if (props.activeDate) {
-      setInitialData({
-        ...initialData,
-        date: props.activeDate,
-      });
+      const date = props.activeDate;
+      setInitialData((data) => ({ ...data, date }));
     }
   }, [props.activeDate]);
 
@@ -140,7 +138,7 @@ const ExpenseForm = (props: Props) => {
             getDefaultDate()?.split("-")[1]
         );
       } else {
-        const errors = Object.values(res.data)?.map((item: any) => {
+        Object.values(res.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }

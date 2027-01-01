@@ -62,7 +62,7 @@ const Form = (props: Props) => {
         props.setEditData(null);
         props.getIncomeCategoryAction(props.schemeSlug);
       } else {
-        const errors = Object.values(res.data)?.map((item: any) => {
+        Object.values(res.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }

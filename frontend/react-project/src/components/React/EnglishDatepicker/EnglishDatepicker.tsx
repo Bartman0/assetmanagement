@@ -31,7 +31,6 @@ const EnglishDatePicker: React.FC<DateProps> = (props) => {
     name,
     disabled = false,
     className,
-    placement = "bottom-start",
     wrapperClassName = "",
     value,
     dateFormat,

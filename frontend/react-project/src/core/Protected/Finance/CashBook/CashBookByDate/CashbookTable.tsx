@@ -1,11 +1,9 @@
-import { DeleteIcon, EditIconDark, CameraIcon } from "assets/images/xd";
+import { DeleteIcon, EditIconDark } from "assets/images/xd";
 import GeneralModal from "components/UI/GeneralModal";
-import Slider from "components/UI/Slider";
 import { getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
-import { Table } from "reactstrap";
 import { geAllIncomeAction } from "store/modules/income/getAllIncome";
 import { getIncomeCategoryAction } from "store/modules/income/getIncomeCategory";
 import { getIncomeExpenseImageAction } from "store/modules/income/getIncomeExpenseImgae";
@@ -37,7 +35,6 @@ const CashbookTable = (props: Props) => {
     language,
     schemeSlug,
     schemeDetails,
-    previousIncomeTotal,
     incomeTotal,
     getIncomeTotalAction,
     geAllIncomeAction,
@@ -83,7 +80,7 @@ const CashbookTable = (props: Props) => {
         getIncomeExpenseImageAction(language, schemeSlug, props.activeDate || getDefaultDate());
       }
     }
-  }, [language, props.activeDate, props.endDate, schemeSlug, schemeDetails, props.activeTab]);
+  }, [language, props.activeDate, props.endDate, schemeSlug, schemeDetails, props.activeTab, geAllIncomeAction, getIncomeAction, getIncomeCategoryAction, getIncomeExpenseImageAction, getIncomeTotalAction]);
 
   console.log(props.activeDate, props.activeDate, "<<<<<<<<<");
   console.log(incomeTotal, "inco----");

@@ -1,17 +1,14 @@
-import { DeleteIcon, EditIconDark, CameraIcon } from "assets/images/xd";
+import { DeleteIcon, EditIconDark } from "assets/images/xd";
 import GeneralModal from "components/UI/GeneralModal";
-import Slider from "components/UI/Slider";
 import { getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps } from "react-redux";
-import { Table } from "reactstrap";
 import { geAllExpenditureAction } from "store/modules/expenditure/getAllExpenditure";
 import { getExpenditureCategoryAction } from "store/modules/expenditure/getExpenditureCategory";
 import { getExpenditureTotalAction } from "store/modules/expenditure/getExpenditureTotal";
 import { getPreviousExpenditureTotalAction } from "store/modules/expenditure/getPreviousExpenditureTotal";
 import { RootState } from "store/root-reducer";
-import { getDefaultDate } from "utils/utilsFunction/date-converter";
 import { sortAplabetically } from "utils/utilsFunction/sorting";
 import useDeleteConfirmation from "hooks/useDeleteConfirmation";
 import toast from "components/React/ToastNotifier/ToastNotifier";
@@ -35,7 +32,6 @@ const CashbookExpenditureTable = (props: Props) => {
     language,
     schemeSlug,
     schemeDetails,
-    previousExpenditureTotal,
     expenditureTotal,
     geExpenditureAction,
     getExpenditureCategoryAction,
@@ -65,7 +61,7 @@ const CashbookExpenditureTable = (props: Props) => {
         getExpenditureTotalAction(language, schemeSlug, props.activeDate, props.endDate);
       }
     }
-  }, [language, props.activeDate, props.endDate, schemeSlug, schemeDetails, props.activeTab]);
+  }, [language, props.activeDate, props.endDate, schemeSlug, schemeDetails, props.activeTab, geExpenditureAction, getExpenditureCategoryAction, getExpenditureTotalAction]);
 
   const { t } = useTranslation(["cashbook"]);
 

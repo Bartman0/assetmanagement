@@ -64,7 +64,7 @@ const UseBasedForm = (props: Props) => {
     }
   }, [props.scheme]);
 
-  const { values, errors, touched, handleChange, handleBlur, handleReset, setFieldValue, handleSubmit } =
+  const { values, errors, touched, handleChange, handleReset, setFieldValue, handleSubmit } =
     useFormik({
       enableReinitialize: true,
       initialValues: initialData,

@@ -62,6 +62,8 @@ function Dashboard(props: Props): ReactElement {
     if (window.location.hash && props.langauge) {
       getSchemeDetails();
     }
+    // getSchemeDetails is a new function on every render; listing it would run this on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.langauge, location.pathname, location.search]);
 
   return (

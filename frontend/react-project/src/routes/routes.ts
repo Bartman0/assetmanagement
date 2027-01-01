@@ -21,7 +21,6 @@ const InternalAssetComponents = lazy(() => import("core/Protected/Maintainance/A
 const InternalComponentLogs = lazy(() => import("core/Protected/Maintainance/ComponentLogs"));
 const InternalManageCategories = lazy(() => import("core/Protected/Maintainance/ManageCategories"));
 const InternalUpdateNotifications = lazy(() => import("core/Protected/Notifications/UpdateNotifications"));
-const ManageWaterTestResult = lazy(() => import("core/Protected/Service/WaterTestResult"));
 const WaterSupplyRecord = lazy(() => import("core/Protected/Service/WaterSupplyRecord"));
 const WaterQualityTest = lazy(() => import("core/Protected/Service/ParametersTest"));
 const InternalTaps = lazy(() => import("core/Protected/Taps"));
@@ -134,11 +133,6 @@ const appRoutes: CustomRoute[] = [
                 component: InternalTaps,
                 type: "authorized",
             },
-            // {
-            //     path: "/auth/water-test-result",
-            //     component: ManageWaterTestResult,
-            //     type: "authorized",
-            // },
 
 
             {

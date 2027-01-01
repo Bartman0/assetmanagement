@@ -72,10 +72,8 @@ const IncomeForm = (props: Props) => {
         category: { label: props.editData?.category?.name, value: props.editData?.category?.id, e_name: props.editData?.category?.e_name },
       });
     } else if (props.activeDate) {
-      setInitialData({
-        ...initialData,
-        date: props.activeDate,
-      });
+      const date = props.activeDate;
+      setInitialData((data) => ({ ...data, date }));
     }
   }, [props.editData, props.activeDate]);
 
@@ -136,7 +134,7 @@ const IncomeForm = (props: Props) => {
             getDefaultDate()?.split("-")[1]
         );
       } else {
-        const errors = Object.values(res.data)?.map((item: any) => {
+        Object.values(res.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }

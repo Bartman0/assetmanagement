@@ -45,9 +45,7 @@ const Form = (props: Props) => {
     errors,
     touched,
     handleChange,
-    handleBlur,
     setFieldValue,
-    setFieldTouched,
     handleSubmit,
   } = useFormik({
     enableReinitialize: true,
@@ -84,7 +82,7 @@ const Form = (props: Props) => {
 
         props.getWaterSupplyScheduleAction(props.language, props.schemeSlug);
       } else {
-        const errors = Object.values(res.data)?.map((item: any) => {
+        Object.values(res.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }

@@ -53,10 +53,9 @@ const GeneralInfo = (props: Props) => {
         ...values,
       };
 
+      // Empty fields are sent as null.
       for (const key in requestData) {
-        if (requestData[key]) {
-          requestData[key] = requestData[key];
-        } else {
+        if (!requestData[key]) {
           requestData[key] = null;
         }
       }
@@ -71,7 +70,7 @@ const GeneralInfo = (props: Props) => {
         toast.success(t("home:updateSuccess"));
         toggleModal();
       } else {
-        const errors = Object.values(res.data)?.map((item: any) => {
+        Object.values(res.data).forEach((item: any) => {
           toast.error(item[0]);
         });
       }
@@ -84,7 +83,7 @@ const GeneralInfo = (props: Props) => {
     if (userDetails?.slug) {
       dispatch(getWaterSchemeDetailsAction(userDetails?.slug));
     }
-  }, [userDetails]);
+  }, [userDetails, dispatch]);
 
   React.useEffect(() => {
     if (waterSchemeDetails) {
@@ -102,12 +101,6 @@ const GeneralInfo = (props: Props) => {
       });
     }
   }, [waterSchemeDetails]);
-
-  const handleCreateOption = (event) => {
-    const waterDource: any = values.water_source;
-    waterDource?.push({ label: event, value: event });
-    setFieldValue("water_source", waterDource);
-  };
 
   console.log(errors, "<<<<<<");
 

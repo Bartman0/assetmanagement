@@ -26,7 +26,7 @@ interface Props extends PropsFromRedux {
 const ManageComponentLists = (props: Props) => {
   const { t } = useTranslation();
 
-  const { editId, modal, handleDeleteClick, resetDeleteData, toggleModal } =
+  const { editId, modal, handleDeleteClick, toggleModal } =
     useDeleteConfirmation();
 
   const [logTypeData, setLogTypeData] = React.useState<any>([]);
@@ -46,19 +46,7 @@ const ManageComponentLists = (props: Props) => {
       toast.success(t("home:updateSuccess"));
 
       console.log( "True");
-      setLogTypeData(data => {
-        return data?.map(d => {
-          let log_status = d.log_status;
-          let maintenance_date = d.maintenance_date;
-          let is_cost_seggregated = d.is_cost_seggregated;
-          if(d.id === editData.id) {
-            log_status = false;
-            maintenance_date = editData.maintenance_date;
-            is_cost_seggregated = editData.is_cost_seggregated;
-          }
-          return  {...d, log_status};
-        });
-      })
+      setLogTypeData((data) => data?.map((d) => ({ ...d, log_status: d.id === editData.id ? false : d.log_status })));
 
     } else if (editData.log_status === false) {
       props.updateComponentLogsAction(props.language, editData.id, {
@@ -70,31 +58,18 @@ const ManageComponentLists = (props: Props) => {
       toast.success(t("home:updateSuccess"));
       console.log( "False");
 
-      setLogTypeData(data => {
-        return data?.map(d => {
-          let log_status = d.log_status;
-          let maintenance_date = d.maintenance_date;
-          let is_cost_seggregated = d.is_cost_seggregated;
-          if(d.id === editData.id) {
-            log_status = true;
-            maintenance_date = editData.maintenance_date;
-            is_cost_seggregated = editData.is_cost_seggregated
-          }
-          return  {...d, log_status};
-        });
-      })
+      setLogTypeData((data) => data?.map((d) => ({ ...d, log_status: d.id === editData.id ? true : d.log_status })));
     }
   }
 
 
 
+  const { language, getComponentLogsAction } = props;
   React.useEffect(() => {
-    if (props.language) {
-      props.getComponentLogsAction(props.language);
-      // console.log(props.getComponentLogsAction, "Subharaj====================");
-      
+    if (language) {
+      getComponentLogsAction(language);
     }
-  }, [props.language]);
+  }, [language, getComponentLogsAction]);
 
   React.useEffect(() => {
 
@@ -114,7 +89,7 @@ const ManageComponentLists = (props: Props) => {
         setIssMaint(`${t("home:maintainance")} ${t("home:date")}`)
       }
     }
-  }, [props.componentInfoLogs, props.issueType]);
+  }, [props.componentInfoLogs, props.issueType, t]);
 
   // if (props.componentInfoLogs) {
   //   if (props.issueType) {
@@ -134,10 +109,6 @@ const ManageComponentLists = (props: Props) => {
       toast.error(t("home:deleteError"));
     }
     toggleModal();
-  };
-
-  const handleEditClick = (id) => {
-    props.getComponentLogsByIdAction(props.language, id);
   };
 
   // const handleLogStatus =(e) => {
@@ -182,7 +153,7 @@ const ManageComponentLists = (props: Props) => {
                         {[item.component_image].flat().map((src, i) => {
                           return <a href={src} key={i}>
                             {/* <img src={src || Thumbnail} alt="" /> */}
-                            <img src={src && src || Thumbnail} alt="" />
+                            <img src={src || Thumbnail} alt="" />
                           </a>;
                         })}
                         {![item.component_image].flat().length && <img src={Thumbnail} alt="" />}
@@ -228,7 +199,7 @@ const ManageComponentLists = (props: Props) => {
                     onClick={() => {
                       props.setEditData(item);
                       props.toggle();
-                      props.setLogType?.(item.log_type == 'Issue');
+                      props.setLogType?.(item.log_type === 'Issue');
                     }}
                   >
                     <img src={EditIconDark} alt="" />

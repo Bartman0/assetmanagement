@@ -1,12 +1,8 @@
-import { DeleteIcon } from "assets/images/xd";
 import EnglishDatePicker from "components/React/EnglishDatepicker/EnglishDatepicker";
 import FormikValidationError, {
-  FormikFieldArrayValidationError,
 } from "components/React/FormikValidationError/FormikValidationError";
-import StyledSelect from "components/React/StyledSelect/StyledSelect";
 import toast from "components/React/ToastNotifier/ToastNotifier";
 import Button from "components/UI/Forms/Buttons";
-import { PARAMETER_TYPES_OPTIONS } from "constants/constants";
 import { FieldArray, Form as FormikForm, Formik } from "formik";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -20,7 +16,6 @@ import { RootState } from "store/root-reducer";
 import formatDate from "utils/utilsFunction/date-converter";
 import { waterTestInitialValues, waterTestValidationSchema } from "./schema";
 import CustomCheckBox from "components/UI/CustomCheckbox";
-import TooltipLabel from "components/UI/TooltipLabel";
 
 interface Props extends PropsFromRedux {
   editData: any;
@@ -64,9 +59,10 @@ const Form = (props: Props) => {
     }
   }, [props.editData, props.testParamsData]);
 
+  const { getTestParametersAction } = props;
   React.useEffect(() => {
-    props.getTestParametersAction();
-  }, []);
+    getTestParametersAction();
+  }, [getTestParametersAction]);
 
   const handleFormSubmit = async (submitValue, resetForm) => {
     console.log(submitValue, "submitValue");
@@ -103,7 +99,7 @@ const Form = (props: Props) => {
       }
       props.getWaterSupplyTestAction(props.language);
     } else {
-      const errors = Object.values(res.data)?.map((item: any) => {
+      Object.values(res.data).forEach((item: any) => {
         toast.error(item[0]);
       });
     }

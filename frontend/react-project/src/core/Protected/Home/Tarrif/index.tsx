@@ -11,13 +11,14 @@ interface IProps extends PropsFromRedux {}
 
 const Tariff = (props: IProps) => {
   const { t } = useTranslation(["home"]);
+  const { getWaterTarrifsAction, getUseBasedWaterTarrifsAction } = props;
   React.useEffect(() => {
     if (props.language && props.schemeDetails?.slug) {
-      props.getWaterTarrifsAction(props.language, props.schemeDetails.slug, "fixed");
-      props.getUseBasedWaterTarrifsAction(props.language, props.schemeDetails?.slug);
+      getWaterTarrifsAction(props.language, props.schemeDetails.slug, "fixed");
+      getUseBasedWaterTarrifsAction(props.language, props.schemeDetails?.slug);
       
     }
-  }, [props.language, props.schemeDetails]);
+  }, [props.language, props.schemeDetails, getWaterTarrifsAction, getUseBasedWaterTarrifsAction]);
 
   console.log(props.useBasedWaterTarrifs, "------")
 

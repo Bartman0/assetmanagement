@@ -22,24 +22,10 @@ const CashBook = (props: Props) => {
   const [activeDate, setActiveDate] = useState<any>("");
   const [startDate, setStartDate] = useState<any>("");
   const [endDate, setEndDate] = useState<any>("");
-  const [startDay, setStartDay] = useState<any>("");
-  const [endDay, setEndDay] = useState<any>("");
 
-  React.useEffect(() => {
-    var cashbookStartDay = startDate.split("-")[0];
-    if (cashbookStartDay != null) {
-      setStartDay(cashbookStartDay);
-    } else {
-    }
-    console.log(cashbookStartDay,"______________________________-");
-
-    var cashbookEndDay = endDate.split("-")[0];
-    if (cashbookEndDay !=null) {
-      setEndDay(cashbookEndDay);
-    } else {
-    }
-    console.log(cashbookEndDay,"______________________________-");
-  })
+  // The first part of the start and end date, shown in the period heading.
+  const startDay = startDate.split("-")[0];
+  const endDay = endDate.split("-")[0];
 
   React.useEffect(() => {
     if (props.schemeDetails) {
