@@ -1,6 +1,6 @@
 import React from "react";
 import "./GeneralCard.scss";
-import ReactToPrint from "react-to-print";
+import { useReactToPrint } from "react-to-print";
 import { UncontrolledTooltip } from "reactstrap";
 import { EditIcon, PrintIcon } from "assets/images/xd";
 
@@ -14,7 +14,8 @@ interface Props {
 }
 
 export const GeneralCard = (props: Props) => {
-  const componentRef = React.useRef<any>(null);
+  const componentRef = React.useRef<HTMLDivElement>(null);
+  const print = useReactToPrint({ contentRef: componentRef, documentTitle: "Print" });
 
   return (
     <div className={`generalCard ${props.className || ""}`} ref={componentRef}>
@@ -30,15 +31,9 @@ export const GeneralCard = (props: Props) => {
             <UncontrolledTooltip placement="right" target="printData">
               Print
             </UncontrolledTooltip>
-            <ReactToPrint
-              trigger={() => (
-                <div className="action" role="button" id="printData">
-                  <img src={PrintIcon} alt="" style={{ filter: "none" }} className="mr-1" />
-                </div>
-              )}
-              content={() => componentRef.current}
-              documentTitle="Print"
-            />
+            <div className="action" role="button" id="printData" onClick={() => print()}>
+              <img src={PrintIcon} alt="" style={{ filter: "none" }} className="mr-1" />
+            </div>
           </div>
         )}
       </div>

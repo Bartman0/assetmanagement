@@ -130,6 +130,17 @@ for (const lang of LANGS) {
             await screenshot(page, lang, 'ui-tooltip');
             await page.mouse.move(0, 0);
 
+            // Print (react-to-print): the button copies the card into a print frame.
+            errors.pageId = 'ui-print';
+            await page.evaluate(() => {
+                (window as any).printFrames = [];
+                new MutationObserver((mutations) => mutations.forEach((m) => m.addedNodes.forEach((node) => {
+                    if (node instanceof HTMLIFrameElement) (window as any).printFrames.push(node.id);
+                }))).observe(document.body, { childList: true });
+            });
+            await page.locator('#printData').first().click();
+            await expect.poll(() => page.evaluate(() => (window as any).printFrames)).toContain('printWindow');
+
             // react-select: the parameter selects on the public quality test results.
             errors.pageId = 'public-quality-test-results';
             await openPage(page, `/scheme/${ADMIN[lang].slug}/quality-test-results`);
