@@ -201,7 +201,6 @@ def client_flows(roles):
         salaries = ExpenseCategory.objects.get(water_scheme=scheme, name='Salaries')
         info = ComponentInfo.objects.filter(component__category__water_scheme=scheme).order_by('pk').first()
         role, api = f'care_{code}', f'/api/v1'
-        supply = {'estimated_household': '120', 'estimated_beneficiaries': '600', 'supply_belts': ''}
         log = {'component': str(info.pk), 'maintenance_date': day(datetime.date(2025, 9, 1)),
                'possible_failure': 'Leak', 'maintenance_action': 'Fixed the leak', 'duration': '1',
                'cost_total': '300', 'labour_cost': '100', 'material_cost': '100', 'replacement_cost': '0',
@@ -209,13 +208,13 @@ def client_flows(roles):
         flows += [
             (role, 'POST', f'{api}/water-supply-record/{code}/create/',
              {'date_from': day(datetime.date(2025, 8, 10)), 'date_to': None, 'total_supply': '4200',
-              'is_daily': True, **supply}),
+              'is_daily': True}),
             (role, 'POST', f'{api}/water-supply-record/{code}/create/',
              {'date_from': day(datetime.date(2025, 8, 11)), 'date_to': day(datetime.date(2025, 8, 13)),
-              'total_supply': '12000', 'is_daily': False, **supply}),
+              'total_supply': '12000', 'is_daily': False}),
             (role, 'GET', f'{api}/water-supply-record/{code}/get/?date_from={day(datetime.date(2025, 8, 10))}', {}),
             (role, 'POST', f'{api}/water-test-results/{code}/create/',
-             {'date_from': day(datetime.date(2025, 8, 12)), 'date_to': None, 'supply_belts': None,
+             {'date_from': day(datetime.date(2025, 8, 12)), 'date_to': None,
               'test_result_parameter': [{'parameter': str(ph.pk), 'value': '7.1'}]}),
             (role, 'GET', f'{api}/water-test-results/{code}/get/?date_from={day(datetime.date(2025, 8, 12))}', {}),
             (role, 'POST', f'{api}/income/{code}/create/',

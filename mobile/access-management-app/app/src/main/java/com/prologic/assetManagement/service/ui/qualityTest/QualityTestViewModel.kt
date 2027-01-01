@@ -53,7 +53,6 @@ class QualityTestViewModel @Inject constructor(val waterServiceRepository: Water
     var fromDate:String? =null
     var toDate:String? = null
     var parameters: MutableList<WaterQualityParameter> = mutableListOf()
-    var selectedSupplyBelt:String? = null
 
     init {
         viewModelScope.launch {
@@ -66,7 +65,6 @@ class QualityTestViewModel @Inject constructor(val waterServiceRepository: Water
             val result = WaterTestResult(
                 fromDate!!,
                 toDate,
-                selectedSupplyBelt,
                 parameters.map { WaterParam(it.id,it.value) }
             )
            _actionResponse.postValue( waterServiceRepository.createWaterTestResult(result))

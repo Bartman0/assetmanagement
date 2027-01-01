@@ -86,10 +86,7 @@
    "path": "/api/v1/water-supply-record/en/create/",
    "payload": {
     "date_from": "2025-08-10",
-    "estimated_beneficiaries": "600",
-    "estimated_household": "120",
     "is_daily": true,
-    "supply_belts": "",
     "total_supply": "4200"
    },
    "role": "care_en",
@@ -106,10 +103,7 @@
    "payload": {
     "date_from": "2025-08-11",
     "date_to": "2025-08-13",
-    "estimated_beneficiaries": "600",
-    "estimated_household": "120",
     "is_daily": false,
-    "supply_belts": "",
     "total_supply": "12000"
    },
    "role": "care_en",
@@ -404,10 +398,7 @@
    "path": "/api/v1/water-supply-record/nep/create/",
    "payload": {
     "date_from": "2025-08-10",
-    "estimated_beneficiaries": "600",
-    "estimated_household": "120",
     "is_daily": true,
-    "supply_belts": "",
     "total_supply": "4200"
    },
    "role": "care_nep",
@@ -424,10 +415,7 @@
    "payload": {
     "date_from": "2025-08-11",
     "date_to": "2025-08-13",
-    "estimated_beneficiaries": "600",
-    "estimated_household": "120",
     "is_daily": false,
-    "supply_belts": "",
     "total_supply": "12000"
    },
    "role": "care_nep",

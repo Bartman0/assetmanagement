@@ -87,7 +87,6 @@ data class MaintenanceDetailResponse(
     @SerializedName("labour_cost") val labourCost:String?,
     @SerializedName("replacement_cost") val replacementCost:String,
     @SerializedName("maintenance_action") val action:String,
-    @SerializedName("supply_belt") val supplyBelt:String,
     @SerializedName("maintenance_interval") val maintenanceInterval:String,
     @SerializedName("impact_of_failure") val impactOfFailure:String,
     @SerializedName("possibility_of_failure") val failurePossibility:String,
@@ -126,7 +125,6 @@ data class MaintenanceLogDetailResponse(
     @SerializedName("material_cost") val materialCost: String?,
     @SerializedName("replacement_cost") val replacementCost: String?,
     @SerializedName("componant_picture") val picture :String?,
-    @SerializedName("supply_belt") val supplyBelt:String?,
     @SerializedName("remarks") val remarks: String
 
 )
@@ -144,7 +142,6 @@ data class MaintenanceLog(
     var picture:String?,
     var pictureFile: File?,
     var remarks:String?,
-    var supplyBelt:String?,
     var labourCost: String?,
     var materialCost:String?,
     var replacementCost: String?

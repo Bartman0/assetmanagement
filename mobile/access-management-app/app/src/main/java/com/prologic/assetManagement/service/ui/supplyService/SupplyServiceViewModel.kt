@@ -29,17 +29,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.prologic.assetManagement.R
 import com.prologic.assetManagement.auth.data.AuthRepository
-import com.prologic.assetManagement.auth.data.AuthStore
 import com.prologic.assetManagement.cashbook.ui.add.AddCashbookViewModel
 import com.prologic.assetManagement.network.ResponseWrapper
 import com.prologic.assetManagement.service.data.CreateWaterSupplyParam
-import com.prologic.assetManagement.service.data.SupplyBelt
 import com.prologic.assetManagement.service.data.WaterServiceRepository
 import com.prologic.assetManagement.service.data.WaterSupplyRecordResponse
 import com.prologic.assetManagement.service.data.isMeasuredByTokenTap
 import com.prologic.assetManagement.util.getServerDateFormat
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.*
 import javax.inject.Inject
@@ -48,11 +45,7 @@ import javax.inject.Inject
  * ViewModel for [SupplyServiceFragment]
  */
 @HiltViewModel
-class SupplyServiceViewModel @Inject constructor(val supplyRepository:WaterServiceRepository,val authStore: AuthStore) : ViewModel(){
-
-    val _supplybelts = MutableLiveData<List<SupplyBelt>>()
-    val supplyBelts:LiveData<List<SupplyBelt>> = _supplybelts
-
+class SupplyServiceViewModel @Inject constructor(val supplyRepository:WaterServiceRepository) : ViewModel(){
 
     /** The answer to saving a record. */
     val _actionResponse = MutableLiveData<ResponseWrapper<WaterSupplyRecordResponse>?>()
@@ -70,11 +63,8 @@ class SupplyServiceViewModel @Inject constructor(val supplyRepository:WaterServi
     val measuredByTokenTap: LiveData<Boolean> = _measuredByTokenTap
 
 
-    var selectedSupplyBelt :String? = null
     var fromDate:String? = null
     var toDate:String? = null
-    var estimatedHouseholds:String? = null
-    var estimatedBeneficiaries:String? = null
     var totalSupply:String? = null
 
 
@@ -84,9 +74,6 @@ class SupplyServiceViewModel @Inject constructor(val supplyRepository:WaterServi
             val createWaterSupplyParam = CreateWaterSupplyParam(
                 dateFrom = fromDate!!,
                 dateTo = toDate,
-                estimatedHouseholds = estimatedHouseholds?:"0",
-                estimatedBeneficiaries = estimatedBeneficiaries?:"0",
-                supplyBelt = selectedSupplyBelt?:"",
                 isDaily = true,totalSupply = totalSupply?:"0"
             )
             _actionResponse.postValue(supplyRepository.createWaterSupplySource(createWaterSupplyParam))
@@ -106,24 +93,11 @@ class SupplyServiceViewModel @Inject constructor(val supplyRepository:WaterServi
         _measuredByTokenTap.value = false
     }
 
-  init {
-      viewModelScope.launch {
-          val user = authStore.getUser().first()
-        _supplybelts.postValue( supplyRepository.getSupplyBelt(user?.waterSchemeSlug?:""))
-      }
-  }
-
     fun validateAddIncomeCashbook():SupplyValidateMessage {
         return if (fromDate == null)
            SupplyValidateMessage(false, R.string.error_supply_from_date_empty)
-      //  else if (selectedSupplyBelt == null)
-        //    SupplyValidateMessage(false, R.string.error_supply_belt_empty)
         else if (totalSupply == null)
             SupplyValidateMessage(false, R.string.error_supply_total_units)
-        else if (estimatedHouseholds == null)
-           SupplyValidateMessage(false, R.string.error_supply_estimated_household_empty)
-        else if (estimatedBeneficiaries==null)
-           SupplyValidateMessage(false, R.string.error_supply_estimated_beneficiaries_empty)
         else
            SupplyValidateMessage(true, 0)
     }

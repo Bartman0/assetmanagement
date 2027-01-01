@@ -106,7 +106,6 @@
     <string name="maintenance_log_replacement_cost">Replacement</string>
     <string name="maintenance_log_add_cost_separately"> Add Cost Separately</string>
     <string name="maintenance_log_interval"> Interval (in days)</string>
-    <string name="maintenance_log_supply_belt">Supply belt</string>
     <string name="maintenance_log_entry_title">Maintenance Log</string>
     <string name="maintenance_log_entry_remarks">Remarks</string>
 
@@ -129,8 +128,6 @@
     <string name="service_to_date">End Date</string>
     <string name="service_units">Units</string>
     <string name="service_mg_per_litre">M.G/L</string>
-    <string name="service_households">Estimated Households</string>
-    <string name="service_beneficiaries">Estimated Beneficiaries</string>
 
     <string name="quality_test_add_result">ADD WATER TEST RESULTS</string>
     <string name="quality_test_from_date">Start Date</string>
@@ -168,7 +165,6 @@
     <string name="error_server">Server error</string>
     <string name="error_no_internet_message">Please connect to internet and try again</string>
     <string name="error_file_should_be_small">Selected Picture file should be less than 1 mb</string>
-    <string name="error_supply_belt_empty">Select supply belt</string>
     <string name="error_water_parameters">Add parameters correctly</string>
 
     <string name="error_permission_required">The requested permission is required</string>
@@ -177,8 +173,6 @@
     <string name="error_supply_to_date_empty">Select end date</string>
     <string name="error_invalid_date">Select proper date</string>
     <string name="error_supply_total_units">Enter total supply unit</string>
-    <string name="error_supply_estimated_household_empty">Enter estimated household</string>
-    <string name="error_supply_estimated_beneficiaries_empty">Enter estimated beneficiaries</string>
 
     <string name="response_save_data_success">Your data has been successfully saved</string>
     <string name="loader_loading">Loading...</string>

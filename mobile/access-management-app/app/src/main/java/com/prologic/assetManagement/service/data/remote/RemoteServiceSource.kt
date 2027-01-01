@@ -47,11 +47,6 @@ class RemoteServiceSource @Inject constructor(
             service.getWaterSupplyRecord(dateFrom,dateTo)
         }
 
-    suspend fun getSupplyBelt(slug:String) :ResponseWrapper<List<SupplyBeltResponse>> =
-        safeApiCall(dispatcher){
-            service.getSupplyBelt(slug)
-        }
-
     suspend fun getWaterQualityTestParameter():ResponseWrapper<List<WaterTestParameterResponse>> = safeApiCall(dispatcher){
         service.getWaterQualityTestParameter()
     }

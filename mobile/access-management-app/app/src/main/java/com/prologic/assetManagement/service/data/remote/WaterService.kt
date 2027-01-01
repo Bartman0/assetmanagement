@@ -34,9 +34,6 @@ interface WaterService {
     @POST("water-supply-record/{lang}/create/")
     suspend fun createWaterSupplyRecord(@Body createWaterSupplyParam: CreateWaterSupplyParam): WaterSupplyRecordResponse
 
-    @GET("supply-belts/list/{lang}/{slug}/")
-    suspend fun getSupplyBelt(@Path("slug") slug: String): List<SupplyBeltResponse>
-
     @GET("test-parameter")
     suspend fun getWaterQualityTestParameter() :List<WaterTestParameterResponse>
 

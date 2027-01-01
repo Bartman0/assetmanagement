@@ -31,15 +31,13 @@ enum class ServiceType {
 }
 
 /**
- * A supply record. The server's get and create responses only hold id, total_supply, is_daily and
- * (get only) source, so the other fields are nullable.
+ * A supply record. The server's get and create responses hold id, total_supply, is_daily and
+ * (get only) source. Supply belts and the estimated households and beneficiaries are gone: the
+ * server stopped storing them in 2023.
  */
 data class WaterSupplyRecordResponse(
     @SerializedName("total_supply") val totalSupply: String?,
-    @SerializedName("estimated_household") val estimatedHouseholds: String?,
-    @SerializedName("estimated_beneficiaries") val estimatedBeneficiaries: String?,
     @SerializedName("is_daily") val isDaily: Boolean,
-    @SerializedName("supply_belts") val supplyBelts: String?,
     /** "manual" or "telemetry"; null in the create response. */
     @SerializedName("source") val source: String? = null
 )
@@ -49,42 +47,12 @@ const val SUPPLY_SOURCE_TELEMETRY = "telemetry"
 
 val WaterSupplyRecordResponse.isMeasuredByTokenTap: Boolean get() = source == SUPPLY_SOURCE_TELEMETRY
 
-data class WaterSupplySource(
-    val estimatedHouseholds: Int,
-    val estimatedBeneficiaries: Int,
-    val supplyBelt: String,
-    val isDaily: Boolean
-)
-
 data class CreateWaterSupplyParam(
     @SerializedName("date_from") val dateFrom: String,
     @SerializedName("date_to") val dateTo: String?,
     @SerializedName("total_supply") val totalSupply: String,
-    @SerializedName("estimated_household") val estimatedHouseholds: String,
-    @SerializedName("estimated_beneficiaries") val estimatedBeneficiaries: String,
-    @SerializedName("supply_belts") val supplyBelt: String,
     @SerializedName("is_daily") val isDaily: Boolean
 
-)
-
-data class SupplyBelt(
-    val id: String,
-    val name: String,
-    val beltType: String,
-    val beneficiaryHouseholdsCount: Int,
-    val beneficiaryPopulationCount: Int,
-    val publicTapsCount: Int,
-    val institutionalConnectionCount: Int
-)
-
-data class SupplyBeltResponse(
-    @SerializedName("id") val id: String,
-    @SerializedName("name") val name: String,
-    @SerializedName("belt_type") val beltType: String,
-    @SerializedName("beneficiary_household") val beneficiaryHousehold: Int,
-    @SerializedName("beneficiary_population") val beneficiaryPopulation: Int,
-    @SerializedName("public_taps") val publicTaps: Int,
-    @SerializedName("institutional_connection") val institutionalConnection: Int
 )
 
 data class WaterQualityParameter(
@@ -103,7 +71,6 @@ data class WaterParam(
 data class WaterTestResult(
     @SerializedName("date_from") val dateFrom:String,
     @SerializedName("date_to") val dateTo: String?,
-    @SerializedName("supply_belts") val supplyBelt: String?,
     @SerializedName("test_result_parameter") val items:List<WaterParam>
 )
 

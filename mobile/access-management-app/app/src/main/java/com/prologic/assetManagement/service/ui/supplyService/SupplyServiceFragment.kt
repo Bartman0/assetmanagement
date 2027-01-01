@@ -23,14 +23,10 @@
 
 package com.prologic.assetManagement.service.ui.supplyService
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -41,7 +37,6 @@ import com.prologic.assetManagement.auth.data.LANGUAGE
 import com.prologic.assetManagement.databinding.FragmentSupplyServiceBinding
 import com.prologic.assetManagement.network.ResponseWrapper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.prologic.assetManagement.service.data.SupplyBelt
 import com.prologic.assetManagement.service.data.WaterSupplyRecordResponse
 import com.prologic.assetManagement.util.*
 import dagger.hilt.android.AndroidEntryPoint
@@ -49,7 +44,7 @@ import java.util.*
 
 
 @AndroidEntryPoint
-class SupplyServiceFragment : Fragment(), AdapterView.OnItemSelectedListener {
+class SupplyServiceFragment : Fragment() {
 
     private val serviceViewModel: SupplyServiceViewModel by viewModels()
     private var _binding: FragmentSupplyServiceBinding? = null
@@ -69,42 +64,6 @@ class SupplyServiceFragment : Fragment(), AdapterView.OnItemSelectedListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        serviceViewModel.supplyBelts.observe(viewLifecycleOwner, Observer {
-            if (it != null) {
-                val belts = it.map { it.name }.toMutableList()
-                belts.add(0, getString(R.string.maintenance_log_supply_belt))
-                val spinnerAdapter: ArrayAdapter<String> = object : ArrayAdapter<String>(
-                    requireContext(),
-                    R.layout.item_simple_spinner,
-                    belts
-                ) {
-
-
-                    override fun isEnabled(position: Int): Boolean {
-                        return position != 0
-                    }
-
-                    override fun getDropDownView(
-                        position: Int, convertView: View?,
-                        parent: ViewGroup?
-                    ): View? {
-                        val view = super.getDropDownView(position, convertView, parent)
-                        val tv = view as TextView
-                        if (position == 0) {
-                            // Set the hint text color gray
-                            tv.setTextColor(Color.GRAY)
-                        } else {
-                            tv.setTextColor(Color.BLACK)
-                        }
-                        return view
-                    }
-
-                }
-                binding.spinnerSupplyBelt.adapter = spinnerAdapter
-                binding.spinnerSupplyBelt.onItemSelectedListener = this
-            }
-        })
 
         binding.btnShowFromDate.setOnClickListener {
 
@@ -188,9 +147,6 @@ class SupplyServiceFragment : Fragment(), AdapterView.OnItemSelectedListener {
 
         binding.btnSaveRecord.setOnClickListener {
             serviceViewModel.totalSupply = binding.etTotalSupply.text.toString()
-            serviceViewModel.estimatedBeneficiaries =
-                binding.etEstimatedBeneficiaries.text.toString()
-            serviceViewModel.estimatedHouseholds = binding.etEstimatedHouseholds.text.toString()
 
 
             val response = serviceViewModel.validateAddIncomeCashbook()
@@ -206,28 +162,13 @@ class SupplyServiceFragment : Fragment(), AdapterView.OnItemSelectedListener {
     /** Fills the form with the record stored for the picked date(s). */
     private fun fillForm(record: WaterSupplyRecordResponse) {
         binding.etTotalSupply.setText(record.totalSupply ?: "")
-        record.estimatedHouseholds?.let { binding.etEstimatedHouseholds.setText(it) }
-        record.estimatedBeneficiaries?.let { binding.etEstimatedBeneficiaries.setText(it) }
-
-        val belts = serviceViewModel.supplyBelts.value
-        val item = belts?.find { belt -> belt.id == record.supplyBelts }
-        if (belts != null && item != null) {
-            binding.spinnerSupplyBelt.setSelection(belts.indexOf(item) + 1)
-        }
-
-        serviceViewModel.estimatedBeneficiaries = record.estimatedBeneficiaries
-        serviceViewModel.estimatedHouseholds = record.estimatedHouseholds
         serviceViewModel.totalSupply = record.totalSupply
-        serviceViewModel.selectedSupplyBelt = record.supplyBelts
     }
 
     /** A day measured by TokenTap is shown, not edited: the server refuses manual changes. */
     private fun setMeasuredByTokenTap(measured: Boolean) {
         val editable = !measured
         binding.etTotalSupply.isEnabled = editable
-        binding.etEstimatedHouseholds.isEnabled = editable
-        binding.etEstimatedBeneficiaries.isEnabled = editable
-        binding.spinnerSupplyBelt.isEnabled = editable
         binding.btnSaveRecord.isEnabled = editable
         if (measured) binding.tvMeasuredByTokenTap.show() else binding.tvMeasuredByTokenTap.hide()
     }
@@ -242,33 +183,12 @@ class SupplyServiceFragment : Fragment(), AdapterView.OnItemSelectedListener {
 
     private fun resetForm() {
         binding.etTotalSupply.setText("")
-        binding.etEstimatedBeneficiaries.setText("")
-        binding.etEstimatedHouseholds.setText("")
-
         serviceViewModel.totalSupply = null
-        serviceViewModel.estimatedBeneficiaries = null
-        serviceViewModel.estimatedHouseholds = null
-
     }
 
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
-        if (p2>0) {
-            (p0!!.getChildAt(0) as TextView).setTextColor(Color.BLACK)
-            val belts: List<SupplyBelt>? = serviceViewModel.supplyBelts.value
-            val item = belts?.elementAt(p2-1)
-            item?.let {
-                serviceViewModel.selectedSupplyBelt = it.id
-            }
-        }
-    }
-
-    override fun onNothingSelected(p0: AdapterView<*>?) {
-        TODO("Not yet implemented")
     }
 }

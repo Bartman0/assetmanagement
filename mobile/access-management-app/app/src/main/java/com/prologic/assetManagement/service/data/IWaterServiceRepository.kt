@@ -29,7 +29,6 @@ interface IWaterServiceRepository {
 
     suspend fun createWaterSupplySource(createWaterSupplyParam: CreateWaterSupplyParam) : ResponseWrapper<WaterSupplyRecordResponse>
     suspend fun getWaterSupplySource(dateFrom:String,dateTo:String?) : ResponseWrapper<WaterSupplyRecordResponse>
-    suspend fun getSupplyBelt(slug:String) : List<SupplyBelt>
     suspend fun getWaterQualityTestParameter() : List<WaterQualityParameter>
     suspend fun createWaterTestResult(param:WaterTestResult) : ResponseWrapper<WaterTestResult>
 }

@@ -27,7 +27,6 @@ class SupplySourceTest {
             WaterSupplyRecordResponse::class.java
         )
         assertEquals("3000.0", record.totalSupply)
-        assertNull(record.estimatedHouseholds)
         assertTrue(record.isMeasuredByTokenTap)
         assertTrue(ResponseWrapper.Success(record).isMeasuredByTokenTap())
     }

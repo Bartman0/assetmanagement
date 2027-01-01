@@ -66,7 +66,6 @@ fun MaintenanceLogDetailResponse.toMaintenanceDetail(componentName:String) = Mai
     picture = picture,
     pictureFile = null,
     remarks = remarks,
-    supplyBelt = supplyBelt,
     labourCost = labourCost,
     materialCost = materialCost,
     replacementCost = replacementCost
@@ -85,7 +84,6 @@ fun getMaintenanceLog(componentId:String,componentName: String,possibleFailure:S
     picture = null,
     pictureFile = null,
     remarks = null,
-    supplyBelt = null,
     labourCost = null,
     materialCost = null,
     replacementCost = null

@@ -38,15 +38,6 @@ class WaterServiceRepository @Inject constructor(private val remoteServiceSource
        return remoteServiceSource.getWaterSupplyRecord(dateFrom, dateTo)
     }
 
-    override suspend fun getSupplyBelt(slug: String): List<SupplyBelt> {
-        val items = mutableListOf<SupplyBelt>()
-        when(val response = remoteServiceSource.getSupplyBelt(slug)){
-            is ResponseWrapper.Success-> items.addAll(response.value.map { it.toSupplyBelt() })
-            else-> {Timber.d("error")}
-        }
-        return items
-    }
-
     override suspend fun getWaterQualityTestParameter(): List<WaterQualityParameter> {
         val parameters = mutableListOf<WaterQualityParameter>()
         when(val response = remoteServiceSource.getWaterQualityTestParameter()){

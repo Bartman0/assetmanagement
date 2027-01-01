@@ -23,16 +23,6 @@
 
 package com.prologic.assetManagement.service.data
 
-fun SupplyBeltResponse.toSupplyBelt()= SupplyBelt(
-     id,
-     name,
-     beltType,
-     beneficiaryHousehold,
-     beneficiaryPopulation,
-     publicTaps,
-     institutionalConnection
-)
-
 fun WaterTestParameterResponse.toWaterQualityParameter() = WaterQualityParameter(
     id= id,
      name = parameterName,

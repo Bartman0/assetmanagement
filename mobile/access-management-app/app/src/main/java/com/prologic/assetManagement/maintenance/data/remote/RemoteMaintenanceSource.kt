@@ -142,9 +142,6 @@ class RemoteMaintenanceSource @Inject constructor(
         log.remarks?.toRequestBody()?.let {
             requestBodyMap["remarks"] = it
         }
-        log.supplyBelt?.toRequestBody()?.let {
-            requestBodyMap["supply_belt"] = it
-        }
         return requestBodyMap
 
 
