@@ -9,7 +9,7 @@ import { geti18nLanguage, switchI18nLanguage } from "store/modules/i18n/i18n";
 import { addUserDetails } from "store/modules/userDetails";
 import { RootState } from "store/root-reducer";
 import "./App.scss";
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 
 function App() {
   const {

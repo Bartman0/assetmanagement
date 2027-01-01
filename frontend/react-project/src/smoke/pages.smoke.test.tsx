@@ -130,6 +130,7 @@ describe.each(LANGS.filter((lang) => MY_PAGES.some((p) => p.lang === lang)))("%s
     const { render, act, cleanup } = await import("@testing-library/react/pure");
     const { Provider } = await import("react-redux");
     const { HashRouter } = await import("react-router");
+    const { HelmetProvider } = await import("react-helmet-async");
     const { legacy_createStore: createStore, applyMiddleware } = await import("redux");
     const { thunk } = await import("redux-thunk");
     const SimpleReactLightbox = (await import("simple-react-lightbox")).default;
@@ -143,13 +144,15 @@ describe.each(LANGS.filter((lang) => MY_PAGES.some((p) => p.lang === lang)))("%s
       // misbehave when React mounts a component again.
       render(
         <React.StrictMode>
-          <SimpleReactLightbox>
-            <Provider store={store}>
-              <HashRouter>
-                <App />
-              </HashRouter>
-            </Provider>
-          </SimpleReactLightbox>
+          <HelmetProvider>
+            <SimpleReactLightbox>
+              <Provider store={store}>
+                <HashRouter>
+                  <App />
+                </HashRouter>
+              </Provider>
+            </SimpleReactLightbox>
+          </HelmetProvider>
         </React.StrictMode>
       );
 

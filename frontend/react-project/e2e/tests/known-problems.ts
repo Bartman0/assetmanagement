@@ -118,12 +118,6 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
         match: /(findDOMNode is deprecated and will be removed|is deprecated in StrictMode[^\n]*findDOMNode)[\s\S]*?\n\s*at Transition \([^)\n]*react-transition-group[^\n]*\n\s*at \S+ \([^)\n]*reactstrap/,
         reason: "React 18 warns about findDOMNode (18.3 also outside StrictMode); react-transition-group's Transition calls it for reactstrap 8's Collapse and Fade (tooltip, modal) when they animate. React 19 removes findDOMNode: reactstrap 9 (step 5).",
     },
-    {
-        id: 'helmet-unsafe-lifecycle',
-        pages: '*',
-        match: /UNSAFE_componentWillMount in strict mode[\s\S]*SideEffect\(NullComponent\)/,
-        reason: 'StrictMode (on since step 2) warns about UNSAFE_componentWillMount in react-side-effect, which react-helmet 6 uses for the <Helmet> title in App.tsx. Goes with react-helmet-async (step 4).',
-    },
 ];
 
 /** Problems outside the browser console, checked by the run itself. */

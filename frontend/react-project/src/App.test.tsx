@@ -40,6 +40,12 @@ test('the login page renders when there is no session', async () => {
     expect(screen.getByText('Water Asset Management System')).toBeInTheDocument();
 });
 
+test('the page title says which part of the app this is', async () => {
+    render(<App />, { route: '/scheme/contract-en/home' });
+
+    await waitFor(() => expect(document.title).toBe('AMS | Dashboard'));
+});
+
 test('without a session, "/" is the not-found page inside the menu', async () => {
     render(<App />, { route: '/' });
 
