@@ -1,8 +1,21 @@
 import React, { CSSProperties, useRef } from "react";
 import PropTypes from "prop-types";
-import { components, ValueType, InputActionMeta } from "react-select";
+import { components, InputActionMeta, OnChangeValue } from "react-select";
 import { convertEngToNepNumber, getTextByLanguage } from "i18n/i18n";
 import Select from "react-select/creatable";
+
+/**
+ * react-select 4 placed the placeholder and the selected value absolutely, centred in the value
+ * container, so they didn't add to its height (and singleValue's "top" below moves the value).
+ * Version 5 puts them in a grid with the input; this keeps the version 4 layout.
+ */
+const v4Position: CSSProperties = {
+  position: "absolute",
+  top: "50%",
+  transform: "translateY(-50%)",
+  // Over the <input> now: let clicks through to it (the control opens the menu either way).
+  pointerEvents: "none",
+};
 
 /**
  * custom select styles
@@ -124,19 +137,25 @@ const selectStyles: Partial<any> = {
   },
   placeholder: (provided: CSSProperties, state: any) => ({
     ...provided,
+    ...v4Position,
     color: state.selectProps.searchModule ? "#ACD4FF" : "#666666",
     // padding: 0,
     // position: "absolute",
     // top: "75%",
   }),
-  input: (provided: CSSProperties, state: any) => {
-    return {
-      // position: "absolute",
-      // top: "55%",
-    };
-  },
+  // The wrapper around the <input>. The app used to drop all its base styles, which only removed
+  // margin and padding in react-select 4; in version 5 the base styles also place it in the value
+  // container's grid, so only the margin and padding are dropped.
+  input: (provided: CSSProperties) => ({
+    ...provided,
+    margin: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+  }),
   singleValue: (provided: CSSProperties, { getValue, selectProps }: any) => ({
     ...provided,
+    ...v4Position,
+    maxWidth: "calc(100% - 8px)",
     lineHeight: 2,
     color: selectProps.searchModule
       ? "#b3b8bd"
@@ -232,9 +251,9 @@ const ValueContainer = (props) => {
 };
 
 interface OnMultiCheckboxSelectProps {
-  selected: ValueType<OptionType, IsMulti>;
+  selected: OnChangeValue<OptionType, IsMulti>;
   action: string;
-  onMultiChange: (event: ValueType<OptionType, IsMulti>) => void;
+  onMultiChange: (event: OnChangeValue<OptionType, IsMulti>) => void;
   options: OptionType[];
 }
 /**
@@ -276,7 +295,7 @@ export interface OptionType {
 export type IsMulti = boolean;
 interface OnChangeType {
   name: string;
-  value: ValueType<OptionType, IsMulti>;
+  value: OnChangeValue<OptionType, IsMulti>;
 }
 interface OnInputType {
   newValue: string;
@@ -295,7 +314,7 @@ interface Props {
   options: OptionType[];
   onChange: ({ name, value }: OnChangeType) => void;
   onInputChange?: ({ newValue, actionMeta }: OnInputType) => void;
-  value: ValueType<OptionType, IsMulti>;
+  value: OnChangeValue<OptionType, IsMulti>;
   multi?: IsMulti;
   multiCheckbox?: IsMulti;
   autoFocus?: boolean | undefined;
@@ -330,8 +349,12 @@ function StyledSelect(props: Props) {
     onCreateOption,
   } = props;
   const imageDivRef = useRef([]);
+  // The app's own props: react-select passes them on, and selectStyles reads them from
+  // state.selectProps. As a spread, because react-select 5's types don't know them.
+  const appProps = { searchModule, filterModule, touched, customStyles: customStyles || {}, imageDivRef };
   return (
     <Select
+      {...appProps}
       isMulti={multi || multiCheckbox}
       closeMenuOnSelect={!multiCheckbox}
       hideSelectedOptions={!multiCheckbox}
@@ -352,13 +375,10 @@ function StyledSelect(props: Props) {
           onChange({ name, value: selected });
         }
       }}
-      searchModule={searchModule}
-      filterModule={filterModule}
       onInputChange={(value, actionMeta) => {
         onInputChange && onInputChange({ newValue: value, actionMeta });
       }}
       value={value || null}
-      touched={touched}
       options={multiCheckbox ? [allOption, ...options] : options}
       autoFocus={autoFocus}
       isSearchable={isSearchable}
@@ -373,9 +393,6 @@ function StyledSelect(props: Props) {
       styles={selectStyles}
       menuPlacement="auto"
       className={className}
-      autoComplete="off"
-      customStyles={customStyles || {}}
-      imageDivRef={imageDivRef}
       isClearable={true}
       noOptionsMessage={() => null}
       onCreateOption={onCreateOption || null}
