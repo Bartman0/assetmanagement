@@ -113,9 +113,12 @@ export async function settle(page: Page) {
     await page.waitForLoadState('networkidle');
 }
 
+export function screenshotPath(lang: Lang, id: string) {
+    return path.join(SCREENSHOT_DIR, lang, `${id}.png`);
+}
+
 export async function screenshot(page: Page, lang: Lang, id: string) {
-    const file = path.join(SCREENSHOT_DIR, lang, `${id}.png`);
-    await page.screenshot({ path: file, fullPage: true, animations: 'disabled', caret: 'hide' });
+    await page.screenshot({ path: screenshotPath(lang, id), fullPage: true, animations: 'disabled', caret: 'hide' });
 }
 
 function recordApi(page: Page) {

@@ -1,4 +1,4 @@
-import toast from "components/React/ToastNotifier/ToastNotifier";
+import { AppToastContainer } from "components/React/ToastNotifier/ToastNotifier";
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "store";
@@ -10,14 +10,6 @@ import { addUserDetails } from "store/modules/userDetails";
 import { RootState } from "store/root-reducer";
 import "./App.scss";
 import { Helmet } from 'react-helmet';
-
-// Initialize Notification Toaster
-toast.configure({
-  position: "top-right",
-  autoClose: 5000,
-  closeButton: false,
-  draggable: false,
-});
 
 function App() {
   const {
@@ -87,6 +79,7 @@ function App() {
   return (
     <>
     {title}
+      <AppToastContainer />
       <AppRoutes routes={appRoutes} />
     </>
   );

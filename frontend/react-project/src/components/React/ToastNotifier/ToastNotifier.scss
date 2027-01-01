@@ -3,40 +3,45 @@
     background-color: #fff;
     color: #000;
     font-size: 0.833rem;
+    // react-toastify 11 gives toasts their own width and font; as in version 6, they fill the
+    // container and use the app's font.
+    width: 100%;
+    font-family: inherit;
     min-height: 42px;
     padding: 0;
     &-container {
         width: 450px;
+        // Version 6's container padding, which version 11 dropped.
+        padding: 4px;
     }
-    &-body {
-        margin: 0;
-        .toast {
-            display: flex;
-            justify-content: flex-start;
-            align-items: center;
-            height: 100%;
-            padding: 8px;
-            background: #fff;
-            &--message {
-                // width: 85%;
-                width: 21.5rem;
-                overflow-wrap: break-word;
-            }
-            &--success {
-                color: #42BC38;
-            }
-            &--error {
-                color: #EB0026;
-            }
-            &--warning {
-                color: #FF8A3B;
-            }
-            &--info {
-                color: #3E8BFE;
-            }
-            &--notification {
-                color: #012e78;
-            }
+    // The app's own toast content (SuccessToast, FailToast). react-toastify 6 put it in a
+    // .Toastify__toast-body; version 11 has no such wrapper.
+    .toast {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        height: 100%;
+        padding: 8px;
+        background: #fff;
+        &--message {
+            // width: 85%;
+            width: 21.5rem;
+            overflow-wrap: break-word;
+        }
+        &--success {
+            color: #42BC38;
+        }
+        &--error {
+            color: #EB0026;
+        }
+        &--warning {
+            color: #FF8A3B;
+        }
+        &--info {
+            color: #3E8BFE;
+        }
+        &--notification {
+            color: #012e78;
         }
     }
     & .Toastify__progress-bar {

@@ -3,7 +3,7 @@
 // uncaught exceptions beyond tests/known-problems.ts.
 
 import { KNOWN_BACKEND_PROBLEMS } from './known-problems';
-import { apiLogin, expect, openPage, presetStorage, screenshot, settle, storedLang, test } from './fixtures';
+import { apiLogin, expect, openPage, presetStorage, screenshot, screenshotPath, settle, storedLang, test } from './fixtures';
 import { ADMIN, ALL_PAGES, AUTH_PAGES, fillPath, LANGS, SUPERUSER } from './pages';
 
 /** The first sidebar entry in each language (src/i18n/locale/sidebar). */
@@ -147,6 +147,34 @@ for (const lang of LANGS) {
         });
     });
 }
+
+test('toasts', async ({ page, errors }, testInfo) => {
+    // The app's four kinds of toast (components/React/ToastNotifier): the pages call
+    // toast.success/toast.error, the API helpers SuccessToast/FailToast. No page shows one
+    // without changing data, so they are called directly through the Vite dev server's module URL
+    // (the same module instance as the app's). Not possible against a production build.
+    await presetStorage(page, 'en');
+    errors.pageId = 'ui-toasts';
+    await openPage(page, '/login');
+    const devServer = await page.evaluate(() => !!document.querySelector('script[src="/@vite/client"]'));
+    test.skip(!devServer, 'needs the Vite dev server');
+
+    await page.evaluate(async () => {
+        const notifier = await import('/src/components/React/ToastNotifier/ToastNotifier.tsx' as string);
+        notifier.default.success('Saved successfully');
+        notifier.default.error('Could not save: the name is already in use');
+        notifier.SuccessToast('Data has been updated');
+        notifier.FailToast('Server could not be reached.');
+    });
+    const container = page.locator('.Toastify__toast-container');
+    await expect(container.locator('.Toastify__toast')).toHaveCount(4);
+    // Hovering pauses the toasts: they close when their progress animation ends, so the
+    // screenshot can't fast-forward animations. Wait for the entry animation to finish.
+    await container.hover();
+    await page.waitForTimeout(1500);
+    await container.screenshot({ path: screenshotPath('en', 'ui-toasts'), animations: 'allow', caret: 'hide' });
+    errors.check(testInfo);
+});
 
 test.describe('superuser', () => {
     test('pages as the superuser', async ({ page, request, errors }, testInfo) => {
