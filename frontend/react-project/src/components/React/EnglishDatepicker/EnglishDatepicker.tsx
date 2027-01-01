@@ -26,7 +26,7 @@ interface DateProps {
   showTimeSelectOnly?: boolean;
   timeIntervals?: number;
 }
-const EnglishDatePicker: React.SFC<DateProps> = (props) => {
+const EnglishDatePicker: React.FC<DateProps> = (props) => {
   const {
     id,
     name,

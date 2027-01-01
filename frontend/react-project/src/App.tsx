@@ -1,6 +1,7 @@
 import toast from "components/React/ToastNotifier/ToastNotifier";
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch } from "store";
 import appRoutes from "routes/routes";
 import PrivateRoute from "routes/PrivateRoute/PrivateRoute";
 import useAuthentication from "services/authentication/AuthenticationService";
@@ -23,7 +24,7 @@ function App() {
   const {
     i18nextData: { languageType },
   } = useSelector((state: RootState) => ({ i18nextData: state.i18nextData }));
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
   const { isAuthenticated } = useAuthentication();
 

@@ -2,6 +2,7 @@ import { DeleteIcon, EditIconDark } from "assets/images/xd";
 import toast from "components/React/ToastNotifier/ToastNotifier";
 import React from "react";
 import { connect, ConnectedProps, useDispatch, useSelector } from "react-redux";
+import type { AppDispatch } from "store";
 import { deleteTestParametersAction } from "store/modules/testParamters/deleteTestParameters";
 import { deleteMultipleTestParametersAction } from "store/modules/testParamters/deleteMultipleTestParameters";
 import { getTestParametersAction } from "store/modules/testParamters/getTestParameters";
@@ -26,7 +27,7 @@ const List = (props: Props) => {
   // const [isCheckAll, setIsCheckAll] = React.useState(false);
   // const [idSelected, setIdSelected] = React.useState<Array<number>>([]);
 
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
   React.useEffect(() => {
     dispatch(getTestParametersAction());

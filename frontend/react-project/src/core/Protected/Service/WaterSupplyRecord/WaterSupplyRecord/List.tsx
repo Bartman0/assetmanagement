@@ -8,6 +8,7 @@ import { getNumberByLanguage } from "i18n/i18n";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps, useDispatch } from "react-redux";
+import type { AppDispatch } from "store";
 import { deleteWaterSupplyRecordAction } from "store/modules/waterSupplyRecord/deleteWaterSupplyRecord";
 import { getWaterSupplyRecordAction } from "store/modules/waterSupplyRecord/getWaterSupplyRecord";
 import { RootState } from "store/root-reducer";
@@ -30,7 +31,7 @@ const List = (props: Props) => {
   const { editId, modal, handleDeleteClick, resetDeleteData, toggleModal } =
     useDeleteConfirmation();
 
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
     if (props.language && startDate && endDate) {

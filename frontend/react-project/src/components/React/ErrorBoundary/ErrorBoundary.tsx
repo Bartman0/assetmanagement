@@ -6,8 +6,12 @@ interface IState {
     hasError: boolean;
 }
 
-class ErrorBoundary extends React.Component<{}, IState> {
-    constructor(props: {}) {
+interface IProps {
+    children?: React.ReactNode;
+}
+
+class ErrorBoundary extends React.Component<IProps, IState> {
+    constructor(props: IProps) {
         super(props)
         this.state = {
             hasError: false

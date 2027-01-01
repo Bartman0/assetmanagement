@@ -68,7 +68,7 @@ i18n
     .init({
         lng: 'nep',
         fallbackLng: 'nep',
-        whitelist: ['nep', 'en'],
+        supportedLngs: ['nep', 'en'],
         resources,
         ns: ['common'],
         defaultNS: "common",

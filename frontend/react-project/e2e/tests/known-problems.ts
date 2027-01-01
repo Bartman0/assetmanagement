@@ -22,6 +22,13 @@ export interface KnownProblem {
 // the arguments), so the component name is part of the match.
 const missingKey = (component: string) => new RegExp(`unique "key" prop[\\s\\S]*render method of \`${component}\``);
 
+// React 18.3 warns once per component that defaultProps on function components will stop working
+// (React 19 ignores them): 'Warning: %s: Support for defaultProps ... instead.%s NavItem \n    at
+// NavItem (http://.../node_modules/.vite/deps/reactstrap.js?v=...)'. The first frame of the
+// component stack names the component and its file, so the match can tell a library from the app.
+const defaultPropsIn = (where: string) =>
+    new RegExp(`Support for defaultProps will be removed from function components[^\\n]*\\n\\s*at \\S+ \\([^)\\n]*${where}`);
+
 export const KNOWN_PROBLEMS: KnownProblem[] = [
     {
         id: 'sidebar-missing-key',
@@ -82,6 +89,40 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
         pages: ['ui-modal'],
         match: /`value` prop on `%s` should not be null[\s\S]*GeneralInfo/,
         reason: 'The general information edit modal (Protected/Home/GeneralInfo) passes null to the longitude/latitude inputs when the scheme has none.',
+    },
+    // New with React 18.3 (step 2): deprecation warnings for existing code, not new defects.
+    {
+        id: 'reactstrap-default-props',
+        pages: '*',
+        match: defaultPropsIn('reactstrap'),
+        reason: 'React 18.3 deprecates defaultProps on function components; reactstrap 8 uses them (Nav, NavItem, Row, Col, Table, TabPane, Tooltip, Fade, ...). Goes with reactstrap 9 (step 5).',
+    },
+    {
+        id: 'lightbox-default-props',
+        pages: '*',
+        match: defaultPropsIn('simple-react-lightbox'),
+        reason: 'React 18.3 deprecates defaultProps on function components; simple-react-lightbox uses them. Goes when it is replaced (step 4).',
+    },
+    {
+        id: 'styled-select-default-props',
+        pages: '*',
+        match: /Support for defaultProps will be removed from function components[^\n]*\n\s*at StyledSelect /,
+        reason: 'React 18.3 deprecates defaultProps on function components; StyledSelect.tsx and CreatableSelect.tsx (both functions named StyledSelect) use them. Move them to default parameters by step 6 (React 19 ignores them).',
+    },
+    {
+        id: 'reactstrap-find-dom-node',
+        pages: ['ui-collapse', 'ui-modal', 'ui-tooltip'],
+        // Inside StrictMode: 'Warning: %s is deprecated in StrictMode. ... %s findDOMNode findDOMNode
+        // Transition \n at div\n at Transition (...react-transition-group...)\n at Collapse (...reactstrap...)';
+        // outside it: 'Warning: findDOMNode is deprecated and will be removed ...\n at Transition ...'.
+        match: /(findDOMNode is deprecated and will be removed|is deprecated in StrictMode[^\n]*findDOMNode)[\s\S]*?\n\s*at Transition \([^)\n]*react-transition-group[^\n]*\n\s*at \S+ \([^)\n]*reactstrap/,
+        reason: "React 18 warns about findDOMNode (18.3 also outside StrictMode); react-transition-group's Transition calls it for reactstrap 8's Collapse and Fade (tooltip, modal) when they animate. React 19 removes findDOMNode: reactstrap 9 (step 5).",
+    },
+    {
+        id: 'helmet-unsafe-lifecycle',
+        pages: '*',
+        match: /UNSAFE_componentWillMount in strict mode[\s\S]*SideEffect\(NullComponent\)/,
+        reason: 'StrictMode (on since step 2) warns about UNSAFE_componentWillMount in react-side-effect, which react-helmet 6 uses for the <Helmet> title in App.tsx. Goes with react-helmet-async (step 4).',
     },
 ];
 

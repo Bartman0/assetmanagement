@@ -16,6 +16,12 @@ export interface KnownProblem {
 const missingKey = (component: string) =>
   new RegExp(`unique "key" prop[\\s\\S]*render method of \`${component}\``);
 
+// React 18.3 warns once per component that defaultProps on function components will stop working
+// (React 19 ignores them). The first line of the component stack names the component and its file,
+// so the match can tell a library's components from the app's.
+const defaultPropsIn = (where: string) =>
+  new RegExp(`Support for defaultProps will be removed from function components[^\\n]*\\n\\s*at \\S+ \\([^)\\n]*${where}`);
+
 export const KNOWN_PROBLEMS: KnownProblem[] = [
   {
     id: "sidebar-missing-key",
@@ -70,6 +76,31 @@ export const KNOWN_PROBLEMS: KnownProblem[] = [
     routes: ["/auth/water-supply-record"],
     match: /contains an input of type \w+ with both value and defaultValue props/,
     reason: "The water supply record form sets both value and defaultValue on the total supply input.",
+  },
+  // New with React 18.3 (step 2): deprecation warnings for existing code, not new defects.
+  {
+    id: "reactstrap-default-props",
+    routes: "*",
+    match: defaultPropsIn("reactstrap"),
+    reason: "React 18.3 deprecates defaultProps on function components; reactstrap 8 uses them (Nav, NavItem, Row, Col, Table, TabPane, Tooltip, ...). Goes with reactstrap 9 (step 5).",
+  },
+  {
+    id: "lightbox-default-props",
+    routes: "*",
+    match: defaultPropsIn("simple-react-lightbox"),
+    reason: "React 18.3 deprecates defaultProps on function components; simple-react-lightbox uses them. Goes when it is replaced (step 4).",
+  },
+  {
+    id: "styled-select-default-props",
+    routes: "*",
+    match: /Support for defaultProps will be removed from function components[^\n]*\n\s*at StyledSelect /,
+    reason: "React 18.3 deprecates defaultProps on function components; StyledSelect.tsx and CreatableSelect.tsx (both functions named StyledSelect) use them. Move them to default parameters by step 6 (React 19 ignores them); careful, propTypes marks options as required and the default [] hides undefined options today.",
+  },
+  {
+    id: "helmet-unsafe-lifecycle",
+    routes: "*",
+    match: /UNSAFE_componentWillMount in strict mode[\s\S]*SideEffect\(NullComponent\)/,
+    reason: "StrictMode (on since step 2) warns about UNSAFE_componentWillMount in react-side-effect, which react-helmet 6 uses for the <Helmet> title in App.tsx. Goes with react-helmet-async (step 4).",
   },
 ];
 

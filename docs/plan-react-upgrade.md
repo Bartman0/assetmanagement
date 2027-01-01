@@ -1,6 +1,6 @@
 # Plan: upgrade the web app to a current React
 
-**Status: steps 0 and 1 built (branches `feature/react-upgrade-step0` and `feature/react-upgrade-step1`, 2026-12-31); steps 2–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
+**Status: steps 0–2 built (branches `feature/react-upgrade-step0`, `-step1` and `-step2`, 2026-12-31 and 2027-01-01); steps 3–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
 
 ## Summary
 
@@ -354,6 +354,45 @@ Today `docker-compose.yml` publishes three ports on the default network: Django 
   - Run the smoke tests once with `<StrictMode>` switched on to find effects that run twice by mistake. Keep it on if the fixes are small.
 
 **Done when:** the check script passes and the screenshots match.
+
+**Built** (branch `feature/react-upgrade-step2`):
+- **Versions:**
+  - react and react-dom 18.3.1, @types/react 18.3.33, @types/react-dom 18.3.7;
+  - react-redux 9.3.3, redux 5.0.1, redux-thunk 3.1.0; `@types/react-redux` removed, because react-redux has its own types;
+  - @testing-library/react 16.3.3, with @testing-library/dom 10.4.2 as a direct dependency;
+  - react-leaflet 4.2.1 with core 2.1.0;
+  - react-i18next 18.0.5 with i18next 27.2.17;
+  - formik 2.2.9 → 2.4.9, the version the table already assumed. Within `^2`, it fixes the `<Form>` types under @types/react 18.
+- **`overrides`:** react-select, simple-react-lightbox and react-router 5's mini-create-react-context now also accept React 18. They are replaced in steps 3–5.
+- **Code:**
+  - `index.tsx` uses `createRoot`.
+  - The store uses `legacy_createStore` and the named `thunk`, and exports `AppDispatch`. The 7 components that dispatch thunks through `useDispatch` use `useDispatch<AppDispatch>()`. `connect()` is unchanged.
+  - `React.SFC` became `React.FC`, and ErrorBoundary got a `children` prop; the plan expected about 5 of those errors, but only 1 appeared.
+  - i18next's `whitelist` became `supportedLngs`; it was already an alias. The `t` calls in 114 files compile unchanged.
+- **Found by the tests:** under React 18, `/auth/home` without a session ended on `/` instead of the login page.
+  - The Dashboard effect depended on `window.location.hash`. react-redux 9 renders synchronously, so the effect ran again for `/login` while Dashboard was still mounted.
+  - It now depends on the router's location.
+- **Automatic batching:** every setState call site was checked; none depends on state or the DOM updating between two state changes.
+- **StrictMode is on** (`index.tsx` and the smoke-test render).
+  - It found no effect that misbehaves when run twice.
+  - It adds one library warning: react-helmet's `UNSAFE_componentWillMount`, which goes in step 4.
+- **Known problems: 5 new entries.** All are React 18.3 deprecation warnings about existing library code, not new defects:
+  - defaultProps on function components in reactstrap (step 5), simple-react-lightbox (step 4) and the app's own `StyledSelect`/`CreatableSelect` (must go by step 6);
+  - react-helmet's unsafe lifecycle (step 4);
+  - findDOMNode in reactstrap's Collapse and Fade, which React 18.3 reports even without StrictMode (step 5).
+- **Checked:**
+  - `check.sh --compare e2e/baseline-step0`:
+    - type check: 0 errors;
+    - ESLint: 0 errors, 252 warnings;
+    - Vitest: 69 tests passing;
+    - build: passes;
+    - browser run: 52 passed, 15 of 15 known problems, and 58 of 58 screenshots the same as step 0.
+  - The browser run against a production build (`vite preview`): 52 passed and 58 of 58 the same.
+  - The nginx image builds and its configuration passes `nginx -t`.
+- **For later steps:**
+  - **react-toastify 6 (step 4):** `toast.configure()` mounts its container with the old `ReactDOM.render` on the first toast. That logs a React 18 warning and runs toasts in a separate legacy root. Toasts still show. Render `<ToastContainer>` in the app when react-toastify is upgraded.
+  - **react-redux 9 development warning:** "Selector unknown returned a different result" on every page, from `App.tsx`'s `useSelector`, which returns a new object. It was left as is, because the login flow relies on App re-rendering on every store change.
+  - **Unused import:** `Finance/CashBook/index.tsx` imports `act` from `react-dom/test-utils` without using it, so test code ends up in the bundle. Remove it.
 
 ### Step 3: React Router 5 → 7
 

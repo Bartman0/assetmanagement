@@ -8,6 +8,7 @@
 // logs each warning only once per module instance, and Vitest can't load React (a CommonJS
 // package outside the module graph it controls) afresh within one process. So every page reports
 // all of its own warnings. global-setup.ts prints the combined known-problems summary.
+import React from "react";
 import fs from "fs";
 import path from "path";
 import { format } from "util";
@@ -125,8 +126,8 @@ describe.each(LANGS.filter((lang) => MY_PAGES.some((p) => p.lang === lang)))("%s
     const { render, act, cleanup } = await import("@testing-library/react/pure");
     const { Provider } = await import("react-redux");
     const { HashRouter } = await import("react-router-dom");
-    const { createStore, applyMiddleware } = await import("redux");
-    const thunk = (await import("redux-thunk")).default;
+    const { legacy_createStore: createStore, applyMiddleware } = await import("redux");
+    const { thunk } = await import("redux-thunk");
     const SimpleReactLightbox = (await import("simple-react-lightbox")).default;
     const rootReducer = (await import("store/root-reducer")).default;
     const App = (await import("App")).default;
@@ -134,14 +135,18 @@ describe.each(LANGS.filter((lang) => MY_PAGES.some((p) => p.lang === lang)))("%s
 
     try {
       const store = createStore(rootReducer, applyMiddleware(thunk));
+      // As in index.tsx: StrictMode runs effects twice in development, to find effects that
+      // misbehave when React mounts a component again.
       render(
-        <SimpleReactLightbox>
-          <Provider store={store}>
-            <HashRouter>
-              <App />
-            </HashRouter>
-          </Provider>
-        </SimpleReactLightbox>
+        <React.StrictMode>
+          <SimpleReactLightbox>
+            <Provider store={store}>
+              <HashRouter>
+                <App />
+              </HashRouter>
+            </Provider>
+          </SimpleReactLightbox>
+        </React.StrictMode>
       );
 
       // Wait until lazy pages are loaded and no API call is pending for a while.

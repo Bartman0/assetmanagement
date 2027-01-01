@@ -10,6 +10,7 @@ import { getNumberByLanguage } from "i18n/i18n";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { connect, ConnectedProps, useDispatch, useSelector } from "react-redux";
+import type { AppDispatch } from "store";
 import { updateWaterSchemeDetailsAction } from "store/modules/waterScheme/updateWaterSchemeDetails";
 import { getWaterSchemeDetailsAction } from "store/modules/waterScheme/waterSchemeDetails";
 import { RootState } from "store/root-reducer";
@@ -22,7 +23,7 @@ const GeneralInfo = (props: Props) => {
   const { t } = useTranslation("");
 
 
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const [edit, setEdit] = useState(false);
 
   const [initialData, setInitialData] =

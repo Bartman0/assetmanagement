@@ -3,8 +3,8 @@ import React, { Suspense } from 'react'
 import { Provider } from 'react-redux'
 import { Router } from 'react-router-dom'
 import { createMemoryHistory, History } from 'history'
-import { applyMiddleware, createStore } from 'redux';
-import thunk from 'redux-thunk';
+import { applyMiddleware, legacy_createStore as createStore } from 'redux';
+import { thunk } from 'redux-thunk';
 import { render as rtlRender } from '@testing-library/react';
 
 import rootReducer from '../../store/root-reducer';

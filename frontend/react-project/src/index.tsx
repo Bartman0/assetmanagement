@@ -1,15 +1,16 @@
 import React from "react";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { HashRouter } from "react-router-dom";
 
 import store from "./store";
 import App from "./App";
-// import reportWebVitals from './reportWebVitals';
 import SimpleReactLightbox from "simple-react-lightbox";
 
-ReactDOM.render(
-  <React.Fragment>
+// StrictMode (development only) renders twice and runs effects twice, to find effects that don't
+// clean up after themselves (docs/plan-react-upgrade.md, step 2).
+createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
     <SimpleReactLightbox>
       <Provider store={store}>
         <HashRouter>
@@ -17,15 +18,5 @@ ReactDOM.render(
         </HashRouter>
       </Provider>
     </SimpleReactLightbox>
-  </React.Fragment>,
-  document.getElementById("root")
+  </React.StrictMode>
 );
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-// reportWebVitals();
-
-
-
-// StrictMode

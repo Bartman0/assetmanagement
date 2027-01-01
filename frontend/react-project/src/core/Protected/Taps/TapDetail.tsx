@@ -2,6 +2,7 @@ import GeneralChart from "components/UI/Charts/General";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
+import type { AppDispatch } from "store";
 import { getOpenTapAlertsAction, TapAlert } from "store/modules/telemetry/getTapAlerts";
 import { getTapDailyAction, TapDailyUsage } from "store/modules/telemetry/getTapDaily";
 import { TapDevice } from "store/modules/telemetry/getTapDevices";
@@ -35,7 +36,7 @@ type Loaded<T> = { loading: boolean; data: T | null; error: string };
 
 const TapDetail = ({ deviceId, device, language, now, onClose }: Props) => {
   const { t } = useTranslation(["taps"]);
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
   const alertKindLabel = useAlertKindLabel();
 
   const [today, setToday] = useState(getTodayUTC());

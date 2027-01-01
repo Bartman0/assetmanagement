@@ -1,6 +1,6 @@
 import React, { ReactElement, useState } from "react";
 import { connect, ConnectedProps, useDispatch } from "react-redux";
-import { useHistory } from "react-router";
+import { useHistory, useLocation } from "react-router";
 import PrivateRoute from "routes/PrivateRoute/PrivateRoute";
 import useAuthentication from "services/authentication/AuthenticationService";
 import TokenService from "services/jwt-token/jwt-token";
@@ -19,6 +19,7 @@ interface Props extends PropsFromRedux {
 function Dashboard(props: Props): ReactElement {
   const { children } = props;
   const history = useHistory();
+  const location = useLocation();
   const [sidebarToggle, setsidebarToggle] = useState(false);
 
   const { isAuthenticated } = useAuthentication();
@@ -51,11 +52,15 @@ function Dashboard(props: Props): ReactElement {
     }
   };
 
+  // Runs again when the router's location changes. Not on window.location.hash: since React 18 a
+  // Redux update can re-render this component after history.replace() has changed the address
+  // but before the router has moved on, and the effect then ran for the new address while this
+  // page was still mounted (e.g. /auth/home without a session went to /login and then on to /).
   React.useEffect(() => {
     if (window.location.hash && props.langauge) {
       getSchemeDetails();
     }
-  }, [props.langauge, window.location.hash]);
+  }, [props.langauge, location.pathname, location.search]);
 
   return (
     <div

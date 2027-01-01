@@ -1,4 +1,4 @@
-# Web app (React 17, Vite)
+# Web app (React 18, Vite)
 
 Needs Node 26 and npm (one lockfile, `package-lock.json`).
 

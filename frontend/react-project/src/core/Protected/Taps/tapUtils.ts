@@ -180,8 +180,15 @@ export function lastSeen(at: string | null | undefined, now: Date): LastSeen {
     return { kind: "at", iso: at };
 }
 
+/**
+ * The part of i18next's t() that formatLastSeen uses: a key, or a key with the {{n}} value.
+ * Written as two argument lists because i18next's TFunction (its overloads) doesn't fit a single
+ * signature with an optional second argument.
+ */
+type TranslateLastSeen = (...args: [key: string] | [key: string, options: { n: string }]) => string;
+
 /** Translates a LastSeen with the "taps" namespace's lastSeen.* keys. */
-export function formatLastSeen(seen: LastSeen, t: (key: string, options?: any) => string, language: string): string {
+export function formatLastSeen(seen: LastSeen, t: TranslateLastSeen, language: string): string {
     switch (seen.kind) {
         case "never":
             return t("taps:lastSeen.never");

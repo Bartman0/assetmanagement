@@ -122,7 +122,7 @@ export default defineConfig(
       "no-restricted-globals": ["error", ...confusingBrowserGlobals()],
 
       // eslint-plugin-react-hooks: the two rules react-app had. Version 7's "recommended" set
-      // adds the React Compiler rules, which this React 17 code isn't written for.
+      // adds the React Compiler rules, which this code isn't written for.
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
     },

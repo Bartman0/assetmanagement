@@ -1,5 +1,7 @@
-import { createStore, applyMiddleware, compose, Action } from 'redux';
-import thunk, { ThunkAction } from 'redux-thunk';
+// legacy_createStore: Redux 5 marks createStore as deprecated in favour of Redux Toolkit's
+// configureStore; this app keeps its own store pattern (docs/plan-react-upgrade.md, decision 4).
+import { legacy_createStore as createStore, applyMiddleware, compose, Action } from 'redux';
+import { thunk, ThunkAction } from 'redux-thunk';
 
 import rootReducer, { RootState } from "./root-reducer";
 
@@ -8,6 +10,9 @@ const middleware = applyMiddleware(thunk);
 
 const store = createStore(rootReducer, composeEnhancer(middleware));
 export default store;
+
+/** dispatch with the thunk middleware: useDispatch<AppDispatch>() accepts thunks (AppThunk). */
+export type AppDispatch = typeof store.dispatch;
 
 /**
  * Redux Thunk Action extended with ReturnType

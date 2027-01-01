@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
+import type { AppDispatch } from "store";
 import { getNumberByLanguage, i18nLanguages } from "../../../../i18n/i18n";
 import { switchI18nLanguage } from "../../../../store/modules/i18n/i18n";
 import { logoutAction, RootState } from "../../../../store/root-reducer";
@@ -28,7 +29,7 @@ const Header = (props: Props) => {
   //   (state: RootState) => state.waterSchemeData.waterSchemeDetailsData.data?.web_dashboard_link
   //   );
 
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
 
   const userDetails = useSelector((state: RootState) => state.userDetails);
 
