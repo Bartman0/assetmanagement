@@ -1,6 +1,6 @@
 # Plan: upgrade the web app to a current React
 
-**Status: steps 0–3 built (branches `feature/react-upgrade-step0` to `-step3`, 2026-12-31 and 2027-01-01); steps 4–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
+**Status: steps 0–4 built (branches `feature/react-upgrade-step0` to `-step4`, 2026-12-31 and 2027-01-01); steps 5–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
 
 ## Summary
 
@@ -464,6 +464,48 @@ One commit per library, each with its own check-script run:
 - **echarts 6:** check `GeneralChart` and the chart options. Also make `GeneralChart` dispose its chart and follow the window size, which it doesn't do now.
 
 **Done when:** the check script passes and the screenshots match.
+
+**Built** (branch `feature/react-upgrade-step4`, one commit per library):
+- **Versions:** axios 1.23, react-toastify 11.2, react-select 5.10, react-datepicker 9.1, react-to-print 3.3, react-helmet-async 3.2, yet-another-react-lightbox 3.33, yup 1.7, echarts 6.1.
+  - Removed: react-helmet, simple-react-lightbox, @types/react-select and @types/react-datepicker (both libraries have their own types now).
+  - The `overrides` in `package.json` are all gone: every library accepts React 18.
+- **axios:** axios 1 also sets `error.code` for HTTP and network errors. `api-request.ts` keeps status 400 for every failed request (only a timeout keeps `ECONNABORTED`), because callers compare the status with 400. New `api-request.test.ts`.
+- **react-toastify:**
+  - `toast.configure()` is gone; `App` renders `AppToastContainer` (`ToastNotifier.tsx`) with the old settings.
+  - The app imports `react-toastify/unstyled`, because v11 would inject its CSS after the app's stylesheet.
+  - `ToastNotifier.scss` follows v11's markup. The progress bar is hidden (in v6 it was white on white).
+  - New browser test `toasts`: the four kinds of toast. Its screenshot matches a v6 one within 1 pixel.
+- **react-select:**
+  - `ValueType` → `OnChangeValue`. The app's own props are passed as a spread, because v5's types don't know them.
+  - Custom styles in `StyledSelect` and `CreatableSelect`: the placeholder and value are placed absolutely, as in v4 (with `pointer-events: none`), and the input wrapper only loses its margin and padding. Screenshots the same, apart from 1px shifts in two cards.
+- **react-datepicker:**
+  - v9 sizes the calendar in em, v3 in rem. `EnglishDatepicker.scss` sets v3's sizes again.
+  - What still differs: v9's chevron arrows and a 4px shorter header (0.31% of the `ui-datepicker` pixels). That was accepted, and the step 0 baseline screenshot was replaced.
+  - New `EnglishDatepicker.test.tsx`: in five time zones at 23:30 UTC, the picker shows the given day, and a picked day reaches `formatDate` as that same day.
+- **react-to-print:** `GeneralCard` uses `useReactToPrint({ contentRef })`. The browser run clicks Print and checks that the print frame appears.
+- **react-helmet-async:** `<HelmetProvider>` in `index.tsx`, the test wrapper and the page smoke tests. New App test for the page title.
+- **Lightbox:**
+  - A small `ImageLightbox` component replaces `SRLWrapper`. Linked images and plain `<img>`s inside it are the slides, and a click opens the one clicked. It keeps the `<div>` wrapper, so the pages look the same.
+  - Gone with simple-react-lightbox: its providers and the browser `process` shim in `vite.config.mts`.
+  - The browser run opens a component picture and closes it with Escape (new screenshot `ui-lightbox`).
+- **yup:**
+  - Every schema (28 in 25 files) was run on yup 0.32 and on yup 1.7 with the same 56,270 inputs.
+  - One schema changed what it accepts: in `QualityTestParameters`, the optional type starts as null, and yup 1's `mixed()` rejects null. It is now `mixed().nullable()`, with a new `schema.test.ts`.
+  - After that fix, no schema accepts or rejects anything it didn't before. The other differences are messages on input that was already invalid: null in a required field now gives the form's own "required" message.
+  - `oneOf([ref, null])` lost its `null` (yup 1's types reject it; it had no effect).
+- **echarts:**
+  - echarts 6's new default theme puts legends at the bottom (over the axis labels) and makes bars wider. `wonderland.js` now puts the echarts 5 layout defaults (from `echarts/theme/v5.js`) under the westeros theme, so the charts look as before.
+  - `GeneralChart` creates one chart per component, disposes it on unmount, and resizes it with its box (a `ResizeObserver`). The browser run checks that a chart follows a window resize.
+  - Options are still applied with `clear()` + `setOption()`. With `notMerge: true`, echarts 6 sometimes left a line chart undrawn, because the pages set their options about 15 times while loading.
+- **Known problems:** `helmet-unsafe-lifecycle` and `lightbox-default-props` are gone from both lists.
+- **Checked:** `check.sh --compare e2e/baseline-step0` after each library; after the last one:
+  - type check: 0 errors;
+  - ESLint: 0 errors, 244 warnings (4 fewer: unused imports);
+  - Vitest: 100 tests passing (28 new), and 11 of 11 smoke known problems;
+  - build: passes;
+  - browser run: 55 passed (the new `toasts` test), 13 of 13 known problems, and 61 of 61 screenshots the same as the baseline.
+  - The step 0 baseline gained `ui-toasts` and `ui-lightbox`, and `ui-datepicker` was replaced (see above).
+- **For step 5:** a success toast and an error toast differ only in colour (green and red). Check them in the colour-blindness pass.
 
 ### Step 5: Bootstrap 4 → 5 and reactstrap 8 → 9
 
