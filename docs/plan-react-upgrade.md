@@ -1,6 +1,6 @@
 # Plan: upgrade the web app to a current React
 
-**Status: steps 0–4 built (branches `feature/react-upgrade-step0` to `-step4`, 2026-12-31 and 2027-01-01); steps 5–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
+**Status: steps 0–5 built (branches `feature/react-upgrade-step0` to `-step5`, 2026-12-31 and 2027-01-01); steps 6–7 not started.** Written on 2026-12-31. Goal: the React web app (`frontend/react-project`) runs on React 19 with a maintained build chain, current libraries and a current Node LTS. Users should see the same app afterwards; the only intended visual changes are the small ones the move to Bootstrap 5 brings.
 
 ## Summary
 
@@ -532,6 +532,47 @@ One commit per library, each with its own check-script run:
   - Wherever the app uses them as the only signal (alerts, buttons, badges), add text or an icon, as the Taps pages do.
 
 **Done when:** the check script passes and the screenshot review finds no broken layouts, missing elements or unreadable text. Small visual differences are accepted (decision 2).
+
+**Built** (branch `feature/react-upgrade-step5`):
+- **Versions:** bootstrap 5.3.9 and reactstrap 9.2.3, which brings Popper 2 (`@popperjs/core`, react-popper 2).
+- **Bootstrap SCSS** (`frameworks/_cbootstrap.scss`): Bootstrap 5's file order, with the same components as before. Bootstrap 4's custom-forms is part of forms now, and media and print are gone.
+- **SCSS changes that keep the look** (found by compiling the app's CSS with Bootstrap 4 and with Bootstrap 5 and comparing them):
+  - Bootstrap 5 no longer merges `$theme-colors` and `$colors` with its defaults. Without a fix, `primary`, `danger` and the rest would have disappeared, taking `.btn-primary`, `.text-danger` and so on with them. The app's maps (`$app-theme-colors`, `$app-colors`) are now merged in after Bootstrap's variables.
+  - `media-breakpoint-down(x)` means "below x" in Bootstrap 5, but meant "below the next breakpoint" in Bootstrap 4. All 37 calls move one breakpoint up.
+  - Bootstrap 4's `hover` and `hover-focus-active` mixins are now in the app's `_mixins.scss`.
+  - The app set `$rfs-unit: px`. Bootstrap 4's RFS ignored it; Bootstrap 5's doesn't, so text sizes would have turned into fixed pixels and lost the larger root size at 1366px and wider. The setting is removed.
+  - Tables: `$table-accent-bg` now colours every cell (it painted over the blue table headers), so the stripe colour moved to `$table-striped-bg`. `$table-cell-padding` is split into `-y` and `-x`, and cells inherit their colour again (`$table-color: inherit`).
+  - Renamed variables: `$enable-rfs`, `$form-check-input-checked-color`, `$form-select-border-radius`, `$form-file-button-*`.
+  - Links stay without underline (`$link-decoration: none`). The pagination keeps its line-height.
+  - `.form-group` is gone from Bootstrap 5. The app keeps the class with Bootstrap 4's margin, instead of the plan's change to `mb-3`: `mb-3` is 4px more per field, and 28 of the app's rules style things inside `.form-group`.
+- **Classes** (a codemod on string literals in `src`, 309 renames in 57 files): `ml`/`mr`/`pl`/`pr` become `ms`/`me`/`ps`/`pe`, `text-left`/`text-right` become `text-start`/`text-end`, `font-weight-bold` becomes `fw-bold`, and `sr-only` becomes `visually-hidden`.
+  - Three element ids named `border-left`/`border-right` were left as they were.
+  - Most other Bootstrap 4 classes in the plan's table only appeared in the SCSS, or in unused rules. The app's `custom-checkbox` is its own component.
+  - The two native `<select>`s are now `form-select`. Bootstrap 5's `.form-control` hides the native arrow.
+- **reactstrap 9:** `DropdownMenu right` became `end`. Neither modal uses `ModalHeader`'s close button, so its switch to `btn-close` changes nothing.
+- **Known problems:**
+  - Gone: `reactstrap-default-props` and `reactstrap-find-dom-node`.
+  - New: `reactstrap-tooltip-transition`, a reactstrap 9.2.3 bug. `PopperContent` copies `Fade.defaultProps`, which `Fade`, now a function component, no longer has, and `Tooltip` can't pass a transition. The only effect is that tooltips show without their fade. There is no fixed release; React 19 (step 6) no longer checks propTypes, so the warning goes then.
+- **Colour-blind check:**
+  - `toast.success`, `toast.error` and `toast.warning` (about 90 calls) differed only in colour. They now show the same tick, cross and warning icons as `SuccessToast` and its siblings.
+  - `InfoCard` amounts are green or red, but negative amounts also carry a minus sign.
+  - The app doesn't use Bootstrap's `success`/`danger` alerts, buttons or badges.
+  - Outside this step's scope: the red lines in the water test and maintenance cost charts.
+- **Tests:** the browser run opens the "Add issue log" form in its modal (new screenshot `ui-form`: inputs, an input group, a native select, a checkbox, radios and a file input). Its Bootstrap 4 screenshot was made by running the same test on the step 4 code, and was added to `baseline-step0`.
+- **Screenshot review** against `baseline-step0`: 29 of 63 screenshots changed by more than 0.2%. All were reviewed, and none shows a broken layout, a missing element or unreadable text. What changed:
+  - 1–2px shifts in tables and rows;
+  - buttons a few pixels wider, and a smaller badge on the Taps pages;
+  - the user menu 3px higher;
+  - in `ui-form`, the native select's chevron, a styled file button and slightly tighter rows;
+  - in `ui-toasts`, the new icons.
+  - Before the SCSS fixes above, 40 screenshots had changed, several of them badly (table headers unreadable, smaller text everywhere).
+- **New baseline:** the step 5 screenshots are saved as `e2e/baseline-step5`, the reference for steps 6 and 7. `baseline-step0` stays as the Bootstrap 4 reference.
+- **Checked:** `check.sh --compare e2e/baseline-step5`:
+  - type check: 0 errors;
+  - ESLint: 0 errors, 244 warnings;
+  - Vitest: 100 tests passing, and 11 of 11 smoke known problems;
+  - build: passes;
+  - browser run: 55 passed, 12 of 12 known problems, and 63 of 63 screenshots the same (a second run, so they are stable).
 
 ### Step 6: React 19
 
