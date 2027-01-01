@@ -11,6 +11,8 @@ export const testParametersInitialValues = {
 export const testParametersValidationSchema = yup.object({
     parameter_name: yup.mixed().required("Parameter name is required"),
     unit: yup.mixed().required("Unit is required"), 
-    types: yup.mixed(),
+    // Optional, and null until a type is picked. yup 0.32's mixed() accepted null; yup 1 needs
+    // nullable() for that.
+    types: yup.mixed().nullable(),
     NDWQS_standard: yup.string(),
 })

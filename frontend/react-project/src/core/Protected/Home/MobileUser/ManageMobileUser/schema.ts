@@ -33,7 +33,7 @@ export const mobileUserValidationSchema = yup.object({
             }
         ),
     password1: yup.string().min(4, "Password must have at least 4 characters ").required("This field is required."),
-    password2: yup.string().required("This field is required.").oneOf([yup.ref('password1'), null], "Password does not match!"),
+    password2: yup.string().required("This field is required.").oneOf([yup.ref('password1')], "Password does not match!"),
     // role: yup.string().required("This field is required"),
     
 })
@@ -57,6 +57,6 @@ export const mobileUserValidationSchemaWithoutPhone = yup.object({
             }
             ),
             password1: yup.string().min(4, "Password must have at least 4 characters "),
-            password2: yup.string().oneOf([yup.ref('password1'), null], "Password does not match!"),
+            password2: yup.string().oneOf([yup.ref('password1')], "Password does not match!"),
             // role: yup.string().required("This field is required"),
 })

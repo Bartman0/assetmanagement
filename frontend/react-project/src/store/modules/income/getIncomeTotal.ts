@@ -1,5 +1,4 @@
 import { Dispatch } from "redux";
-import { string } from "yup";
 import { AppThunk } from "../..";
 
 import { apiList } from "../../actionNames";
