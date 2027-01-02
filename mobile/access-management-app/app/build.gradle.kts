@@ -49,12 +49,20 @@ android {
 
 
 
+    // The server the app talks to. Release builds always use production. Debug builds use the
+    // local test server by default (see docs/plan-android-upgrade.md, "Manual checklist"), so a
+    // test run never writes to production; -PamsApiBaseUrl=<url> points a debug build elsewhere.
+    val productionApi = "http://3.110.105.23/api/v1/"
+    val localApi = "http://10.0.2.2:8001/api/v1/"  // the host's port 8001, seen from the emulator
+
     buildTypes {
         getByName("debug") {
              isDebuggable = true
-
+            val api = (project.findProperty("amsApiBaseUrl") as String?) ?: localApi
+            buildConfigField("String", "API_BASE_URL", "\"$api\"")
         }
         getByName("release") {
+            buildConfigField("String", "API_BASE_URL", "\"$productionApi\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -72,6 +80,12 @@ android {
     buildFeatures {
         viewBinding = true
         dataBinding = true
+    }
+
+    // Warnings that existed before the upgrade (step 0 of docs/plan-android-upgrade.md); lint
+    // reports only new ones. To rebuild it, delete the file and run lintDebug twice.
+    lintOptions {
+        baseline(file("lint-baseline.xml"))
     }
 
 }

@@ -63,7 +63,7 @@ class NetworkModule {
     @Provides
     fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit =
         Retrofit.Builder()
-            .baseUrl("http://3.110.105.23/api/v1/")
+            .baseUrl(BuildConfig.API_BASE_URL)
             .client(okHttpClient)
 
             .addConverterFactory(

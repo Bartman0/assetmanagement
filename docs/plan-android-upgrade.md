@@ -1,6 +1,6 @@
 # Plan: upgrade the Android app to a current toolchain and Android version
 
-**Status: plan, nothing built yet. Decisions 1 to 6 made on 2027-01-02; decision 7 (Play Console access and the upload key) is still open.** Written on 2027-01-02. Goal: the Android app (`mobile/access-management-app`) builds with a current JDK, Gradle, Android Gradle plugin (AGP) and Kotlin, uses maintained library versions, and targets Android 16 (API 36), so that Google Play accepts updates again. Caretakers should see the same app afterwards, apart from what Android 13 to 16 require: a notification permission prompt and content drawn behind the system bars.
+**Status: step 0 built without the device run (branch `feature/android-upgrade-step0`, 2027-01-02): lint baseline, a test server for debug builds and the checklist; running the checklist, the screenshots and checking the two bugs need an emulator or phone. Decisions 1 to 6 made on 2027-01-02; decision 7 (Play Console access and the upload key) is still open.** Written on 2027-01-02. Goal: the Android app (`mobile/access-management-app`) builds with a current JDK, Gradle, Android Gradle plugin (AGP) and Kotlin, uses maintained library versions, and targets Android 16 (API 36), so that Google Play accepts updates again. Caretakers should see the same app afterwards, apart from what Android 13 to 16 require: a notification permission prompt and content drawn behind the system bars.
 
 ## Summary
 
@@ -107,17 +107,28 @@ Decisions 1 to 6 were made on 2027-01-02: minSdk 23 and the version catalog expl
 ### Step 0: safety net (no upgrades)
 
 - **Build and unit tests:** the Docker command in the app's README (`assembleDebug testDebugUnitTest`) is the baseline; it passes with 51 tests.
-- **Lint baseline:** run `lintDebug` and keep the report, so later steps can tell new warnings from old ones.
-- **Manual checklist,** written into this plan, run on the current app in English and Nepali and repeated after every step:
-  - log in and out, switch the language;
-  - cashbook: add, edit and delete income and expenses, close a month with a photo;
-  - maintenance: open the list and a component, add a scheduled and an unscheduled log with a photo from the camera and one from the gallery, edit a log;
-  - water supply and water test: save for one day and for a range;
-  - taps: list, detail, 30-day chart, alerts;
-  - notifications: one push with the app closed and one with it open; a tap alert opens the Taps tab;
-  - offline: open the cashbook without a connection.
+- **Lint baseline:** run `lintDebug` and keep the result, so later steps can tell new warnings from old ones.
+- **A test server for the app:** debug builds must not write to production, so they need a server address of their own.
+- **Manual checklist** (see *Manual checklist* below), run on the current app in English and Nepali and repeated after every step.
 - **Screenshots** of the main screens on one phone size, as the reference for the edge-to-edge change in step 5.
 - **Check the two bugs** from the summary on an Android 12+ phone or emulator: a push with the app open, and taking a photo.
+
+**Built** (branch `feature/android-upgrade-step0`, 2027-01-02):
+
+- **Lint baseline:** `app/lint-baseline.xml`, set in `app/build.gradle.kts` (`lintOptions { baseline(…) }`). The current app has 266 lint warnings and no errors. The most frequent:
+  - `SetTextI18n` (38), `UnusedResources` (37), `RtlHardcoded` (36), `Typos` (35) and `HardcodedText` (30);
+  - the two bugs from the summary: `UnspecifiedImmutableFlag` and `ScopedStorage` (one each).
+
+  With the baseline, `lintDebug` passes and reports only new warnings. A test layout with a hard-coded text gave exactly 2 new warnings. Lint 7.0.2 says "44 warnings filtered by baseline" and "222 … listed in the baseline file but not found", but that count is wrong: without the baseline, or with an empty one, the same run reports all 266. Step 2 moves the setting to AGP 8's `lint { baseline = … }`, and newer lint versions bring new checks, so the baseline gets regenerated there and the new warnings compared.
+- **Server address:**
+  - The Retrofit base URL now comes from `BuildConfig.API_BASE_URL`. Release builds use production, `http://3.110.105.23/api/v1/`, as before.
+  - Debug builds use `http://10.0.2.2:8001/api/v1/`, the local test server as the emulator sees it. `-PamsApiBaseUrl=<url>` overrides that.
+  - A debug-only `network_security_config.xml` (`app/src/debug/res/xml`) also allows plain HTTP to `10.0.2.2` and `localhost`.
+- **Test server:** `mobile/access-management-app/local-server/compose.yml` publishes the API of the browser test stack (with its demo data) on the host's port 8001. Checked: both demo caretakers log in, and requests with the emulator's host name `10.0.2.2` are accepted.
+- **Checks:**
+  - The debug and release builds and the 51 unit tests pass.
+  - The generated `BuildConfig` has the local address in debug and production in release.
+- **Not done yet:** running the checklist, the screenshots and the check of the two bugs. They need an emulator or a phone, and this machine has no Android SDK; see *Manual checklist*.
 
 ### Step 1: fixes and cleanup on the current toolchain
 
@@ -194,6 +205,54 @@ Android's behaviour changes for apps that target newer versions, taken one at a 
 - A signed release bundle (`bundleRelease`) with the upload key (decision 7).
 - Google Play: internal testing track first, then a staged rollout (for example 10%, then 50%, then everyone), watching Crashlytics between stages.
 - Update [architecture.md](architecture.md) (Android section) and the app's README, and set this plan's status.
+
+## Manual checklist
+
+Run after every step, in English and Nepali. Steps 0 to 4 use a recent Android (12 or newer); steps 5 and 6 also use Android 6 and Android 16.
+
+**Setup:**
+
+- **Server:** the browser test stack with demo data, its API on port 8001. From the repository root:
+
+  ```bash
+  docker compose -p ams-android -f frontend/react-project/e2e/compose.yml \
+    -f mobile/access-management-app/local-server/compose.yml up -d --build --wait db redis web
+  ```
+
+  Stop it with the same files and `down -v`, which also throws the test data away.
+- **Accounts** (test data from `asset_management_system/demo_data.py`, password `Contract-pass-123`):
+  - caretaker of scheme *Contract EN*: phone number `9800000012`;
+  - caretaker of scheme *Contract NEP*: phone number `9800000022`.
+
+  Each scheme has cashbook entries, a component *Intake pipe* with one maintenance log, a tap with a battery reading and one day of usage (2025-08-01), and years from 2025-07-17.
+- **App:** a debug build. It calls `http://10.0.2.2:8001/api/v1/`, which is the host's port 8001 as the Android emulator sees it. On a phone connected by USB, run `adb reverse tcp:8001 tcp:8001` and build with `-PamsApiBaseUrl=http://localhost:8001/api/v1/`.
+- **Push notifications are not part of this setup.** The test stack runs no Celery worker, so it sends none. Pushes must never go through the Firebase key committed in `pusher.py` (see *Known issues* in [architecture.md](architecture.md)). Items 14 and 15 can only be checked with a Firebase project we own, or by someone with access to the original one.
+
+**Items** (expected result after the dash):
+
+1. Log in with each account — the home screen opens. Log out — the login screen opens.
+2. Switch the language — all texts change, numbers show Devanagari digits in Nepali, and the choice survives a restart.
+3. Cashbook: add an income and an expense, edit them, delete them — the list and the month totals follow each change.
+4. Cashbook: close a month with a photo from the camera — the month shows as closed.
+5. Maintenance: open the list and the component *Intake pipe* — the details and the existing log show.
+6. Add a scheduled maintenance log with a camera photo, once with one total cost and once with the "extra cost" box ticked — both are saved (fixed on `fix/android-maintenance-log-water-test`).
+7. Add an unscheduled log with a photo from the gallery — it's saved as an issue.
+8. Edit a log, also in Nepali — the change is saved and the date stays right.
+9. Water supply: save one day, then a range of days — a saved day shows its value when picked again.
+10. Water test: save one day, then a range — both are saved.
+11. Taps: the list shows the scheme's tap with its battery. The detail shows the battery, and the 30-day chart is empty because the demo data is from 2025.
+12. Notifications tab: the list opens, with *New* and *Earlier* groups.
+13. Offline: turn off the network and open the cashbook — the cached entries show, and a save gives a clear error.
+14. Push with the app closed — it appears in the notification shade; tapping it opens the app. *(Needs Firebase, see above.)*
+15. Push with the app open — it appears, and the app doesn't crash; a tap alert opens the Taps tab. *(Needs Firebase; on Android 12+ this is where the `PendingIntent` bug shows.)*
+
+**Screenshots** (step 0, then compared in step 5): login, cashbook, add-income dialog, maintenance list, component detail, log dialog, water supply, water test, taps list, tap detail, notifications. Take all of them in English, and login, cashbook and tap detail in Nepali as well.
+
+**Results** (one row per run):
+
+| Step | Date | Device and Android version | Language | Result |
+|---|---|---|---|---|
+| 0 | | | | |
 
 ## Order and size
 

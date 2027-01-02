@@ -1,0 +1,13 @@
+# Publishes the API of the browser test stack on the host's port 8001, for the Android app's
+# manual checklist (docs/plan-android-upgrade.md, "Manual checklist"). Debug builds of the app
+# call http://10.0.2.2:8001/api/v1/, which is this port as seen from the Android emulator.
+#
+# From the repository root:
+#   docker compose -p ams-android -f frontend/react-project/e2e/compose.yml \
+#     -f mobile/access-management-app/local-server/compose.yml up -d --build --wait db redis web
+#
+# The stack has demo data (seed_demo) and no Celery worker, so it never sends push notifications.
+services:
+  web:
+    ports:
+      - "8001:8000"

@@ -29,7 +29,9 @@ docker run --rm --platform linux/amd64 \
   -v "$PWD/mobile/access-management-app":/src:ro -v am-gradle-cache:/home/circleci/.gradle \
   cimg/android:2021.10 bash -c 'mkdir -p ~/w && tar -C /src --exclude=./build --exclude=./app/build --exclude=./.gradle -cf - . | tar -C ~/w -xf - && cd ~/w && ./gradlew --no-daemon assembleDebug testDebugUnitTest'
 ```
-With a warm Gradle cache a run takes about three minutes.
+With a warm Gradle cache a run takes about three minutes. Add `lintDebug` to run lint; it only reports warnings that aren't in `app/lint-baseline.xml`.
+
+Debug builds talk to a local test server, `http://10.0.2.2:8001/api/v1/` (the host's port 8001, seen from the emulator); `-PamsApiBaseUrl=<url>` points them elsewhere. Release builds always use production. How to start the test server and what to check by hand: *Manual checklist* in `docs/plan-android-upgrade.md`.
 
 ## The server API
 The app talks to the Django API in `backend/asset-management-tool`. The server's API contract test (`asset_management_system/test_api_contract.py`, `client_flows()`) sends the same requests as the app, and `test_android_writes.py` tests the maintenance log and water test saves. Change those together with the Retrofit services. How the app and the API fit, and the mismatches that are left, are in `docs/architecture.md` under *Android app and the API*.
