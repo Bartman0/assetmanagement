@@ -23,6 +23,7 @@
 
 package com.prologic.assetManagement.cashbook.ui
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -47,6 +48,9 @@ class CashbookTotalAdapter() :
             return oldItem.joinToString { "," } == newItem.joinToString { "," }
         }
 
+        // Kotlin's lists compare element by element and CashbookTotal is a data class, so == is
+        // the content check lint's DiffUtilEquals is worried about.
+        @SuppressLint("DiffUtilEquals")
         override fun areContentsTheSame(
             oldItem: List<CashbookTotal>,
             newItem: List<CashbookTotal>

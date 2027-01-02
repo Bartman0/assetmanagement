@@ -21,31 +21,15 @@
  * Website: http://www.smarttech.com.np/
  */
 
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
-buildscript {
-      repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath(BuildPlugin.gradle)
-        classpath(BuildPlugin.kotlinGradlePlugin)
-        classpath(BuildPlugin.hiltGradlePlugin)
-        classpath(BuildPlugin.navigationGradlePlugin)
-        classpath(BuildPlugin.firebasePlugin)
-        classpath(BuildPlugin.firebaseCrashlytics)
-  //      classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:1.5.30")
-
-    }
-}
-
-tasks.register("clean", Delete::class) {
-    delete(rootProject.buildDir)
-}
-allprojects {
-
-    repositories {
-        google()
-        mavenCentral()
-    }
+// Top-level build file. The plugin versions are in gradle/libs.versions.toml; `apply false` puts
+// them on the build's classpath once, and app/build.gradle.kts applies them.
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.hilt) apply false
+    alias(libs.plugins.room) apply false
+    alias(libs.plugins.navigation.safeargs) apply false
+    alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.firebase.crashlytics) apply false
 }

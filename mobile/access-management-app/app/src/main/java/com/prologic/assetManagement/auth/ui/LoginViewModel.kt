@@ -78,7 +78,7 @@ class LoginViewModel @Inject constructor(private val authRepository: AuthReposit
                     _isPhoneNumberValid.postValue(true)
             }
         }else{
-          val password =  password.value
+            val password =  password.value
             password?.let{
                 if(password.isNotEmpty() && password.length > 3){
                     _isPasswordValid.postValue(true)

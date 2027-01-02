@@ -1,6 +1,6 @@
 # Plan: upgrade the Android app to a current toolchain and Android version
 
-**Status: steps 0 and 1 done. Step 0 (branch `feature/android-upgrade-step0`, 2027-01-02): lint baseline, a test server for debug builds, the checklist, and a first checklist run on an Android 16 emulator, with reference screenshots; the run confirmed the `PendingIntent` crash and found seven more bugs that predate the upgrade. Step 1 (branch `feature/android-upgrade-step1`, 2027-01-02): both bugs from the summary and the bugs from the step 0 run fixed, and the build cleaned up, still on the 2021 toolchain; checked on the emulator. See *Results* under *Manual checklist*. Decisions 1 to 6 made on 2027-01-02; decision 7 (Play Console access and the upload key) is still open.** Written on 2027-01-02. Goal: the Android app (`mobile/access-management-app`) builds with a current JDK, Gradle, Android Gradle plugin (AGP) and Kotlin, uses maintained library versions, and targets Android 16 (API 36), so that Google Play accepts updates again. Caretakers should see the same app afterwards, apart from what Android 13 to 16 require: a notification permission prompt and content drawn behind the system bars.
+**Status: steps 0 to 2 done. Step 0 (branch `feature/android-upgrade-step0`, 2027-01-02): lint baseline, a test server for debug builds, the checklist, and a first checklist run on an Android 16 emulator, with reference screenshots; the run confirmed the `PendingIntent` crash and found seven more bugs that predate the upgrade. Step 1 (branch `feature/android-upgrade-step1`, 2027-01-02): both bugs from the summary and the bugs from the step 0 run fixed, and the build cleaned up, still on the 2021 toolchain; checked on the emulator. Step 2 (branch `feature/android-upgrade-step2`, 2027-01-02): AGP 8.13, Gradle 8.14, Kotlin 2.3 with KSP, JDK 21, a version catalog instead of `buildSrc`, Hilt 2.58, Room 2.8 and minSdk 23; the full checklist passes on the emulator, including an update from the step 1 build. See *Results* under *Manual checklist*. Decisions 1 to 6 made on 2027-01-02; decision 7 (Play Console access and the upload key) is still open.** Written on 2027-01-02. Goal: the Android app (`mobile/access-management-app`) builds with a current JDK, Gradle, Android Gradle plugin (AGP) and Kotlin, uses maintained library versions, and targets Android 16 (API 36), so that Google Play accepts updates again. Caretakers should see the same app afterwards, apart from what Android 13 to 16 require: a notification permission prompt and content drawn behind the system bars.
 
 ## Summary
 
@@ -190,13 +190,41 @@ A direct jump from AGP 7.0 to 9 is too large to debug; AGP 8.13 is the last rele
 
 **Done when:** the build and unit tests pass, the lint report has no new errors, and the checklist passes. The Room schema for version 4 is unchanged.
 
+**Built** (branch `feature/android-upgrade-step2`, 2027-01-02):
+
+- **Build image and JDK:** `cimg/android:2026.12.1`, JDK 21.0.13. Its build user has uid 1001 instead of 3434, so it can't write to the old Gradle cache volume; it uses a new volume, `am-gradle-cache-2026`, which has to be given to uid 1001 once (README).
+- **Build scripts:** `buildSrc` is gone. Versions are in `gradle/libs.versions.toml`; `settings.gradle.kts` declares the repositories (`pluginManagement`, `dependencyResolutionManagement`), and both build files use the `plugins { }` block with `alias(libs.plugins.…)`. The root `clean` task is gone; `./gradlew clean` now only deletes `app/build`, not the project's `build/` folder.
+- **Gradle wrapper:** 8.14.9, with `distributionSha256Sum`; the wrapper jar and scripts were regenerated and the jar matches Gradle's published checksum.
+- **AGP 8.13.2:** `namespace` (and no `package` in the manifest), `compileSdk = 35`, `buildConfig = true`, Java and Kotlin bytecode 17, `lint { }` instead of `lintOptions`.
+- **Kotlin 2.3.21, not the newest 2.5:** Hilt 2.58 (below) predates Kotlin 2.5. Step 3 can move Kotlin on together with Hilt.
+- **KSP 2.3.16** instead of kapt, for Hilt and Room. The Room Gradle plugin exports the schema to `app/schemas` as before.
+- **Versions the toolchain forced** (the plan kept the others for step 4):
+  - **Hilt 2.58:** the 2.38 Gradle plugin doesn't work on AGP 8, and 2.58 is the last Hilt release that still supports AGP 8; 2.59 and later need AGP 9 (step 3).
+  - **Room 2.8.5:** Room 2.4's KSP support is too old for Kotlin 2. Room 2.8 needs minSdk 23, so **minSdk is 23 from this step** (decision 1).
+  - **Navigation Safe Args plugin 2.7.7**, the newest before Navigation became Kotlin Multiplatform; the 2.4 plugin doesn't work with AGP 8. The Navigation libraries themselves stay at 2.4.0-alpha09 until step 4; the generated code compiles against them and the checklist passed.
+  - **google-services 4.4.4 and the Crashlytics plugin 3.0.8**, because the 2021 plugins don't support AGP 8. The Firebase libraries (BoM 28.4.2) are unchanged.
+  - **Hilt 2.58 and Room 2.8 pull in** Core 1.8.0, Activity and Fragment 1.5.1, Lifecycle 2.5.1, SavedState 1.2.0, coroutines 1.8.1 and newer annotation and collection libraries. The old `-ktx` artifacts then clashed with the new base ones (duplicate `ViewModelLazy`), so `core-ktx`, `activity-ktx`, `fragment-ktx` and `lifecycle-livedata-ktx` are declared at those same versions. The catalog says so; step 4 moves them to the newest versions.
+- **The stricter compiler** found six errors, none of them a behaviour change: `LocaleListCompat.get()` is nullable since Core 1.8 (`LocaleUtil`); `MultipartBody.Part?.createFormData` made the photo part nullable (`RemoteCashbookSource`, `RemoteMaintenanceSource`); and two `when` blocks in `CashbookViewModel` that only handle success now need an `else` (errors still leave the totals as they were). 41 compiler warnings remain, all in old code (deprecated Android calls that steps 4 and 5 replace, Java nullability, annotation targets).
+- **Lint 8.13:**
+  - `ExpiredTargetSdkVersion` (targetSdk 31 is below what Play accepts) is fatal in release builds since AGP 8; it's disabled until step 5 raises targetSdk.
+  - Two new errors in old code: a misleading indentation in `LoginViewModel` (fixed) and `DiffUtilEquals` in `CashbookTotalAdapter`, a false alarm because Kotlin lists compare by content (suppressed, with a comment).
+  - minSdk 23 made two version checks dead code (`MessagingService`, `WifiService`); removed.
+  - The baseline was rebuilt for lint 8.13 with `updateLintBaseline`: 283 entries, from the new checks on old code (`UseKtx`, `SetTextI18n` and others). Ten stale entries dropped out. The 28 dependency-version warnings are left out of the baseline on purpose, so lint keeps listing them until step 4.
+  - `AppBundleLocaleChanges`: a release *bundle* would by default only install the phone's language, so switching the app to Nepali on an English phone would show English. `bundle { language { enableSplit = false } }` keeps both languages in every install; this matters for step 6.
+- **Checks:**
+  - assembleDebug, assembleRelease, the 51 unit tests and lint pass; lint reports only the 28 version warnings;
+  - the exported schema `4.json` is byte-identical, with the same identity hash;
+  - the release build still has the production address, the debug build the test server;
+  - the merged manifest has minSdk 23 and no new permissions;
+  - the full checklist, and an update from the step 1 build (see below).
+
 ### Step 3: build toolchain, part 2 (AGP 9, Gradle 9)
 
 - AGP 9 and the Gradle 9 version it requires.
 - JDK 25 (decision 2): in the Docker build set `JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64`; locally, Android Studio's bundled runtime or a JDK 25 as the Gradle JDK. Optionally a Gradle daemon toolchain (`gradle/gradle-daemon-jvm.properties`) so every machine uses 25. The bytecode target stays 17.
 - AGP 9 has Kotlin built in: remove the Kotlin Android plugin; set the Kotlin version through the built-in support.
 - Follow the AGP upgrade assistant for the DSL changes AGP 9 makes; the app has one module and no custom build logic, so these should be small.
-- Hilt and KSP to at least the minimums for AGP 9 (Hilt 2.59.2, KSP 2.3.6).
+- Hilt and KSP to at least the minimums for AGP 9 (Hilt 2.59.2, KSP 2.3.6). Step 2 had to stop at Hilt 2.58 and therefore Kotlin 2.3; move Kotlin to the version AGP 9 uses or newer here.
 - `compileSdk = 36`.
 
 **Done when:** as step 2.
@@ -205,9 +233,9 @@ A direct jump from AGP 7.0 to 9 is too large to debug; AGP 8.13 is the last rele
 
 One commit per group, so a problem can be traced to it:
 
-- **AndroidX:** Core, AppCompat, Fragment, Activity, Lifecycle, Navigation with Safe Args (13 files use it), ConstraintLayout, RecyclerView, ViewPager2, DataStore, all to the newest stable. Replace `overridePendingTransition` with `overrideActivityTransition` where the API level allows.
+- **AndroidX:** Core, AppCompat, Fragment, Activity, Lifecycle, Navigation with Safe Args (13 files use it; step 2 moved only the Safe Args plugin, to 2.7.7, so align the libraries and the plugin), ConstraintLayout, RecyclerView, ViewPager2, DataStore, all to the newest stable. Replace `overridePendingTransition` with `overrideActivityTransition` where the API level allows.
 - **Material Components:** newest 1.x; check the dialogs and the tab bar against the screenshots.
-- **Firebase:** BoM 34 or later, google-services 4.4, Crashlytics plugin 3. minSdk 23 (decision 1).
+- **Firebase:** BoM 34 or later. (google-services 4.4, the Crashlytics plugin 3 and minSdk 23 came in step 2.)
 - **Networking:** Retrofit 3 and OkHttp 5. Retrofit 3's Gson converter keeps the same JSON handling; the API contract test on the server (`client_flows()`) and `SaveRequestTest` cover the request bodies.
 - **Coroutines:** declare `kotlinx-coroutines-android` explicitly; it now only comes in through other libraries.
 - **Other:** Glide, Timber, JUnit 4.13.2, AndroidX Test and Espresso.
@@ -229,13 +257,14 @@ Android's behaviour changes for apps that target newer versions, taken one at a 
   - Predictive back is on: check that back in dialogs, the navigation graph and the image picker behaves as before.
   - On tablets and foldables Android ignores orientation and resizability limits; the manifest sets none, so only check that the forms remain usable in landscape.
 - **16 KB pages:** check the release APK with the APK Analyzer for native libraries and their alignment.
+- Remove `disable += "ExpiredTargetSdkVersion"` from the `lint { }` block (added in step 2).
 
 **Done when:** the checklist passes on Android 6, 12 and 16 in English and Nepali, with the notification permission both granted and refused.
 
 ### Step 6: release
 
 - `versionCode` 15 and a `versionName` that says it's the upgrade (for example 2.0).
-- A signed release bundle (`bundleRelease`) with the upload key (decision 7).
+- A signed release bundle (`bundleRelease`) with the upload key (decision 7). Language splits are off since step 2, so the bundle installs English and Nepali on every phone; check that with `bundletool` before uploading.
 - Google Play: internal testing track first, then a staged rollout (for example 10%, then 50%, then everyone), watching Crashlytics between stages.
 - Update [architecture.md](architecture.md) (Android section) and the app's README, and set this plan's status.
 
@@ -295,6 +324,7 @@ Run after every step, in English and Nepali. Steps 0 to 4 use a recent Android (
   Use the short `gcm.n.` keys: with `gcm.notification.` the app receives a message without a notification part and shows nothing (the step 0 run didn't notice, because the app crashed before that point). Quote the whole command, or `adb shell` splits texts with spaces. Give each message its own `google.message_id`. The permission line is needed on Android 13 and newer until step 5 asks for it; in the step 1 run no prompt appeared, and without the permission Android silently drops the notification.
 
   This checks the app's own handling (item 15). Whether a real push with the app closed is shown (item 14) still needs a Firebase project we own.
+- **Update from the previous build** (from step 2): caretakers get each release as an update over the old app, with its database. To test that, sign both builds with the same debug key: make one keystore with the *older* image's `keytool` (`-storetype JKS -alias androiddebugkey -storepass android -keypass android`; JDK 11 can't read a PKCS12 file made by JDK 21) and mount it at `/home/circleci/.android/debug.keystore` in both builds. Install the old build, log in and load the cashbook and the taps, add a row the app never reads (`adb root`, then `sqlite3` on `/data/data/com.prologic.assetManagement/databases/asset_management_database`, for example a `Cashbook` row with type `MARKER`), install the new build with `adb install -r`, log in and open the cashbook. The row must still be there: Room calls `fallbackToDestructiveMigration`, so a failed schema check would silently empty the database instead of crashing.
 
 **Items** (expected result after the dash):
 
@@ -322,6 +352,7 @@ Run after every step, in English and Nepali. Steps 0 to 4 use a recent Android (
 |---|---|---|---|---|
 | 0 | 2027-01-02 | Emulator, Pixel 6 profile, Android 16 (API 36, `google_apis` arm64) | English and Nepali | 11 pass (2, 4, 5 and 12 with remarks); 3 and 13 fail; 15 crashes; 14 not conclusive |
 | 1 | 2027-01-02 | Same emulator | English and Nepali | The items step 1 touches (1–6, 12–15) pass, 13 with a remark; 7–11 not repeated (no change there); 14 with a local message only |
+| 2 | 2027-01-02 | Same emulator | English and Nepali | All 15 pass, 3 and 13 with remarks (two older bugs found, see below); 14 with a local message only; update from the step 1 build keeps the database |
 
 **Step 0 run, per item** (*pass*, *fail* or *remark*; every bug below already existed before the upgrade):
 
@@ -354,6 +385,36 @@ Working with the app through `adb`: the first tap on a date field or checkbox ri
 13. *Pass, with a remark.* Saving offline shows *No internet!!* and leaves the dialog with the entry as typed; after reconnecting, the same save goes through. An offline login shows the same error and returns to the passcode. Still true: offline, only the month last loaded is kept, and a cold start needs a connection to log in.
 14. *Pass with a local message:* with the app's process stopped, the message starts the app and the notification is shown. A real push through Firebase is still open.
 15. *Pass.* With the app open or in the background: no crash, the notification shows, and tapping it opens the app. It needed the notification permission granted by `adb` (see *Push notifications* above).
+
+**Step 2 run, per item** (all items, because the whole toolchain changed; the step 2 debug build over the step 1 build, see *Update from the previous build*):
+
+- **Update:** *Pass.* The step 1 build was installed, logged in, and had cached the cashbook and the tap; a marker row was added. After `adb install -r` of the step 2 build and a login, the marker row was still there, Room 2.8 wrote new rows into the same version 4 database (identity hash unchanged), and nothing crashed.
+
+1. *Pass.* Both accounts log in; `care_nep`'s requests go to `contract-nep`.
+2. *Pass.* Switching to Nepali changes texts and amounts (६२१); after a cold restart the labels are Nepali and the requests use `/nep/`.
+3. *Pass, with a remark* (income and expense). Add, edit ("Edit income", "Edit expenditure") and delete work, and the month totals follow. **Older bug found:** income and expense entries that have the same id on the server overwrite each other in the app's cache (see *Found, not fixed* below), so an income disappeared from the list once expense 7 was cached.
+4. *Pass.* The camera opens without a prompt; January 2027 is closed with the photo on the server. The *Close January* button still stays until the screen reloads.
+5. *Pass.* List and detail show; the counts follow new logs.
+6. *Pass.* A log with a total cost (300) and one with separate costs (100, 200, 50), each with a camera photo, both with `interval_unit` `Day`.
+7. *Pass.* An unscheduled log with a photo from the photo picker is saved as an `Issue`.
+8. *Pass,* in English (cost 310) and Nepali (320); the Nepali dialog shows २०२७-०१-०२ and the server keeps `2027-01-02`.
+9. *Pass.* One day (1234) shows its value when picked again; a range over it (1 to 2 January, 800) updates it.
+10. *Pass.* One day and a range, for this scheme only.
+11. *Pass.* Tap, battery 3.90 V (३.९० V in Nepali), no alerts, empty chart.
+12. *Pass.* The list opens with a *New* group.
+13. *Pass, with a remark.* Saving offline shows *No internet!!* and keeps the dialog as typed; after reconnecting the same save goes through, so the step 1 fix still works with Fragment 1.5.1. Categories for the add dialog come from the server, so the dialog has to be opened online. **Older bug, narrowed down:** offline, the cached month shows while you stay on it, but after switching months every month shows an empty list, also the one that is cached, while the cache still holds its rows. The step 1 build does the same.
+14. *Pass with a local message:* with the app force-stopped, the message starts it and the notification shows.
+15. *Pass.* With the app open the notification shows without a crash, and tapping it opens `MainActivity`.
+
+Android's crash log stayed empty for the whole run. The screenshots are in `mobile/access-management-app/build/step2/shots` (not committed).
+
+**Found, not fixed** (both predate the upgrade; step 2 keeps the database schema unchanged on purpose):
+
+- **Cashbook cache ids collide.** `Cashbook` in Room has the server's `id` as its only primary key, but incomes and expenses are numbered separately on the server. Saving the list of one type with `REPLACE` overwrites the other type's entry with the same number. The list on screen comes from the cache after every add, edit or delete, so entries go missing from a tab until the next full reload. A real scheme has overlapping ids all the time. The fix is a primary key of `id` and `cashbookType`, which is a new schema version (5) with a migration; it fits a separate fix branch or step 4.
+- **Offline, switching months empties the list** (item 13), although the cache still holds the last month loaded. The cause isn't traced yet.
+- Lint's `UnsafeIntentLaunch` on `updateAppLocale` (`MainActivity` restarts itself with the intent it was started with). Low risk: the intent always targets `MainActivity` itself. It's in the lint baseline.
+
+Working with the app through `adb`: taps on the login dial less than about a second apart can be lost or land on the wrong key; tap one key at a time and check the screen.
 
 ## Order and size
 

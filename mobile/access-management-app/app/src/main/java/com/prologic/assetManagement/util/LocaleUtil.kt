@@ -51,7 +51,7 @@ class LocaleUtil {
                 getLanguageCode(language)
             } else {
                 val systemLang = ConfigurationCompat.getLocales(Resources.getSystem().configuration)
-                    .get(0).language
+                    .get(0)?.language
                 if (systemLang == "ne") {
                     "ne"
                 } else {
@@ -63,7 +63,7 @@ class LocaleUtil {
 
         fun getLocaleFromSystem(): Locale {
             val systemLang = ConfigurationCompat.getLocales(Resources.getSystem().configuration)
-                .get(0).language
+                .get(0)?.language
             val code = if (systemLang == "ne")
                 "ne"
             else

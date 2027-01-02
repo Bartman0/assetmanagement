@@ -61,7 +61,7 @@ flowchart TB
 - Both clients use the same `/api/v1/` endpoints. Most URLs are scoped by `{water_scheme_slug}` and `{lang}`.
 - The web client keeps its tokens in `localStorage`; the Android client keeps them in DataStore. Neither client uses the refresh token.
 - The dashboard calls the relative `/api/v1/` on its own address, so CORS is no longer needed (`CORS_ALLOWED_ORIGINS` is empty by default). Until step 1, `CORS_ALLOW_ALL_ORIGINS = True` let the dashboard on :3000 call the API on :8000.
-- The Android app has its base URL `http://3.110.105.23/api/v1/` written into `network/NetworkModule.kt`.
+- The Android app's release builds use the base URL `http://3.110.105.23/api/v1/`, set as `BuildConfig.API_BASE_URL` in `app/build.gradle.kts` (until Android upgrade step 0 it was written into `network/NetworkModule.kt`); debug builds use the local test server.
 - Push notifications only go to Android. Each phone subscribes to the topic named after its water scheme's slug when the user logs in.
 
 ## Known issues

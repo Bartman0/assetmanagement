@@ -96,16 +96,9 @@ class RemoteMaintenanceSource @Inject constructor(
             )
         }
 
-    private fun getImageBody(pictureFile: File): MultipartBody.Part? {
+    private fun getImageBody(pictureFile: File): MultipartBody.Part {
         val imageBody: RequestBody = pictureFile.asRequestBody("image/*".toMediaTypeOrNull())
-        val body: MultipartBody.Part = imageBody.let {
-            MultipartBody.Part?.createFormData(
-                "componant_picture",
-                pictureFile.name ?: "Name",
-                body = imageBody
-            )
-        }
-        return body
+        return MultipartBody.Part.createFormData("componant_picture", pictureFile.name, body = imageBody)
     }
 
     private fun getRequestBodyMap(log: MaintenanceLog): MutableMap<String, RequestBody> {

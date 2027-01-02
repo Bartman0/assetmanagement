@@ -153,6 +153,8 @@ class CashbookViewModel @Inject constructor(
                                 )
                             })
                         }
+                        // On an error the totals keep their previous values, as before.
+                        else -> Unit
                     }
 
                 }
@@ -170,6 +172,8 @@ class CashbookViewModel @Inject constructor(
                                 )
                             })
                         }
+                        // On an error the totals keep their previous values, as before.
+                        else -> Unit
                     }
 
                 }

@@ -198,14 +198,7 @@ class RemoteCashbookSource @Inject constructor(
     private fun getImageBody(pictureFile: File?): MultipartBody.Part? {
         return pictureFile?.let {
             val imageBody: RequestBody = pictureFile.asRequestBody("image/*".toMediaTypeOrNull())
-            val body: MultipartBody.Part = imageBody.let {
-                MultipartBody.Part?.createFormData(
-                    "image",
-                    pictureFile.name ?: "Name",
-                    body = imageBody
-                )
-            }
-            body
+            MultipartBody.Part.createFormData("image", pictureFile.name, body = imageBody)
         }
     }
 
