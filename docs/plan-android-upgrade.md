@@ -1,6 +1,6 @@
 # Plan: upgrade the Android app to a current toolchain and Android version
 
-**Status: step 0 built without the device run (branch `feature/android-upgrade-step0`, 2027-01-02): lint baseline, a test server for debug builds and the checklist; running the checklist, the screenshots and checking the two bugs need an emulator or phone. Decisions 1 to 6 made on 2027-01-02; decision 7 (Play Console access and the upload key) is still open.** Written on 2027-01-02. Goal: the Android app (`mobile/access-management-app`) builds with a current JDK, Gradle, Android Gradle plugin (AGP) and Kotlin, uses maintained library versions, and targets Android 16 (API 36), so that Google Play accepts updates again. Caretakers should see the same app afterwards, apart from what Android 13 to 16 require: a notification permission prompt and content drawn behind the system bars.
+**Status: step 0 done (branch `feature/android-upgrade-step0`, 2027-01-02): lint baseline, a test server for debug builds, the checklist, and a first checklist run on an Android 16 emulator, with reference screenshots. The run confirmed the `PendingIntent` crash and found seven more bugs that predate the upgrade; see *Results* under *Manual checklist*. Decisions 1 to 6 made on 2027-01-02; decision 7 (Play Console access and the upload key) is still open.** Written on 2027-01-02. Goal: the Android app (`mobile/access-management-app`) builds with a current JDK, Gradle, Android Gradle plugin (AGP) and Kotlin, uses maintained library versions, and targets Android 16 (API 36), so that Google Play accepts updates again. Caretakers should see the same app afterwards, apart from what Android 13 to 16 require: a notification permission prompt and content drawn behind the system bars.
 
 ## Summary
 
@@ -128,7 +128,11 @@ Decisions 1 to 6 were made on 2027-01-02: minSdk 23 and the version catalog expl
 - **Checks:**
   - The debug and release builds and the 51 unit tests pass.
   - The generated `BuildConfig` has the local address in debug and production in release.
-- **Not done yet:** running the checklist, the screenshots and the check of the two bugs. They need an emulator or a phone, and this machine has no Android SDK; see *Manual checklist*.
+- **Device run** on an Android 16 emulator, in English and Nepali: 11 of the 15 items pass, 4 of them with a remark; 3 and 13 fail; 15 crashes as expected; 14 is not conclusive. Items 14 and 15 used a local test message instead of Firebase. Both bugs from the summary show up:
+  - **Push with the app open:** the app crashes (`IllegalArgumentException … FLAG_IMMUTABLE or FLAG_MUTABLE`, `MessagingService.kt:58`).
+  - **Taking a photo:** it works, but first the app asks for access to all photos, videos, music and audio (the storage permission).
+
+  Details and the other bugs: *Results* under *Manual checklist*. Screenshots: [android-screenshots/step0](android-screenshots/step0).
 
 ### Step 1: fixes and cleanup on the current toolchain
 
@@ -141,6 +145,14 @@ No version changes, so any problem here is the fix, not an upgrade.
 - Remove unused dependencies: CircleImageView, `legacy-support-v4`, the Glide compiler, and `swipeRefresh` from `Versions.kt`.
 - Switch off `dataBinding`. Remove the duplicate `kotlin-android` plugin and the unused `kotlin_version` extra.
 - Try `android.enableJetifier=false`. Once CircleImageView and `legacy-support-v4` are gone, nothing should need it.
+
+**Found in the step 0 run** (see *Results* under *Manual checklist*); these are small, and fixing them here keeps them apart from the upgrade:
+
+- Cashbook: show an empty month as empty (`setUpListView` skips empty lists), so deleted and old entries disappear.
+- Cashbook: a failed save, for example offline, must close the *Loading…* dialog and show the error.
+- Language: after a restart in Nepali, request Nepali from the server.
+- Maintenance logs: send `interval_unit` `Day` with the interval, or let the server default to days for logs from the app. This changes stored data, so check how the web app shows these logs first.
+- Smaller: the title of the cashbook edit dialog, the log count in the maintenance list, and the "March 2021" placeholder on the notifications screen.
 
 **Done when:** the build and unit tests pass, and the checklist passes on Android 12+, including a push with the app open and a camera photo.
 
@@ -226,11 +238,41 @@ Run after every step, in English and Nepali. Steps 0 to 4 use a recent Android (
 
   Each scheme has cashbook entries, a component *Intake pipe* with one maintenance log, a tap with a battery reading and one day of usage (2025-08-01), and years from 2025-07-17.
 - **App:** a debug build. It calls `http://10.0.2.2:8001/api/v1/`, which is the host's port 8001 as the Android emulator sees it. On a phone connected by USB, run `adb reverse tcp:8001 tcp:8001` and build with `-PamsApiBaseUrl=http://localhost:8001/api/v1/`.
-- **Push notifications are not part of this setup.** The test stack runs no Celery worker, so it sends none. Pushes must never go through the Firebase key committed in `pusher.py` (see *Known issues* in [architecture.md](architecture.md)). Items 14 and 15 can only be checked with a Firebase project we own, or by someone with access to the original one.
+- **Passcode:** the login screen takes digits only, so the demo password can't be typed there. Give both caretakers the passcode `1234` in the test stack (it only changes the test database):
+
+  ```bash
+  docker compose -p ams-android -f frontend/react-project/e2e/compose.yml \
+    -f mobile/access-management-app/local-server/compose.yml exec -T web python manage.py shell -c \
+    "from users.models import Users
+  for u in Users.objects.filter(username__in=['care_en', 'care_nep']): u.set_password('1234'); u.save()"
+  ```
+- **Emulator** (used for the step 0 run; about 6 GB in `~/Library/Android/sdk`). Install the Android command-line tools in `~/Library/Android/sdk/cmdline-tools/latest`, then:
+
+  ```bash
+  SDK=~/Library/Android/sdk; export ANDROID_HOME=$SDK
+  for p in platform-tools emulator "system-images;android-36;google_apis;arm64-v8a"; do
+    $SDK/cmdline-tools/latest/bin/android --sdk=$SDK sdk install "$p"; done
+  echo no | $SDK/cmdline-tools/latest/bin/avdmanager create avd -n ams-api36 \
+    -k "system-images;android-36;google_apis;arm64-v8a" -d pixel_6
+  $SDK/emulator/emulator -avd ams-api36 -no-snapshot &    # add -no-window to run it without a window
+  $SDK/platform-tools/adb install -r mobile/access-management-app/app/build/outputs/apk/debug/app-debug.apk
+  ```
+
+  The emulated back camera works for the photo items, and `adb push` of any picture into `/sdcard/Pictures` gives the gallery something to pick.
+- **Push notifications:** the test stack runs no Celery worker, so it sends none. Pushes must never go through the Firebase key committed in `pusher.py` (see *Known issues* in [architecture.md](architecture.md)). On the emulator (a `google_apis` image, not `google_apis_playstore`), a local test message reaches the app without Firebase:
+
+  ```bash
+  adb root
+  adb shell am broadcast -n com.prologic.assetManagement/com.google.firebase.iid.FirebaseInstanceIdReceiver \
+    -a com.google.android.c2dm.intent.RECEIVE --es from local-test --es google.message_id test-1 \
+    --es gcm.notification.title Test --es gcm.notification.body "Local test" --es gcm.notification.e 1
+  ```
+
+  This checks the app's own handling (item 15). Whether a real push with the app closed is shown (item 14) still needs a Firebase project we own.
 
 **Items** (expected result after the dash):
 
-1. Log in with each account — the home screen opens. Log out — the login screen opens.
+1. Log in with each account — the home screen opens. The app has no log out: to switch accounts, restart it and tap *< Edit phone number* above the passcode.
 2. Switch the language — all texts change, numbers show Devanagari digits in Nepali, and the choice survives a restart.
 3. Cashbook: add an income and an expense, edit them, delete them — the list and the month totals follow each change.
 4. Cashbook: close a month with a photo from the camera — the month shows as closed.
@@ -252,7 +294,27 @@ Run after every step, in English and Nepali. Steps 0 to 4 use a recent Android (
 
 | Step | Date | Device and Android version | Language | Result |
 |---|---|---|---|---|
-| 0 | | | | |
+| 0 | 2027-01-02 | Emulator, Pixel 6 profile, Android 16 (API 36, `google_apis` arm64) | English and Nepali | 11 pass (2, 4, 5 and 12 with remarks); 3 and 13 fail; 15 crashes; 14 not conclusive |
+
+**Step 0 run, per item** (*pass*, *fail* or *remark*; every bug below already existed before the upgrade):
+
+1. *Pass.* Both accounts log in and see only their own scheme's data. There is no log out (see item 1).
+2. *Remark.* Texts, month names and amounts switch to Nepali (रु ५००.०); dates and years keep Latin digits. **Bug:** after a restart in Nepali, the labels stay Nepali but the app asks the server for English (`/en/` in the URLs), so month names, categories and amounts show in English until you switch the language twice.
+3. *Fail* (income only; expenses not tried). Adding and editing work, and the server has the right amount. **Bug:** after deleting the only entry of a month, it stays on screen until you switch months. The same bug shows old entries under another month: after a restart, *January 2027* listed the *August 2025* entries. Cause: `setUpListView` in `CashbookFragment` skips empty lists. Also, the edit dialog's title says "Add income".
+4. *Remark.* The month closes and the server stores the photo. **Bug:** before the camera opens, the app asks for access to all photos, videos, music and audio, the storage permission step 1 removes. The *Close January* button stays visible until the screen reloads.
+5. *Remark.* List and detail show. The list keeps saying "Log Entries: 0" after logs were added, while the detail shows 3.
+6. *Pass.* Both the total cost (800) and the separate costs (100, 200 and 50, with `is_cost_seggregated` set) are saved with the camera photo. **Bug:** the server stores the interval in the log's `interval_unit`, which defaults to `Year`, while the app asks for days and never sends a unit. A missing interval gives a short toast with the server's error.
+7. *Pass.* Saved as an issue, with the photo picked in Android's photo picker.
+8. *Pass,* in English and Nepali. The Nepali dialog shows the date in Devanagari digits, and the server keeps `2027-01-02`.
+9. *Pass.* One day and a range are saved; a saved day shows its value when picked again, and saving a range over it updates it.
+10. *Pass.* One day and a range are saved, for this scheme only; saving over a day replaces it.
+11. *Pass.* Tap, battery (3.90 V, ३.९० V in Nepali), no alerts, empty chart.
+12. *Remark.* The list opens with a *New* group; the demo data has no older notifications for *Earlier*. The screen shows a leftover placeholder, "March 2021".
+13. *Fail.* Offline, the app shows a *No internet!!* dialog for every request and an empty month; only the month that was last loaded online is kept. After a restart it doesn't get past the passcode without a connection. **Bug:** saving an income offline leaves the app on *Loading…*, even after the connection is back, until the app is closed; the entry is lost.
+14. *Not conclusive.* With the local test message, the app is started for the message and crashes as in item 15. A real Firebase push may be shown by Firebase itself instead; that needs a Firebase project we own.
+15. *Fail, as expected.* The app crashes with the `PendingIntent` error, open or in the background. Step 1 fixes it.
+
+Working with the app through `adb`: the first tap on a date field or checkbox right after typing only closes the keyboard, and switching months takes about two seconds.
 
 ## Order and size
 
