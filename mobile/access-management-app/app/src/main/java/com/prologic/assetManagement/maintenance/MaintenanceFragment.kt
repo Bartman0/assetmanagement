@@ -43,6 +43,7 @@ import com.prologic.assetManagement.maintenance.data.MaintenanceLog
 import com.prologic.assetManagement.maintenance.data.MaintenanceType
 import com.prologic.assetManagement.util.getCurrentYearOnly
 import com.prologic.assetManagement.util.hide
+import com.prologic.assetManagement.util.onReturnFromDialog
 import com.prologic.assetManagement.util.show
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
@@ -89,8 +90,11 @@ class MaintenanceFragment : Fragment() {
         maintenanceViewModel.getMaintenanceLogs(maintenanceType, rangeId = rangeId, null)
     }
 
+    private var ordering: String? = null
+
     fun refreshData(maintenanceType: MaintenanceType, rangeId: String, ordering: String?) {
         this.rangeId = rangeId
+        this.ordering = ordering
         adapter.submitList(mutableListOf())
         maintenanceViewModel.getMaintenanceLogs(maintenanceType, rangeId, ordering)
     }
@@ -101,6 +105,12 @@ class MaintenanceFragment : Fragment() {
 
 
         binding.rvMaintenance.adapter = adapter
+
+        // Reload when the component's detail dialog closes, so "Log Entries" counts the logs
+        // added there.
+        onReturnFromDialog(R.id.fragmentMaintenanceHome) {
+            maintenanceViewModel.getMaintenanceLogs(maintenanceType, rangeId, ordering)
+        }
 
         maintenanceViewModel.maintenanceLogs.observe(viewLifecycleOwner, Observer {
             if (it != null) {

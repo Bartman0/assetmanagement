@@ -1,6 +1,6 @@
 # Plan: upgrade the Android app to a current toolchain and Android version
 
-**Status: step 0 done (branch `feature/android-upgrade-step0`, 2027-01-02): lint baseline, a test server for debug builds, the checklist, and a first checklist run on an Android 16 emulator, with reference screenshots. The run confirmed the `PendingIntent` crash and found seven more bugs that predate the upgrade; see *Results* under *Manual checklist*. Decisions 1 to 6 made on 2027-01-02; decision 7 (Play Console access and the upload key) is still open.** Written on 2027-01-02. Goal: the Android app (`mobile/access-management-app`) builds with a current JDK, Gradle, Android Gradle plugin (AGP) and Kotlin, uses maintained library versions, and targets Android 16 (API 36), so that Google Play accepts updates again. Caretakers should see the same app afterwards, apart from what Android 13 to 16 require: a notification permission prompt and content drawn behind the system bars.
+**Status: steps 0 and 1 done. Step 0 (branch `feature/android-upgrade-step0`, 2027-01-02): lint baseline, a test server for debug builds, the checklist, and a first checklist run on an Android 16 emulator, with reference screenshots; the run confirmed the `PendingIntent` crash and found seven more bugs that predate the upgrade. Step 1 (branch `feature/android-upgrade-step1`, 2027-01-02): both bugs from the summary and the bugs from the step 0 run fixed, and the build cleaned up, still on the 2021 toolchain; checked on the emulator. See *Results* under *Manual checklist*. Decisions 1 to 6 made on 2027-01-02; decision 7 (Play Console access and the upload key) is still open.** Written on 2027-01-02. Goal: the Android app (`mobile/access-management-app`) builds with a current JDK, Gradle, Android Gradle plugin (AGP) and Kotlin, uses maintained library versions, and targets Android 16 (API 36), so that Google Play accepts updates again. Caretakers should see the same app afterwards, apart from what Android 13 to 16 require: a notification permission prompt and content drawn behind the system bars.
 
 ## Summary
 
@@ -156,6 +156,27 @@ No version changes, so any problem here is the fix, not an upgrade.
 
 **Done when:** the build and unit tests pass, and the checklist passes on Android 12+, including a push with the app open and a camera photo.
 
+**Built** (branch `feature/android-upgrade-step1`, 2027-01-02):
+
+- **Push with the app open:** `MessagingService` creates its `PendingIntent` with `FLAG_IMMUTABLE` (from API 23; minSdk is still 21).
+- **Photos:** the storage permission check, its dialog and strings, the two storage permissions and the dead `JELLY_BEAN_MR2` branch are gone. The camera writes through the `FileProvider` into app-specific storage, and picking goes through the system picker; neither needs a permission. The merged manifest has no storage permission left.
+- **HTTP logging:** bodies in debug builds only, nothing in release builds.
+- **Build scripts:** `settings.gradle.kts` includes only `:app`; CircleImageView, `legacy-support-v4` and the Glide compiler are removed; `dataBinding`, the duplicate `kotlin-android` plugin and the `kotlin_version` extra are gone; `android.enableJetifier=false`. One correction to the list above: `swipeRefresh` *is* used (`CircularProgressDrawable` in `util/ImageUtil.kt`) and came in through `legacy-support-v4`, so it's now a direct dependency, at 1.0.0, the version `legacy-support-v4` brought in.
+- **Cashbook list:** `setUpListView` passes empty lists to the adapter, so a deleted entry disappears and a month without entries shows none.
+- **Stuck *Loading…* dialog:** the cause was a race, not the cashbook. Offline, a request fails at once, and the response arrived before the progress dialog's fragment transaction had run. `hideProgressDialog()` then popped the back stack entry while the fragment didn't exist yet, so Navigation had nothing to dismiss and the dialog appeared afterwards with nothing left to close it. `ProgressDialogFragment` now removes itself if its entry is gone by the time it starts. It removes itself with a fragment transaction instead of `dismiss()`, because Navigation 2.4.0-alpha09 throws `NoSuchElementException` when a dialog is dismissed after its entry was popped. This fixes every screen that uses the progress dialog, including an offline login.
+- **Language:** each login stored the user's language from the server without redrawing the screen. After a restart in Nepali the labels stayed Nepali while `TokenInterceptor` read the new value and asked for English. Now the language chosen on the phone (the flag button) wins. The server's language only counts when the phone has no choice stored yet, at a first login; the app then restarts in it, as the flag button does, without asking for the passcode again.
+- **Maintenance logs:** a new log from the app sends `interval_unit` `Day`, which matches the dialog's "Interval (in days)". Edits send no unit, so a log made in the web app with months keeps it. The web app shows the unit next to the number ("7 Day"), so it's what the log list shows now. Logs the app saved before keep their `Year`; the server can't tell them apart from logs made in the web app.
+- **Smaller:**
+  - the cashbook dialog says "Edit income" or "Edit expenditure" when editing (with Nepali texts);
+  - the maintenance list and the component detail reload when a dialog on top closes, so "Log Entries" counts new logs (`onReturnFromDialog` in `util/ViewUtil.kt`);
+  - the unused "March 2021" button on the notifications screen is gone.
+- **Found, not fixed:** in the week view, `getIncome` creates its filler rows for empty days with type `EXPENDITURE`, so they show in the expense list instead of the income list. Fixing the type would make the income week view show the same "---" rows under an empty date header that the expense view has; that's a design question for whoever uses the week view.
+- **Checks:**
+  - the debug and release builds and the 51 unit tests pass;
+  - lint reports no new warnings;
+  - the release `BuildConfig` still has the production address;
+  - the checklist run below.
+
 ### Step 2: build toolchain, part 1 (AGP 8, Kotlin 2, KSP)
 
 A direct jump from AGP 7.0 to 9 is too large to debug; AGP 8.13 is the last release before the 9 line and supports compileSdk 36.
@@ -259,14 +280,19 @@ Run after every step, in English and Nepali. Steps 0 to 4 use a recent Android (
   ```
 
   The emulated back camera works for the photo items, and `adb push` of any picture into `/sdcard/Pictures` gives the gallery something to pick.
+
+  Every build in a fresh Docker container signs with a new debug key, so `adb install -r` over a build from another container fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Run `adb uninstall com.prologic.assetManagement` first; that also removes the app's data.
 - **Push notifications:** the test stack runs no Celery worker, so it sends none. Pushes must never go through the Firebase key committed in `pusher.py` (see *Known issues* in [architecture.md](architecture.md)). On the emulator (a `google_apis` image, not `google_apis_playstore`), a local test message reaches the app without Firebase:
 
   ```bash
   adb root
-  adb shell am broadcast -n com.prologic.assetManagement/com.google.firebase.iid.FirebaseInstanceIdReceiver \
+  adb shell pm grant com.prologic.assetManagement android.permission.POST_NOTIFICATIONS
+  adb shell "am broadcast -n com.prologic.assetManagement/com.google.firebase.iid.FirebaseInstanceIdReceiver \
     -a com.google.android.c2dm.intent.RECEIVE --es from local-test --es google.message_id test-1 \
-    --es gcm.notification.title Test --es gcm.notification.body "Local test" --es gcm.notification.e 1
+    --es gcm.n.e 1 --es gcm.n.title 'Test' --es gcm.n.body 'Local test'"
   ```
+
+  Use the short `gcm.n.` keys: with `gcm.notification.` the app receives a message without a notification part and shows nothing (the step 0 run didn't notice, because the app crashed before that point). Quote the whole command, or `adb shell` splits texts with spaces. Give each message its own `google.message_id`. The permission line is needed on Android 13 and newer until step 5 asks for it; in the step 1 run no prompt appeared, and without the permission Android silently drops the notification.
 
   This checks the app's own handling (item 15). Whether a real push with the app closed is shown (item 14) still needs a Firebase project we own.
 
@@ -295,6 +321,7 @@ Run after every step, in English and Nepali. Steps 0 to 4 use a recent Android (
 | Step | Date | Device and Android version | Language | Result |
 |---|---|---|---|---|
 | 0 | 2027-01-02 | Emulator, Pixel 6 profile, Android 16 (API 36, `google_apis` arm64) | English and Nepali | 11 pass (2, 4, 5 and 12 with remarks); 3 and 13 fail; 15 crashes; 14 not conclusive |
+| 1 | 2027-01-02 | Same emulator | English and Nepali | The items step 1 touches (1–6, 12–15) pass, 13 with a remark; 7–11 not repeated (no change there); 14 with a local message only |
 
 **Step 0 run, per item** (*pass*, *fail* or *remark*; every bug below already existed before the upgrade):
 
@@ -315,6 +342,18 @@ Run after every step, in English and Nepali. Steps 0 to 4 use a recent Android (
 15. *Fail, as expected.* The app crashes with the `PendingIntent` error, open or in the background. Step 1 fixes it.
 
 Working with the app through `adb`: the first tap on a date field or checkbox right after typing only closes the keyboard, and switching months takes about two seconds.
+
+**Step 1 run, per item** (only the items step 1 touches; 7 to 11 weren't repeated):
+
+1. *Pass.* Both accounts log in.
+2. *Pass.* After switching to Nepali and a cold restart, the labels are Nepali and the requests use `/nep/` (`closed-month/en/` is fixed on purpose). A first login on a clean install, for a user whose server language is Nepali, restarts the app in Nepali without asking for the passcode again.
+3. *Pass* (income). The edit dialog says "Edit income"; after deleting the month's only entry, the list is empty. The "No income" text only returns at the next reload.
+4. *Pass.* The camera opens without a permission prompt; the month is closed and the server has the photo. The *Close January* button still stays until the screen reloads.
+6. *Pass* (with 5). A log saved with a camera photo (no prompt) has `interval_unit` `Day` on the server; the detail and the list count it as soon as the dialogs close.
+12. *Pass.* No "March 2021".
+13. *Pass, with a remark.* Saving offline shows *No internet!!* and leaves the dialog with the entry as typed; after reconnecting, the same save goes through. An offline login shows the same error and returns to the passcode. Still true: offline, only the month last loaded is kept, and a cold start needs a connection to log in.
+14. *Pass with a local message:* with the app's process stopped, the message starts the app and the notification is shown. A real push through Firebase is still open.
+15. *Pass.* With the app open or in the background: no crash, the notification shows, and tapping it opens the app. It needed the notification permission granted by `adb` (see *Push notifications* above).
 
 ## Order and size
 

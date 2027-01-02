@@ -40,6 +40,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.prologic.assetManagement.AssetManagementApp
+import com.prologic.assetManagement.MainActivity
 import com.prologic.assetManagement.R
 import com.prologic.assetManagement.databinding.FragmentCashbookBinding
 import com.prologic.assetManagement.databinding.FragmentLoginBinding
@@ -167,10 +168,6 @@ class LoginFragment : Fragment() {
                 loginViewModel._loginResponse.postValue(null)
                 when (it) {
                     is ResponseWrapper.Success -> {
-                        val preferredLang = LocaleUtil.getLanguageFromLangCode(it.value.loginResponse.userLang)
-                        storage.setPreferredLocale(preferredLang)
-                        AssetManagementApp.userPreference = preferredLang
-
 
                         FirebaseMessaging.getInstance().subscribeToTopic(it.value.loginResponse.waterSchemeSlug)
                             .addOnCompleteListener { task ->
@@ -181,6 +178,19 @@ class LoginFragment : Fragment() {
 
                         findNavController().navigate(R.id.action_navigate_main_from_login)
                         //  showToast("success")
+
+                        // The language chosen on this phone (the flag button) wins. The user's
+                        // language on the server only counts when no choice is stored yet, and
+                        // then the activity restarts in it. Storing the server's language at every
+                        // login without redrawing left the labels in one language while requests
+                        // asked the server for the other (TokenInterceptor reads the stored one).
+                        if (!storage.hasPreferredLocale()) {
+                            val serverLang = LocaleUtil.getLanguageFromLangCode(it.value.loginResponse.userLang)
+                            if (serverLang != AssetManagementApp.userPreference)
+                                (activity as? MainActivity)?.updateAppLocale(serverLang)
+                            else
+                                storage.setPreferredLocale(serverLang)
+                        }
                     }
                     is ResponseWrapper.GenericError -> {
                         showToast(it.error?.message)

@@ -31,6 +31,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.Window.FEATURE_NO_TITLE
 import androidx.fragment.app.DialogFragment
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.prologic.assetManagement.R
@@ -78,6 +79,18 @@ class ProgressDialogFragment : DialogFragment() {
             )
 
 
+        }
+        // A response can arrive before this dialog is on screen: offline, a save fails at once.
+        // hideProgressDialog() then pops this dialog's back stack entry while the fragment isn't
+        // added yet, so Navigation has nothing to dismiss and the dialog would stay open for good.
+        // If the entry is gone by the time the dialog starts, close it.
+        //
+        // Remove the fragment instead of calling dismiss(): dismiss() hides the dialog first, and
+        // then Navigation's observer (2.4.0-alpha09) looks up the popped entry at ON_STOP and
+        // throws NoSuchElementException. With a plain remove the dialog is still showing at
+        // ON_STOP, so the observer leaves it alone; onStop and onDestroyView close the dialog.
+        if (findNavController().currentDestination?.id != R.id.dialogFragmentProgress) {
+            parentFragmentManager.beginTransaction().remove(this).commitAllowingStateLoss()
         }
     }
 }

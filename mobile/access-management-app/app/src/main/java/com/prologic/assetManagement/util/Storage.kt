@@ -39,6 +39,9 @@ class Storage(context: Context) {
         }?:LANGUAGE.ENGLISH
     }
 
+    /** Whether a language was chosen on this phone (by the flag button or a first login). */
+    fun hasPreferredLocale(): Boolean = preferences.contains("preferred_locale")
+
     fun setPreferredLocale(language: LANGUAGE) {
         preferences.edit().putString("preferred_locale", language.name).apply()
     }

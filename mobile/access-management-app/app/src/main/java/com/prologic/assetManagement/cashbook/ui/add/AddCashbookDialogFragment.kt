@@ -86,10 +86,15 @@ class AddCashbookDialogFragment : BaseDialog(), AdapterView.OnItemSelectedListen
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         isCancelable = false
-        when (args.cashbookType){
-             CashbookType.INCOME -> binding.labelAddCashbook.text = getString(R.string.action_add_income)
-             CashbookType.EXPENDITURE -> binding.labelAddCashbook.text = getString(R.string.action_add_expense)
-        }
+        val isEdit = args.cashbookId != null
+        binding.labelAddCashbook.text = getString(
+            when (args.cashbookType) {
+                CashbookType.INCOME ->
+                    if (isEdit) R.string.action_edit_income else R.string.action_add_income
+                CashbookType.EXPENDITURE ->
+                    if (isEdit) R.string.action_edit_expense else R.string.action_add_expense
+            }
+        )
         cashbookViewModel.getCategory(args.cashbookType)
 
         when (args.cashbookType) {

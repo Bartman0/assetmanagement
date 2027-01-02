@@ -71,6 +71,10 @@ class MaintenanceDetailDialogFragment : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
         Timber.d("inside is editable is:"+args.isEditable)
         maintenanceViewModel.getMaintenanceDetail(args.componentId,args.rangeId)
+        // Reload when the log dialog closes, so "Log Entries" counts the logs saved there.
+        onReturnFromDialog(R.id.dialogMaintenanceDetail) {
+            maintenanceViewModel.getMaintenanceDetail(args.componentId, args.rangeId)
+        }
         maintenanceViewModel.maintenanceDetail.observe(viewLifecycleOwner, Observer {
             if (it != null) {
                 when (it) {

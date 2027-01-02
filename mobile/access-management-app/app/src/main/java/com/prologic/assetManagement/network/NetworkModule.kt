@@ -44,7 +44,10 @@ class NetworkModule {
     @Singleton
     @Provides
     fun provideLoggingInterceptor(): HttpLoggingInterceptor {
-        return HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+        // Request and response bodies include passwords and tokens: log them in debug builds only.
+        val level =
+            if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+        return HttpLoggingInterceptor().setLevel(level)
     }
 
     @Singleton

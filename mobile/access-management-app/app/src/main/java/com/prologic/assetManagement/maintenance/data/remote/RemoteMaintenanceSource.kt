@@ -73,7 +73,12 @@ class RemoteMaintenanceSource @Inject constructor(
     suspend fun createMaintenanceLog(log: MaintenanceLog,type:String?): ResponseWrapper<MaintenanceLogDetailResponse> =
         safeApiCall(dispatcher) {
             maintenanceService.createMaintenanceLog(
-                getRequestBodyMap(log),
+                getRequestBodyMap(log).apply {
+                    // The dialog asks for the interval in days; without a unit the server stores
+                    // the default, Year. Only on create: an edit keeps the unit the log has, so a
+                    // log made in the web app with months isn't turned into days.
+                    put("interval_unit", "Day".toRequestBody())
+                },
                 log.pictureFile?.let { getImageBody(it) },type
 
             )

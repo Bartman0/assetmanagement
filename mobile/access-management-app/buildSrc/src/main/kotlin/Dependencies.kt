@@ -27,7 +27,6 @@ object Network{
     const val gsonConverter = "com.squareup.retrofit2:converter-gson:${Versions.retrofit}"
     const val loggingInterceptor = "com.squareup.okhttp3:logging-interceptor:${Versions.loggingInterceptor}"
     const val glide = "com.github.bumptech.glide:glide:${Versions.glide}"
-    const val glideAnnotation = "com.github.bumptech.glide:compiler:${Versions.glide}"
 
 }
 
@@ -43,12 +42,12 @@ object AndroidX {
     const val activity ="androidx.activity:activity-ktx:${Versions.activity}"
     const val fragment ="androidx.fragment:fragment-ktx:${Versions.fragment}"
     const val recyclerView = "androidx.recyclerview:recyclerview:${Versions.recyclerView}"
+    const val swipeRefresh = "androidx.swiperefreshlayout:swiperefreshlayout:${Versions.swipeRefresh}"
     const val lifecycleLivedata = "androidx.lifecycle:lifecycle-livedata-ktx:${Versions.lifecycle}"
   }
 
 object Extras {
     const val timber = "com.jakewharton.timber:timber:${Versions.timber}"
-    const val circleIv = "de.hdodenhof:circleimageview:${Versions.circleImageView}"
      const val materialDesign = "com.google.android.material:material:${Versions.material}"
 }
 

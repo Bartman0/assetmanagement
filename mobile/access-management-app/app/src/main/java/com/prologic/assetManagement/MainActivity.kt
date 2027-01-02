@@ -202,7 +202,8 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-    private fun updateAppLocale(language: LANGUAGE) {
+    /** Switches the app to [language] and restarts the activity, so every screen is redrawn in it. */
+    fun updateAppLocale(language: LANGUAGE) {
         AssetManagementApp.userPreference = language
         Storage(applicationContext).setPreferredLocale(language)
         LocaleUtil.applyLocalizedContext(applicationContext, language)

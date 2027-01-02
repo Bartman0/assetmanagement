@@ -45,6 +45,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -93,6 +95,31 @@ fun View.hide() {
 
 fun Fragment.showProgressDialog(loadTitle: String) {
     findNavController().navigate(AppNavigationDirections.actionGlobalShowProgressDialog(loadTitle))
+}
+
+/**
+ * Runs [action] each time a dialog opened on top of the destination [destinationId] has closed,
+ * for as long as this fragment's view exists. Fragments aren't paused by a dialog on top, but
+ * Navigation caps the destination's back stack entry at STARTED while one is open and resumes it
+ * after; this watches for that. Use it to reload data the dialog may have changed.
+ */
+fun Fragment.onReturnFromDialog(destinationId: Int, action: () -> Unit) {
+    val entry = findNavController().getBackStackEntry(destinationId)
+    var dialogWasOpen = false
+    val observer = LifecycleEventObserver { _, event ->
+        when (event) {
+            Lifecycle.Event.ON_PAUSE -> dialogWasOpen = true
+            Lifecycle.Event.ON_RESUME -> if (dialogWasOpen) {
+                dialogWasOpen = false
+                action()
+            }
+            else -> {}
+        }
+    }
+    entry.lifecycle.addObserver(observer)
+    viewLifecycleOwner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+        if (event == Lifecycle.Event.ON_DESTROY) entry.lifecycle.removeObserver(observer)
+    })
 }
 
 fun Fragment.hideProgressDialog() {

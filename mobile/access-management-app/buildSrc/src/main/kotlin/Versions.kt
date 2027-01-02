@@ -39,7 +39,7 @@ object Versions {
     const val firebaseBom = "28.4.2"
     const val appCompat = "1.3.0-alpha02"
     const val constraintLayout = "2.1.0-alpha2"
-    const val swipeRefresh = "1.2.0-alpha01"
+    const val swipeRefresh = "1.0.0"  // the version legacy-support-v4 brought in
     const val navigation = "2.4.0-alpha09"
     const val activity = "1.4.0-alpha02"
     const val fragment = "1.4.0-alpha09"
@@ -55,6 +55,5 @@ object Versions {
     const val loggingInterceptor = "4.8.1"
     const val timber = "5.0.1"
     const val glide="4.12.0"
-    const val circleImageView = "3.1.0"
 
 }

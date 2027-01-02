@@ -21,4 +21,4 @@
  * Website: http://www.smarttech.com.np/
  */
 
-include(":repository", ":core", ":app")
+include(":app")

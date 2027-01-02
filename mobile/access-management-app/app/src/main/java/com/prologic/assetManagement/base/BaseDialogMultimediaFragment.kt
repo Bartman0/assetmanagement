@@ -23,17 +23,10 @@
 
 package com.prologic.assetManagement.base
 
-import android.Manifest
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.prologic.assetManagement.BuildConfig
 import com.prologic.assetManagement.R
 import com.prologic.assetManagement.util.createImageFile
@@ -45,31 +38,16 @@ import java.io.File
 /**
  * [BaseDialogMultimediaFragment] for the dialog fragments which requires
  * user to either select or capture pictur
+ *
+ * No runtime permission is needed: the camera app writes the photo through the app's
+ * [FileProvider] (app-specific storage), and picking goes through the system picker
+ * ([ActivityResultContracts.GetContent]), which grants access to the chosen files only.
  */
 open class BaseDialogMultimediaFragment : BaseDialog() {
 
     var listener: MultimediaListener? = null
     var photoPath: String? = null
     var selectedLog: String? = null
-
-
-    private val requestMultiplePermissionsLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-
-        val grantedPermission = permissions.entries.filter { it.value == true }
-        val rejectedPermission = permissions.entries.filter { it.value == false }
-
-        Timber.d("the granted permission is:"+grantedPermission.size)
-        Timber.d("the rejected permission is:"+rejectedPermission.size)
-        if (grantedPermission.size == permissions.size) {
-            capturePicture()
-
-        } else if (rejectedPermission.isNotEmpty()) {
-            showPermissionRequiredAlertDialog()
-        }
-
-    }
 
     val getImage = registerForActivityResult(ActivityResultContracts.GetContent()) {
         it?.let {
@@ -111,27 +89,23 @@ open class BaseDialogMultimediaFragment : BaseDialog() {
     }
 
     private val getImages =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            registerForActivityResult(ActivityResultContracts.GetMultipleContents()) {
-                var length: Long = 0
-                it?.let {
-                    val result = it.map {
-                        val file = getFileFromUri(it)
-                        file?.let {
-                            length = length + file.length()
-                            it
-                        }
+        registerForActivityResult(ActivityResultContracts.GetMultipleContents()) {
+            var length: Long = 0
+            it?.let {
+                val result = it.map {
+                    val file = getFileFromUri(it)
+                    file?.let {
+                        length = length + file.length()
+                        it
                     }
-                    val totalFileSize = (length / 1024).toInt()
-                    if (totalFileSize <= 1024)
-                        listener?.onImageSelected(result)
-                    else
-                        showToast(getString(R.string.error_file_should_be_small))
-
                 }
+                val totalFileSize = (length / 1024).toInt()
+                if (totalFileSize <= 1024)
+                    listener?.onImageSelected(result)
+                else
+                    showToast(getString(R.string.error_file_should_be_small))
+
             }
-        } else {
-            TODO("VERSION.SDK_INT < JELLY_BEAN_MR2")
         }
 
 
@@ -144,27 +118,6 @@ open class BaseDialogMultimediaFragment : BaseDialog() {
     }
 
 
-    /**
-     *shows permission dialog if the permission is not given
-     */
-    private fun showPermissionRequiredAlertDialog() {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(getString(R.string.error_permission_required))
-            .setMessage(
-                getString(R.string.error_permission_required_message)
-            )
-            .setNeutralButton(getString(R.string.action_confirm)) { dialog, which ->
-                startActivity(
-                    Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:" + BuildConfig.APPLICATION_ID)
-                    )
-                )
-            }
-            .show()
-    }
-
-
     fun launchImageSelection() {
         getImage.launch("image/*")
     }
@@ -173,50 +126,8 @@ open class BaseDialogMultimediaFragment : BaseDialog() {
         getImages.launch("image/*")
     }
 
-    private fun checkPermissionForStorage() {
-        when {
-            ContextCompat.checkSelfPermission(
-                requireContext(),
-                Manifest.permission.WRITE_EXTERNAL_STORAGE
-            ) == PackageManager.PERMISSION_GRANTED && ContextCompat.checkSelfPermission(
-                requireContext(),
-                Manifest.permission.READ_EXTERNAL_STORAGE
-            ) == PackageManager.PERMISSION_GRANTED
-            -> {
-
-                Timber.d("inside permissions are granted and waiting to launch")
-                capturePicture()
-
-            }
-
-
-            shouldShowRequestPermissionRationale(Manifest.permission.WRITE_EXTERNAL_STORAGE) &&
-                    shouldShowRequestPermissionRationale(Manifest.permission.READ_EXTERNAL_STORAGE)
-            -> {
-                Timber.d("inside show alert dialgo")
-
-                showPermissionRequiredAlertDialog()
-
-            }
-            else -> {
-
-                Timber.d("insiede laungch")
-                requestMultiplePermissionsLauncher.launch(
-                    arrayOf(
-                        Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                        Manifest.permission.READ_EXTERNAL_STORAGE
-                    )
-                )
-
-
-            }
-        }
-
-    }
-
-
     fun launchCapturePicture() {
-        checkPermissionForStorage()
+        capturePicture()
     }
 
     private fun capturePicture() {
@@ -236,5 +147,3 @@ open class BaseDialogMultimediaFragment : BaseDialog() {
     }
 
 }
-
-

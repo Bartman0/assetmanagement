@@ -298,11 +298,13 @@ class CashbookFragment : Fragment() {
 
     private fun setUpListView(list: List<CashbookUiModel>?) {
         if (list != null) {
+            // An empty list must reach the adapter too: the local cache holds one month per
+            // type, and it's empty after the last entry is deleted or when the month selected
+            // has no entries. Skipping it left deleted entries, or another month's, on screen.
             if (list.isNotEmpty()) {
-
                 binding.tvCashbookError.hide()
-                cashbookAdapter.submitList(list)
             }
+            cashbookAdapter.submitList(list)
         }
     }
 

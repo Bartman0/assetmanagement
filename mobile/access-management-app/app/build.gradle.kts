@@ -21,14 +21,11 @@
  * Website: http://www.smarttech.com.np/
  */
 
-val kotlin_version: String by extra
 plugins {
     id("com.android.application")
     kotlin("android")
     kotlin("kapt")
-    //  kotlin("android.extensions")
     id("dagger.hilt.android.plugin")
-    id("kotlin-android")
     id("androidx.navigation.safeargs.kotlin")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
@@ -79,7 +76,6 @@ android {
     }
     buildFeatures {
         viewBinding = true
-        dataBinding = true
     }
 
     // Warnings that existed before the upgrade (step 0 of docs/plan-android-upgrade.md); lint
@@ -112,17 +108,16 @@ dependencies {
     implementation(AndroidX.activity)
     implementation(AndroidX.fragment)
     implementation(AndroidX.recyclerView)
+    implementation(AndroidX.swipeRefresh)  // CircularProgressDrawable in ImageUtil
     implementation(AndroidX.dataStore)
     implementation(AndroidX.lifecycleLivedata)
 
     implementation(Extras.materialDesign)
     implementation(Extras.timber)
-    implementation(Extras.circleIv)
     implementation(Network.retrofit)
     implementation(Network.gsonConverter)
     implementation(Network.loggingInterceptor)
     implementation(Network.glide)
-     kapt(Network.glideAnnotation)
 
 
     implementation(platform(Firebase.firebaseBom))
@@ -133,7 +128,6 @@ dependencies {
 
     implementation(Hilt.hiltAndroid)
     implementation(Hilt.hiltFragment)
-    implementation("androidx.legacy:legacy-support-v4:1.0.0")
     kapt(Hilt.daggerCompiler)
 
     // Room components

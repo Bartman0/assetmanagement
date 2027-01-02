@@ -25,6 +25,7 @@ package com.prologic.assetManagement.firebase
 
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -55,8 +56,13 @@ class MessagingService : FirebaseMessagingService() {
         notifyIntent.flags = (Intent.FLAG_ACTIVITY_NEW_TASK
                 or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
+        // Apps targeting Android 12 (API 31) or newer must say whether a PendingIntent is mutable;
+        // without FLAG_IMMUTABLE this call throws and the app crashes on every push that
+        // reaches this method. FLAG_IMMUTABLE exists from API 23; minSdk is still 21.
+        val immutable =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         val notifyPendingIntent = PendingIntent.getActivity(
-            this, 0, notifyIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+            this, 0, notifyIntent, PendingIntent.FLAG_UPDATE_CURRENT or immutable)
         val notificationManager =
             getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         p0.notification?.let {

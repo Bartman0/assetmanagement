@@ -160,6 +160,8 @@
     <string name="action_add">थप्नुहोस्</string>
     <string name="action_add_income">आय थप्नुहोस्</string>
     <string name="action_add_expense">खर्च थप्नुहोस्</string>
+    <string name="action_edit_income">आय सम्पादन गर्नुहोस्</string>
+    <string name="action_edit_expense">खर्च सम्पादन गर्नुहोस्</string>
     <string name="action_cancel">रद्द गर्नुहोस्</string>
     <string name="action_close">रद्द गर्नुहोस्</string>
     <string name="action_close_month">मासिक बन्द</string>
@@ -175,8 +177,6 @@
     <string name="response_save_data_success">तपाइँको डाटा सफलतापूर्वक सुरक्षित गरीएको छ</string>
     <string name="error_file_should_be_small">चयन गरिएको तस्वीर फाइल १ एमबी भन्दा कम हुनु पर्छ</string>
     <string name="error_water_parameters">सही मापदण्डहरु जोड्नुहोस्</string>
-    <string name="error_permission_required">अनुरोध गरिएको अनुमति आवश्यक छ</string>
-    <string name="error_permission_required_message">कृपया हामीलाई उचित अनुमति दिनुहोस्, अनुमति बिना तपाइँ तपाइँको फोटो र मीडिया चयन गर्न सक्नुहुन्न</string>
 
     <string name="error_supply_from_date_empty">सुरु मिति चयन गर्नुहोस्</string>
     <string name="error_supply_to_date_empty">समाप्ति मिति चयन गर्नुहोस्</string>
